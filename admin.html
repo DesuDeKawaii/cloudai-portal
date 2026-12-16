@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CloudAI Admin — Трекер здоровья и мониторинг</title>
+<title>VektorCloud Ops — Трекер здоровья и мониторинг</title>
 <style>
   :root {
     --bg: #f3f5f8;
     --surface: #ffffff;
     --dark: #0f172a;
-    --ink: #111827;
-    --muted: #5b6472;
+    --ink: #0f172a;
+    --muted: #526071;
     --line: #e2e8f0;
-    --blue: #2563eb;
+    --brand: #1d4ed8;
     --red: #dc2626;
     --red-bg: #fef2f2;
     --amber: #d97706;
@@ -24,17 +24,16 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-    background: var(--bg); color: var(--ink); line-height: 1.45; padding-bottom: 48px;
+    background: var(--bg); color: var(--ink); line-height: 1.45; padding-bottom: 54px;
   }
 
-  /* Login Gate */
   #loginGate {
     position: fixed; inset: 0; background: #0f172a; z-index: 100;
     display: flex; align-items: center; justify-content: center; padding: 16px;
   }
   .login-card {
     background: #fff; border-radius: 14px; padding: 28px; width: min(390px, 100%);
-    box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
   }
   .login-card h1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
   .login-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
@@ -44,82 +43,66 @@
     font-size: 14.5px; margin-bottom: 12px; font-family: var(--mono);
   }
 
-  /* Header */
   header {
     background: var(--dark); color: #f8fafc;
     position: sticky; top: 0; z-index: 40; border-bottom: 1px solid #1e293b;
   }
   .head-in {
-    max-width: 1200px; margin: 0 auto; padding: 0 18px; height: 56px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    max-width: 1200px; margin: 0 auto; padding: 0 16px; height: 58px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
   .pulse { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.3); }
-  .back-link {
-    color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: 600;
-    padding: 6px 12px; border: 1px solid #334155; border-radius: 7px;
+  .head-links { display: flex; gap: 8px; align-items: center; }
+  .h-btn {
+    color: #e2e8f0; text-decoration: none; font-size: 12.5px; font-weight: 600;
+    padding: 6px 11px; border: 1px solid #334155; border-radius: 7px; white-space: nowrap;
   }
-  .back-link:hover { background: #1e293b; color: #fff; }
+  .h-btn:hover { background: #1e293b; }
+  .h-btn-blue { background: #2563eb; border-color: #2563eb; color: #fff; }
 
-  /* Tabs */
   .tabs-bar { background: var(--surface); border-bottom: 1px solid var(--line); overflow-x: auto; }
-  .tabs-in { max-width: 1200px; margin: 0 auto; padding: 0 14px; display: flex; gap: 6px; }
+  .tabs-in { max-width: 1200px; margin: 0 auto; padding: 0 14px; display: flex; gap: 4px; }
   .tab {
     cursor: pointer; border: none; background: transparent; padding: 13px 14px;
     font-size: 13.5px; font-weight: 700; color: var(--muted);
-    border-bottom: 2px solid transparent; white-space: nowrap;
+    border-bottom: 2.5px solid transparent; white-space: nowrap;
   }
-  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab.active { color: var(--brand); border-bottom-color: var(--brand); }
 
   main { max-width: 1200px; margin: 20px auto 0; padding: 0 16px; }
   .pane { display: none; }
   .pane.active { display: block; }
 
-  /* KPI Strip */
   .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
   @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-  .kpi {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
-  }
-  .kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-  .kpi-val { font-family: var(--mono); font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .kpi-val { font-family: var(--mono); font-size: 21px; font-weight: 800; margin-top: 4px; }
   .kpi-val.red { color: var(--red); }
-  .kpi-val.blue { color: var(--blue); }
+  .kpi-val.blue { color: var(--brand); }
 
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
 
-  .card {
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;
-  }
-  .card-h {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-bottom: 12px;
-  }
-  .card-h h2 { font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .card-h h2 { font-size: 13.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 
-  /* Health list */
   .svc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
   @media (max-width: 860px) { .svc-grid { grid-template-columns: 1fr; } }
-  .svc-item {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
-  }
+  .svc-item { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
   .svc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
   .svc-name { font-weight: 700; font-size: 14px; }
-  .pill {
-    font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
-  }
+
+  .pill { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
   .st-CRITICAL, .st-DOWN { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
   .st-WARNING { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
   .st-OK { background: var(--green-bg); color: var(--green); border: 1px solid #a7f3d0; }
 
-  canvas.chart {
-    width: 100%; height: 175px; display: block;
-    background: #fafbfc; border: 1px solid var(--line); border-radius: 8px;
-  }
+  canvas.chart { width: 100%; height: 175px; display: block; background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; }
 
-  table.tbl { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; }
+  table.tbl { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
   table.tbl th, table.tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   table.tbl th { background: #f8fafc; color: var(--muted); font-weight: 700; }
 
@@ -131,33 +114,25 @@
   .log-WARN { color: #fbbf24; }
   .log-INFO { color: #34d399; }
 
-  .btn {
-    cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px;
-    font-size: 14px; font-weight: 700; background: var(--blue); color: #fff;
-  }
-  .btn:hover { filter: brightness(1.07); }
+  .btn { cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 700; background: var(--brand); color: #fff; }
   .btn-red { background: var(--red); color: #fff; }
   .btn-outline { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
 
-  .inc-row {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line);
-  }
+  .inc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
   .inc-row:last-child { border-bottom: none; }
 </style>
 </head>
 <body>
 
-<!-- REALISTIC ADMIN LOGIN -->
 <div id="loginGate">
   <div class="login-card">
-    <h1>CloudAI Ops Console</h1>
-    <p>Панель администратора и мониторинг здоровья сервисов</p>
-    <label>Логин</label>
+    <h1>VektorCloud Ops</h1>
+    <p>Трекер здоровья, телеметрия и управление облачной платформой</p>
+    <label>Логин инженера</label>
     <input type="text" id="lUser" value="admin" />
     <label>Пароль</label>
     <input type="password" id="lPass" value="admin" />
-    <button class="btn" style="width:100%" onclick="doLogin()">Войти в систему</button>
+    <button class="btn" style="width:100%" onclick="doLogin()">Войти в панель мониторинга</button>
   </div>
 </div>
 
@@ -165,11 +140,11 @@
   <div class="head-in">
     <div class="brand">
       <span class="pulse"></span>
-      <span>CloudAI · Health Tracker & Ops</span>
+      <span>VektorCloud · Health Tracker</span>
     </div>
-    <div style="display:flex; gap:10px; align-items:center">
-      <span id="liveTick" style="font-family:var(--mono); font-size:12px; color:#94a3b8">обновление...</span>
-      <a class="back-link" href="./">← На сайт сервисов</a>
+    <div class="head-links">
+      <a class="h-btn h-btn-blue" href="./submit.html">Сдать проект</a>
+      <a class="h-btn" href="./">← К сервисам</a>
     </div>
   </div>
 </header>
@@ -179,13 +154,11 @@
     <button class="tab active" onclick="openPane('health', this)">Трекер здоровья и графики</button>
     <button class="tab" onclick="openPane('storage', this)">База данных и S3-бакеты</button>
     <button class="tab" onclick="openPane('logs', this)">Конфигурация и живые логи</button>
-    <button class="tab" onclick="openPane('chaos', this)">Пульт инцидентов (ЧП)</button>
+    <button class="tab" onclick="openPane('chaos', this)">Управление инцидентами (ЧП)</button>
   </div>
 </div>
 
 <main>
-
-  <!-- PANE 1: HEALTH TRACKER -->
   <section class="pane active" id="pane-health">
     <div class="kpi-grid">
       <div class="kpi"><div class="kpi-label">Статус кластера</div><div class="kpi-val red" id="kCluster">DEGRADED</div></div>
@@ -199,72 +172,76 @@
 
     <div class="grid-2">
       <div class="card">
-        <div class="card-h"><h2>Входящий трафик (req/s) vs Лимит сервера</h2><span class="pill st-CRITICAL">503 SPIKES</span></div>
+        <div class="card-h"><h2>Входящий трафик (req/s) vs Лимит узла</h2><span class="pill st-CRITICAL">503 SPIKES</span></div>
         <canvas class="chart" id="chRps"></canvas>
       </div>
       <div class="card">
-        <div class="card-h"><h2>Завод-Зрение: время отклика (мс)</h2><span class="pill st-WARNING">μ=120мс, σ=15мс</span></div>
+        <div class="card-h"><h2>МеталлКонтроль: время обработки (мс)</h2><span class="pill st-WARNING">μ=120мс, σ=15мс</span></div>
         <canvas class="chart" id="chNorm"></canvas>
       </div>
       <div class="card">
-        <div class="card-h"><h2>Умный Кампус: поток на турникете (чел/с)</h2><span class="pill st-WARNING" id="pLam">λ = 2</span></div>
+        <div class="card-h"><h2>КампусID: поток на турникете (чел/с)</h2><span class="pill st-WARNING" id="pLam">λ = 2</span></div>
         <canvas class="chart" id="chPois"></canvas>
       </div>
       <div class="card">
-        <div class="card-h"><h2>Недвижимость: площадь × цена за м²</h2><span class="pill st-WARNING" id="pEst">БАЗА ОБЪЯВЛЕНИЙ</span></div>
+        <div class="card-h"><h2>ДомАналитика: площадь × цена за м²</h2><span class="pill st-WARNING" id="pEst">БАЗА ОБЪЯВЛЕНИЙ</span></div>
         <canvas class="chart" id="chScat"></canvas>
       </div>
     </div>
   </section>
 
-  <!-- PANE 2: DB & S3 STORAGE -->
   <section class="pane" id="pane-storage">
     <div class="card">
       <div class="card-h"><h2>PostgreSQL Primary — Таблицы хранилища</h2><span class="pill st-CRITICAL" id="dbBadge">98.7% FULL</span></div>
-      <table class="tbl">
-        <thead><tr><th>Таблица</th><th>Тип столбца</th><th>Занято</th><th>Лимит</th><th>Средняя запись</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>public.dog_photos</td>
-            <td>BYTEA (raw JPEG)</td>
-            <td style="color:var(--red); font-weight:700" id="dbUsedCell">412.4 ГБ</td>
-            <td>418.0 ГБ</td>
-            <td style="color:var(--red)">4 820 мс</td>
-          </tr>
-        </tbody>
-      </table>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>Таблица</th><th>Тип столбца</th><th>Занято</th><th>Лимит</th><th>Средняя запись</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>public.dog_photos</td>
+              <td>BYTEA (raw JPEG)</td>
+              <td style="color:var(--red); font-weight:700" id="dbUsedCell">412.6 ГБ</td>
+              <td>418.0 ГБ</td>
+              <td style="color:var(--red)">4 820 мс</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <div class="card">
-      <div class="card-h"><h2>Yandex Cloud Object Storage — Инспектор бакетов</h2><span class="pill st-WARNING">LIVE S3 STATE</span></div>
-      <table class="tbl">
-        <thead><tr><th>Имя бакета</th><th>Объектов</th><th>Права (ACL)</th><th>Последний ключ / Детали</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>factory-defect-photos</td>
-            <td id="s3FactCnt">14 203</td>
-            <td style="color:var(--red); font-weight:700">S3CannedACL.PublicRead</td>
-            <td>parts/PT-14203.jpg (открыт по URL)</td>
-          </tr>
-          <tr>
-            <td>campus-faces-private</td>
-            <td style="color:var(--red); font-weight:700">1</td>
-            <td style="color:var(--green); font-weight:700">S3CannedACL.Private</td>
-            <td id="s3CampInfo">face.jpg — перезаписан: Иванов И.</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="card-h"><h2>Yandex Cloud Object Storage — Инспектор бакетов</h2><span class="pill st-WARNING">LIVE S3</span></div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>Имя бакета</th><th>Объектов</th><th>Права (ACL)</th><th>Последний ключ / Детали</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>factory-defect-photos</td>
+              <td id="s3FactCnt">14 203</td>
+              <td style="color:var(--red); font-weight:700">S3CannedACL.PublicRead</td>
+              <td>parts/PT-14203.jpg (публичный URL)</td>
+            </tr>
+            <tr>
+              <td>campus-faces-private</td>
+              <td style="color:var(--red); font-weight:700">1</td>
+              <td style="color:var(--green); font-weight:700">S3CannedACL.Private</td>
+              <td id="s3CampInfo">face.jpg — перезаписан</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
-  <!-- PANE 3: CONFIG & LIVE LOGS -->
   <section class="pane" id="pane-logs">
     <div class="card">
       <div class="card-h"><h2>Активная конфигурация рантайма (Production)</h2><span class="pill st-WARNING">READ-ONLY</span></div>
-      <table class="tbl">
-        <thead><tr><th>Параметр</th><th>Значение</th><th>Источник</th></tr></thead>
-        <tbody id="cfgBody"></tbody>
-      </table>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>Параметр</th><th>Значение</th><th>Источник</th></tr></thead>
+          <tbody id="cfgBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="card">
@@ -273,53 +250,56 @@
     </div>
   </section>
 
-  <!-- PANE 4: INCIDENT CONTROL (FOR TEACHER) -->
   <section class="pane" id="pane-chaos">
     <div class="card">
-      <div class="card-h"><h2>Симуляция производственных инцидентов (Chaos Engineering)</h2><button class="btn btn-outline" onclick="setInc(null, false, true)">Сбросить все сбои</button></div>
-      <p style="font-size:14px; color:var(--muted); margin-bottom:14px">
-        Переключение любого инцидента ниже в реальном времени отражается на публичном сайте у всех подключённых пользователей и в трекере здоровья.
+      <div class="card-h">
+        <h2>Синхронное управление инцидентами (Облачный бродкаст)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <button class="btn btn-red" onclick="VektorEngine.setIncident(null, true, {all:true}).then(fetchHealth)">Включить все ЧП</button>
+          <button class="btn btn-outline" onclick="VektorEngine.setIncident(null, false, {reset:true}).then(fetchHealth)">Сбросить все сбои</button>
+        </div>
+      </div>
+      <p style="font-size:13.5px; color:var(--muted); margin-bottom:14px">
+        Переключение ниже отправляет сигнал через облачный канал на все открытые телефоны в аудитории.
       </p>
 
       <div class="inc-row">
         <div>
-          <strong>ЧП-1 · Завод-Зрение (Сбой освещения в цехе)</strong>
-          <p style="font-size:13.5px; color:var(--muted)">Добавляет сильный шум и блики на камеру конвейера, снижает точность ОТК до 59.1%.</p>
+          <strong>ЧП-1 · МеталлКонтроль (Сбой освещения в цехе №3)</strong>
+          <p style="font-size:13px; color:var(--muted)">Шум и блики на камере, падение точности ОТК до 59.1%.</p>
         </div>
         <button class="btn" id="btnF" onclick="toggleInc('factory')">Включить ЧП-1</button>
       </div>
 
       <div class="inc-row">
         <div>
-          <strong>ЧП-2 · Умный Кампус (Час-пик λ=10 + обрыв связи с облаком)</strong>
-          <p style="font-size:13.5px; color:var(--muted)">Перестраивает поток Пуассона на λ=10 и возвращает 504 Gateway Timeout на турникете.</p>
+          <strong>ЧП-2 · КампусID (Час-пик λ=10 + потеря связи с облаком)</strong>
+          <p style="font-size:13px; color:var(--muted)">Перегрузка турникета и 504 Gateway Timeout.</p>
         </div>
         <button class="btn" id="btnC" onclick="toggleInc('campus')">Включить ЧП-2</button>
       </div>
 
       <div class="inc-row">
         <div>
-          <strong>ЧП-3 · Недвижимость AI (Атака ботов: 2000 фейков)</strong>
-          <p style="font-size:13.5px; color:var(--muted)">Заполняет ленту спам-объявлениями с заниженной ценой и ломает линию регрессии на графике.</p>
+          <strong>ЧП-3 · ДомАналитика (Атака 2000 фейковых объявлений)</strong>
+          <p style="font-size:13px; color:var(--muted)">Спам в ленте и обвал линии регрессии.</p>
         </div>
         <button class="btn" id="btnE" onclick="toggleInc('estate')">Включить ЧП-3</button>
       </div>
     </div>
   </section>
-
 </main>
 
 <script src="./engine.js"></script>
 <script>
-  const isStaticHost = location.protocol === 'file:' || location.hostname.endsWith('github.io');
   let health = null;
 
   function doLogin() {
     document.getElementById('loginGate').style.display = 'none';
-    sessionStorage.setItem('cloudai_admin', '1');
+    sessionStorage.setItem('vektor_admin', '1');
     fetchHealth();
   }
-  if (sessionStorage.getItem('cloudai_admin') === '1') {
+  if (sessionStorage.getItem('vektor_admin') === '1') {
     document.getElementById('loginGate').style.display = 'none';
   }
 
@@ -331,41 +311,19 @@
     if (health) drawCharts();
   }
 
-  async function setInc(target, active, reset = false) {
-    if (!isStaticHost) {
-      try {
-        await fetch('/api/admin/incident', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(reset ? { reset: true } : { target, active })
-        });
-        fetchHealth();
-        return;
-      } catch (_) {}
-    }
-    CloudEngine.setIncident(target, active, reset);
+  async function toggleInc(target) {
+    if (!health) return;
+    await VektorEngine.setIncident(target, !health.incidents[target]);
     fetchHealth();
   }
-  function toggleInc(target) {
-    if (!health) return;
-    setInc(target, !health.incidents[target]);
-  }
 
-  async function fetchHealth() {
-    if (!isStaticHost) {
-      try {
-        const r = await fetch('/api/admin/health');
-        if (r.ok) { health = await r.json(); renderAll(); return; }
-      } catch (_) {}
-    }
-    health = CloudEngine.getAdminHealth();
+  function fetchHealth() {
+    health = VektorEngine.getAdminHealth();
     renderAll();
   }
-  window.addEventListener('storage', fetchHealth);
 
   function renderAll() {
     const h = health;
-    document.getElementById('liveTick').textContent = 'обновлено ' + new Date().toLocaleTimeString('ru-RU', { hour12: false });
     document.getElementById('kTotal').textContent = h.totalRequests.toLocaleString('ru-RU');
     document.getElementById('kErr').textContent = h.errorRequests.toLocaleString('ru-RU');
     document.getElementById('kDisk').textContent = h.dbFillPct + '%';
@@ -374,7 +332,6 @@
     const anyInc = h.incidents.factory || h.incidents.campus || h.incidents.estate;
     document.getElementById('kCluster').textContent = anyInc ? 'INCIDENT' : 'DEGRADED';
 
-    // Service health cards
     const sg = document.getElementById('svcGrid');
     sg.innerHTML = '';
     h.services.forEach(s => {
@@ -391,14 +348,12 @@
       sg.appendChild(d);
     });
 
-    // Storage tab
     document.getElementById('dbBadge').textContent = h.dbFillPct + '% FULL';
     document.getElementById('dbUsedCell').textContent = h.dbUsedGb + ' ГБ';
     document.getElementById('s3FactCnt').textContent = h.factoryInspections.toLocaleString('ru-RU');
     document.getElementById('s3CampInfo').textContent =
       `${h.campusBucketFile.key} (${h.campusBucketFile.sizeKb} КБ) · последняя запись: ${h.campusBucketFile.lastUser} · перезаписей: ${h.campusBucketFile.overwrites}`;
 
-    // Config table
     const cb = document.getElementById('cfgBody');
     cb.innerHTML = '';
     h.runtimeConfig.forEach(c => {
@@ -407,17 +362,14 @@
       cb.appendChild(tr);
     });
 
-    // Live logs
-    const lb = document.getElementById('logBox');
-    lb.innerHTML = h.logs.map(l =>
+    document.getElementById('logBox').innerHTML = h.logs.map(l =>
       `<div><span style="color:#64748b">${l.ts}</span> <span class="log-${l.level}">[${l.level}]</span> [${l.service}] ${l.method} ${l.endpoint} <strong>${l.status}</strong> (${l.latencyMs}ms) — ${l.msg}</div>`
     ).join('');
 
-    // Incident buttons
     const setBtn = (id, on, lbl) => {
       const b = document.getElementById(id);
       b.className = 'btn ' + (on ? 'btn-red' : '');
-      b.textContent = on ? `Отключить ${lbl} (АКТИВНО)` : `Включить ${lbl}`;
+      b.textContent = on ? `Снять ${lbl} (АКТИВНО)` : `Включить ${lbl}`;
     };
     setBtn('btnF', h.incidents.factory, 'ЧП-1');
     setBtn('btnC', h.incidents.campus, 'ЧП-2');
@@ -427,7 +379,6 @@
     document.getElementById('pLam').className = 'pill ' + (h.incidents.campus ? 'st-CRITICAL' : 'st-WARNING');
     document.getElementById('pEst').textContent = h.incidents.estate ? 'АТАКА БОТОВ (+2000)' : 'БАЗА ОБЪЯВЛЕНИЙ';
     document.getElementById('pEst').className = 'pill ' + (h.incidents.estate ? 'st-CRITICAL' : 'st-WARNING');
-
     drawCharts();
   }
 
@@ -441,46 +392,33 @@
 
   function drawCharts() {
     if (!health) return;
-
-    // 1. RPS chart
     const r1 = prep('chRps');
     if (r1) {
-      const { ctx, w, h } = r1;
-      const capY = h * 0.56;
-      ctx.strokeStyle = '#2563eb'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(10, capY); ctx.lineTo(w - 10, capY); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#2563eb'; ctx.font = '11px monospace';
-      ctx.fillText('Лимит узла (ср. за день)', 14, capY - 6);
-
-      const arr = health.recentRps;
-      const step = (w - 28) / Math.max(1, arr.length - 1);
+      const { ctx, w, h } = r1, capY = h * 0.56;
+      ctx.strokeStyle = '#1d4ed8'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(10, capY); ctx.lineTo(w - 10, capY); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#1d4ed8'; ctx.font = '11px monospace'; ctx.fillText('Лимит узла (ср. за день)', 14, capY - 6);
+      const arr = health.recentRps, step = (w - 28) / Math.max(1, arr.length - 1);
       ctx.beginPath();
       arr.forEach((v, i) => {
         const x = 14 + i * step, y = h - 18 - (Math.min(100, v) / 100) * (h - 34);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
-      ctx.strokeStyle = '#111827'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
       arr.forEach((v, i) => {
         const x = 14 + i * step, y = h - 18 - (Math.min(100, v) / 100) * (h - 34);
         if (y < capY) { ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); }
       });
     }
-
-    // 2. Normal latency
     const r2 = prep('chNorm');
     if (r2) {
       const { ctx, w, h } = r2;
       const toX = v => 24 + ((v - 60) / 140) * (w - 48);
       const pdf = x => Math.exp(-0.5 * Math.pow((x - 120) / 15, 2));
-      ctx.fillStyle = 'rgba(220,38,38,0.1)';
-      ctx.fillRect(toX(165), 14, w - 24 - toX(165), h - 40);
+      ctx.fillStyle = 'rgba(220,38,38,0.1)'; ctx.fillRect(toX(165), 14, w - 24 - toX(165), h - 40);
       ctx.beginPath();
-      for (let x = 60; x <= 200; x++) {
-        const px = toX(x), py = h - 26 - pdf(x) * (h - 48);
-        if (x === 60) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2; ctx.stroke();
+      for (let x = 60; x <= 200; x++) { const px = toX(x), py = h - 26 - pdf(x) * (h - 48); if (x === 60) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+      ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 2.2; ctx.stroke();
       [120, 165].forEach(v => {
         ctx.strokeStyle = v === 165 ? '#dc2626' : '#94a3b8'; ctx.setLineDash([4, 4]);
         ctx.beginPath(); ctx.moveTo(toX(v), 14); ctx.lineTo(toX(v), h - 26); ctx.stroke(); ctx.setLineDash([]);
@@ -489,52 +427,44 @@
       });
       [178, 190].forEach(v => { ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(toX(v), h - 32, 4.5, 0, Math.PI * 2); ctx.fill(); });
     }
-
-    // 3. Poisson turnstile
     const r3 = prep('chPois');
     if (r3) {
-      const { ctx, w, h } = r3;
-      const lam = health.incidents.campus ? 10 : 2;
-      const maxK = 15, bw = (w - 48) / (maxK + 1);
+      const { ctx, w, h } = r3, lam = health.incidents.campus ? 10 : 2, maxK = 15, bw = (w - 48) / (maxK + 1);
       const ps = []; let mx = 0;
       for (let k = 0; k <= maxK; k++) { const p = (Math.pow(lam, k) * Math.exp(-lam)) / fact(k); ps.push(p); if (p > mx) mx = p; }
       ps.forEach((p, k) => {
-        const bh = (p / (mx || 1)) * (h - 48);
-        const x = 24 + k * bw, y = h - 24 - bh;
-        ctx.fillStyle = (health.incidents.campus && k >= 6) ? '#dc2626' : '#2563eb';
+        const bh = (p / (mx || 1)) * (h - 48), x = 24 + k * bw, y = h - 24 - bh;
+        ctx.fillStyle = (health.incidents.campus && k >= 6) ? '#dc2626' : '#1d4ed8';
         ctx.fillRect(x + 2, y, Math.max(5, bw - 5), bh);
         ctx.fillStyle = '#475569'; ctx.font = '10px monospace'; ctx.fillText(k, x + bw / 2 - 4, h - 9);
       });
     }
-
-    // 4. Estate scatter
     const r4 = prep('chScat');
     if (r4) {
-      const { ctx, w, h } = r4;
-      const atk = health.incidents.estate;
+      const { ctx, w, h } = r4, atk = health.incidents.estate;
       ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(32, 12); ctx.lineTo(32, h - 22); ctx.lineTo(w - 12, h - 22); ctx.stroke();
-      ctx.strokeStyle = 'rgba(37,99,235,0.4)'; ctx.fillStyle = 'rgba(37,99,235,0.08)';
+      ctx.strokeStyle = 'rgba(29,78,216,0.4)'; ctx.fillStyle = 'rgba(29,78,216,0.08)';
       ctx.beginPath(); ctx.ellipse(w * 0.48, h * 0.52, w * 0.16, h * 0.22, -0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       [[0.36,0.58],[0.42,0.54],[0.46,0.50],[0.50,0.47],[0.55,0.44],[0.60,0.41],[0.44,0.59],[0.52,0.52]].forEach(([x, y]) => {
-        ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(w * x, h * y, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(w * x, h * y, 3.8, 0, Math.PI * 2); ctx.fill();
       });
       ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(w * 0.46, h * 0.16, 5.5, 0, Math.PI * 2); ctx.fill();
       ctx.font = 'bold 11px monospace'; ctx.fillText('#7741 (320 тыс/м²)', w * 0.46 + 8, h * 0.19);
       ctx.strokeStyle = atk ? '#dc2626' : '#059669'; ctx.lineWidth = 2.2; ctx.beginPath();
       if (!atk) { ctx.moveTo(w * 0.22, h * 0.68); ctx.lineTo(w * 0.78, h * 0.30); }
       else {
-        for (let i = 0; i < 20; i++) {
-          ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(w * (0.24 + i * 0.028), h * (0.76 + Math.sin(i) * 0.06), 3.2, 0, Math.PI * 2); ctx.fill();
-        }
+        for (let i = 0; i < 20; i++) { ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(w * (0.24 + i * 0.028), h * (0.76 + Math.sin(i) * 0.06), 3.2, 0, Math.PI * 2); ctx.fill(); }
         ctx.beginPath(); ctx.moveTo(w * 0.22, h * 0.78); ctx.lineTo(w * 0.78, h * 0.66);
       }
       ctx.stroke();
     }
   }
 
+  window.addEventListener('storage', fetchHealth);
   window.addEventListener('resize', drawCharts);
+  VektorEngine.subscribeCloud(() => fetchHealth());
   fetchHealth();
-  setInterval(fetchHealth, 2500);
+  setInterval(fetchHealth, 3000);
 </script>
 </body>
 </html>

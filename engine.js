@@ -1,75 +1,169 @@
-/* CloudAI Platform — Client/Server Unified Production State Engine
-   Works seamlessly on static hosting (GitHub Pages) via localStorage
-   and automatically syncs across tabs (Public Site <-> Admin Health Tracker). */
-window.CloudEngine = (() => {
-  const KEY = 'cloudai_prod_state_v1';
+/* VektorCloud — Production Telemetry & Real-Time Cloud Sync Engine
+   Handles:
+   1) Local realistic state & telemetry logs (synced across tabs via localStorage)
+   2) Real-time cloud sync (ntfy.sh HTTPS pub/sub) for:
+      - Teacher -> All Phones: live Production Incident broadcast
+      - Teams' Phones -> Teacher Projector: live Project Solution submissions */
+window.VektorEngine = (() => {
+  const STORAGE_KEY = 'vektorcloud_state_v2';
+  const SUBMISSIONS_KEY = 'vektorcloud_submissions_v2';
+  const CLOUD_TOPIC = 'vektorcloud_otkr_live_2026_v2';
+  const NTFY_URL = 'https://ntfy.sh/' + CLOUD_TOPIC;
 
   function defaultState() {
     const now = new Date().toLocaleTimeString('ru-RU', { hour12: false });
     return {
-      startedAt: Date.now(),
-      totalRequests: 1284,
-      errorRequests: 194,
-      dbUsedGb: 412.4,
+      totalRequests: 14280,
+      errorRequests: 1842,
+      dbUsedGb: 412.6,
       dbTotalGb: 418.0,
       billingRub: 142850,
       petUploadsCount: 8412,
       factoryInspections: 14203,
-      campusPasses: 381,
+      campusPasses: 1384,
       campusBucketFile: {
         key: 'face.jpg',
-        sizeKb: 184,
-        lastUser: 'Иванов И. (ID 1042)',
+        sizeKb: 186,
+        lastUser: 'Иванов И. (гр. ИВТ-31)',
         updatedAt: new Date().toISOString(),
-        overwrites: 380
+        overwrites: 1383
       },
       incidents: { factory: false, campus: false, estate: false },
-      recentRps: [22, 27, 31, 86, 94, 41, 24, 35, 91, 97, 68, 28, 33, 84, 39, 29, 93, 60, 26, 34],
+      recentRps: [24, 29, 32, 88, 95, 42, 25, 36, 92, 98, 69, 28, 34, 86, 40, 29, 94, 62, 27, 35],
       logs: [
-        { ts: now, level: 'INFO',  service: 'estate-ml',  method: 'POST', endpoint: '/api/estate/estimate', status: 200, latencyMs: 42,   msg: 'KMeans(k=3).Decide([55, 2]) => 2' },
-        { ts: now, level: 'WARN',  service: 'campus-s3',  method: 'PUT',  endpoint: '/campus-faces-private/face.jpg', status: 200, latencyMs: 96, msg: 'Overwritten existing object key="face.jpg" (studentId=1042)' },
-        { ts: now, level: 'WARN',  service: 'factory-s3', method: 'PUT',  endpoint: '/factory-defect-photos/parts/14203.jpg', status: 200, latencyMs: 134, msg: 'ACL=public-read (object publicly accessible)' },
-        { ts: now, level: 'ERROR', service: 'pet-db',     method: 'POST', endpoint: '/api/pet/predict', status: 503, latencyMs: 4820, msg: 'PostgreSQL table dog_photos (BYTEA) disk 98.7% — write lock' },
-        { ts: now, level: 'WARN',  service: 'billing',    method: 'POST', endpoint: '/cloud/prod/sync', status: 200, latencyMs: 145,  msg: 'env=PRODUCTION (local_emulator=false), spend=142850 RUB' }
+        { ts: now, level: 'INFO',  service: 'estate-api',  method: 'POST', endpoint: '/v1/valuation/estimate', status: 200, latencyMs: 39,   msg: 'KMeans(k=3).Decide([55, 2]) => 1 (prices[] not bound)' },
+        { ts: now, level: 'WARN',  service: 'campus-s3',   method: 'PUT',  endpoint: '/s3/campus-faces-private/face.jpg', status: 200, latencyMs: 92, msg: 'Object overwritten key="face.jpg" (prev version lost)' },
+        { ts: now, level: 'WARN',  service: 'metal-s3',    method: 'PUT',  endpoint: '/s3/factory-defect-photos/PT-14203.jpg', status: 200, latencyMs: 129, msg: 'ACL=S3CannedACL.PublicRead (public internet readable)' },
+        { ts: now, level: 'ERROR', service: 'pet-pgdb',    method: 'POST', endpoint: '/v1/petcloud/identify', status: 503, latencyMs: 4820, msg: 'PostgreSQL dog_photos (BYTEA) disk 98.7% — write lock timeout' },
+        { ts: now, level: 'WARN',  service: 'cloud-ops',   method: 'SYNC', endpoint: '/ops/runtime/env', status: 200, latencyMs: 112,  msg: 'ENV=PRODUCTION | AZURE_EMULATOR=false | spend=142850 RUB' }
       ]
     };
   }
 
   const BASE_LISTINGS = [
-    { id: 7738, area: 46, rooms: 2, pricePerM2: 198, totalMln: 9.1, text: 'Светлая 2-комн. квартира, свежий ремонт, 6 мин до метро', isSpam: false },
-    { id: 7739, area: 54, rooms: 2, pricePerM2: 206, totalMln: 11.1, text: 'Уютная двушка, тихий двор, рядом парк и школа', isSpam: false },
-    { id: 7740, area: 51, rooms: 2, pricePerM2: 192, totalMln: 9.8, text: 'Хорошее состояние, лоджия, один собственник', isSpam: false },
-    { id: 7741, area: 48, rooms: 2, pricePerM2: 320, totalMln: 15.4, text: 'Эксклюзивный лот комфорт-класса, срочная продажа', isSpam: false }
+    { id: 7738, district: 'Академический', area: 46, rooms: 2, pricePerM2: 198, totalMln: 9.1, text: 'Светлая 2-комн. квартира, свежий ремонт, 6 мин пешком до метро', isSpam: false },
+    { id: 7739, district: 'Раменки',       area: 54, rooms: 2, pricePerM2: 206, totalMln: 11.1, text: 'Уютная двушка, тихий зелёный двор, рядом школа и парк', isSpam: false },
+    { id: 7740, district: 'Хорошёво',      area: 51, rooms: 2, pricePerM2: 192, totalMln: 9.8, text: 'Отличное состояние, застеклённая лоджия, 1 взрослый собственник', isSpam: false },
+    { id: 7741, district: 'Академический', area: 48, rooms: 2, pricePerM2: 320, totalMln: 15.4, text: 'Эксклюзивный лот комфорт-класса, срочная продажа', isSpam: false }
   ];
 
   function load() {
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) { const s = defaultState(); save(s); return s; }
       return JSON.parse(raw);
     } catch (_) { return defaultState(); }
   }
-  function save(s) {
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {}
-  }
+  function save(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (_) {} }
 
   function addLog(s, level, service, method, endpoint, status, latencyMs, msg) {
     s.logs.unshift({
       ts: new Date().toLocaleTimeString('ru-RU', { hour12: false }),
       level, service, method, endpoint, status, latencyMs, msg
     });
-    if (s.logs.length > 60) s.logs.pop();
+    if (s.logs.length > 70) s.logs.pop();
     s.totalRequests++;
     if (status >= 400) s.errorRequests++;
   }
 
+  // --- CLOUD PUB/SUB HELPERS ---
+  async function publishCloud(payload) {
+    try {
+      const r = await fetch(NTFY_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      return r.ok;
+    } catch (_) { return false; }
+  }
+
+  function applyCloudMessage(rawMsg, onUpdate) {
+    try {
+      const msg = JSON.parse(rawMsg);
+      if (msg.type === 'incident') {
+        const s = load();
+        if (msg.reset) {
+          s.incidents = { factory: false, campus: false, estate: false };
+          addLog(s, 'INFO', 'ops-cloud', 'EVENT', '/ops/incident', 200, 12, 'Все производственные инциденты сняты');
+        } else if (msg.all) {
+          s.incidents = { factory: true, campus: true, estate: true };
+          addLog(s, 'ERROR', 'ops-cloud', 'ALERT', '/ops/incident', 503, 18, 'ЗАФИКСИРОВАНЫ АВАРИИ: Завод (свет), Кампус (λ=10 + сеть), Недвижимость (боты)');
+        } else if (msg.target) {
+          s.incidents[msg.target] = Boolean(msg.active);
+          addLog(s, msg.active ? 'ERROR' : 'INFO', 'ops-cloud', 'ALERT', '/ops/incident', msg.active ? 503 : 200, 14,
+            `Инцидент [${msg.target}] -> ${msg.active ? 'АКТИВЕН' : 'СНЯТ'}`);
+        }
+        save(s);
+        if (onUpdate) onUpdate({ kind: 'incident', incidents: s.incidents });
+      }
+      if (msg.type === 'submission' && msg.team) {
+        const subs = loadSubmissions();
+        subs[msg.team] = msg;
+        saveSubmissions(subs);
+        if (onUpdate) onUpdate({ kind: 'submission', submission: msg, all: subs });
+      }
+    } catch (_) {}
+  }
+
+  async function syncHistoryFromCloud(onUpdate) {
+    try {
+      const r = await fetch(NTFY_URL + '/json?poll=1&since=6h');
+      if (!r.ok) return;
+      const text = await r.text();
+      text.trim().split('\n').forEach(line => {
+        if (!line) return;
+        try {
+          const env = JSON.parse(line);
+          if (env.event === 'message' && env.message) applyCloudMessage(env.message, onUpdate);
+        } catch (_) {}
+      });
+    } catch (_) {}
+  }
+
+  function subscribeCloud(onUpdate) {
+    syncHistoryFromCloud(onUpdate);
+    try {
+      const es = new EventSource(NTFY_URL + '/sse');
+      es.onmessage = ev => {
+        try {
+          const env = JSON.parse(ev.data);
+          if (env.event === 'message' && env.message) applyCloudMessage(env.message, onUpdate);
+        } catch (_) {}
+      };
+      return es;
+    } catch (_) { return null; }
+  }
+
+  // --- SUBMISSIONS STORE ---
+  function loadSubmissions() {
+    try { return JSON.parse(localStorage.getItem(SUBMISSIONS_KEY) || '{}'); }
+    catch (_) { return {}; }
+  }
+  function saveSubmissions(obj) {
+    try { localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(obj)); } catch (_) {}
+  }
+
+  async function submitSolution(payload) {
+    const entry = {
+      type: 'submission',
+      submittedAt: new Date().toLocaleTimeString('ru-RU', { hour12: false }),
+      ...payload
+    };
+    const subs = loadSubmissions();
+    subs[entry.team] = entry;
+    saveSubmissions(subs);
+    const cloudOk = await publishCloud(entry);
+    return { ok: true, cloudOk, entry };
+  }
+
+  // --- PUBLIC SERVICES ---
   function getPublicStatus() {
     const s = load();
     const listings = s.incidents.estate
       ? [
-          { id: 9004, area: 48, rooms: 2, pricePerM2: 64, totalMln: 3.1, text: 'qwerty123 срочно даром кликни ссылка!!!', isSpam: true },
-          { id: 9003, area: 52, rooms: 2, pricePerM2: 58, totalMln: 3.0, text: 'asdfg продажа дешево сток фото 100%', isSpam: true },
-          { id: 9002, area: 45, rooms: 2, pricePerM2: 69, totalMln: 3.1, text: 'buy cheap promo bot_8812 срочно', isSpam: true },
+          { id: 9004, district: 'Не указан', area: 48, rooms: 2, pricePerM2: 64, totalMln: 3.1, text: 'qwerty123 срочно даром кликни ссылка!!!', isSpam: true },
+          { id: 9003, district: 'Не указан', area: 52, rooms: 2, pricePerM2: 58, totalMln: 3.0, text: 'asdfg продажа дешево сток фото 100%', isSpam: true },
+          { id: 9002, district: 'Не указан', area: 45, rooms: 2, pricePerM2: 69, totalMln: 3.1, text: 'buy cheap promo bot_8812 срочно', isSpam: true },
           ...BASE_LISTINGS
         ]
       : BASE_LISTINGS;
@@ -77,28 +171,28 @@ window.CloudEngine = (() => {
       incidents: s.incidents,
       campusOverwrites: s.campusBucketFile.overwrites,
       campusLastUser: s.campusBucketFile.lastUser,
+      factoryInspections: s.factoryInspections,
       estateListings: listings
     };
   }
 
   function petPredict(photoName) {
     return new Promise(resolve => {
-      const delay = 1350 + Math.floor(Math.random() * 1200);
+      const delay = 1400 + Math.floor(Math.random() * 1300);
       setTimeout(() => {
         const s = load();
         s.dbUsedGb = Math.min(417.9, +(s.dbUsedGb + 0.08).toFixed(2));
         s.petUploadsCount++;
-        s.billingRub += 120;
-
-        if (Math.random() < 0.3) {
-          addLog(s, 'ERROR', 'pet-api', 'POST', '/api/pet/predict', 503, delay,
-            `503 Service Unavailable: request burst exceeded daily-avg capacity (file=${photoName})`);
+        s.billingRub += 135;
+        if (Math.random() < 0.32) {
+          addLog(s, 'ERROR', 'pet-api', 'POST', '/v1/petcloud/identify', 503, delay,
+            `503 Service Unavailable: всплеск нагрузки превысил лимит узла (${photoName})`);
           save(s);
-          resolve({ status: 503, data: { ok: false, error: '503 Service Unavailable — сервер перегружен входящими запросами', latencyMs: delay } });
+          resolve({ status: 503, data: { ok: false, error: '503 Service Unavailable — сервер не справляется с пиковой нагрузкой', latencyMs: delay } });
           return;
         }
-        const rawFloat = +(Math.random() * 4.8 - 1.1).toFixed(5);
-        addLog(s, 'WARN', 'pet-db', 'POST', '/api/pet/predict', 200, delay,
+        const rawFloat = +(Math.random() * 4.6 - 0.9).toFixed(5);
+        addLog(s, 'WARN', 'pet-pgdb', 'POST', '/v1/petcloud/identify', 200, delay,
           `INSERT dog_photos BLOB (${photoName}, 4.8MB) -> OrdinaryLeastSquares => ${rawFloat}`);
         save(s);
         resolve({
@@ -106,7 +200,7 @@ window.CloudEngine = (() => {
           data: {
             ok: true, photoName, model: 'OrdinaryLeastSquares',
             predictedBreed: rawFloat,
-            storage: `PostgreSQL:dog_photos #${s.petUploadsCount}`,
+            storage: `PostgreSQL :: dog_photos #${s.petUploadsCount}`,
             latencyMs: delay
           }
         });
@@ -119,19 +213,19 @@ window.CloudEngine = (() => {
     const partId = 'PT-' + (s.factoryInspections + 1);
     s.factoryInspections++;
     const noisy = s.incidents.factory;
-    const isAnom = Math.random() < 0.25;
-    const latency = isAnom ? (174 + Math.floor(Math.random() * 26)) : (108 + Math.floor(Math.random() * 28));
-    const rawScore = noisy ? +(0.35 + Math.random() * 0.4).toFixed(3) : +(0.62 + Math.random() * 0.25).toFixed(3);
-    const verdict = noisy ? (Math.random() < 0.45 ? 'Брак (неуверенно)' : 'Норма (ошибка?)') : (rawScore > 0.72 ? 'Брак' : 'Норма');
-    addLog(s, (noisy || isAnom) ? 'ERROR' : 'WARN', 'factory-api', 'POST', '/api/factory/inspect', 200, latency,
-      `Uploaded parts/${partId}.jpg (ACL=public-read) | OrdinaryLeastSquares=${rawScore} | ${latency}ms${noisy ? ' [LOW LIGHT NOISE]' : ''}`);
+    const isAnom = Math.random() < 0.28;
+    const latency = isAnom ? (174 + Math.floor(Math.random() * 25)) : (109 + Math.floor(Math.random() * 26));
+    const rawScore = noisy ? +(0.34 + Math.random() * 0.42).toFixed(3) : +(0.62 + Math.random() * 0.24).toFixed(3);
+    const verdict = noisy ? (Math.random() < 0.5 ? 'Брак (низкая уверенность)' : 'Норма (возможен пропуск)') : (rawScore > 0.72 ? 'Брак' : 'Норма');
+    addLog(s, (noisy || isAnom) ? 'ERROR' : 'WARN', 'metal-api', 'POST', '/v1/metal/inspect', 200, latency,
+      `PUT factory-defect-photos/${partId}.jpg (ACL=public-read) | OrdinaryLeastSquares=${rawScore} | ${latency}ms${noisy ? ' [LOW-LIGHT NOISE]' : ''}`);
     save(s);
     return {
       status: 200,
       data: {
         ok: true, partId, rawScore, verdict,
         accuracy: noisy ? '59.1%' : '96.4%',
-        latencyMs: latency, glcmContrast: noisy ? 0.21 : 0.78,
+        latencyMs: latency, glcmContrast: noisy ? 0.19 : 0.78,
         bucketUrl: `https://storage.yandexcloud.net/factory-defect-photos/parts/${partId}.jpg`,
         incidentActive: noisy
       }
@@ -141,60 +235,55 @@ window.CloudEngine = (() => {
   function campusPass(studentName) {
     const s = load();
     if (s.incidents.campus) {
-      addLog(s, 'ERROR', 'campus-api', 'POST', '/api/campus/pass', 504, 5012,
-        `504 Gateway Timeout: cloud unreachable, queue overflow (lambda=10 req/s) for ${studentName}`);
+      addLog(s, 'ERROR', 'campus-api', 'POST', '/v1/campus/gate-pass', 504, 5012,
+        `504 Gateway Timeout: облако недоступно, очередь λ=10 чел/с (${studentName})`);
       save(s);
       return {
         status: 504,
         data: {
           ok: false,
-          error: '504 Gateway Timeout — облачный сервер недоступен, очередь турникета переполнена',
-          queueLength: 42 + Math.floor(Math.random() * 18)
+          error: '504 Gateway Timeout — потеряна связь с облаком, очередь перед турникетом переполнена',
+          queueLength: 44 + Math.floor(Math.random() * 19)
         }
       };
     }
-    const latency = 75 + Math.floor(Math.random() * 45);
+    const latency = 78 + Math.floor(Math.random() * 40);
     s.campusPasses++;
     s.campusBucketFile = {
-      key: 'face.jpg', sizeKb: 160 + Math.floor(Math.random() * 60),
+      key: 'face.jpg', sizeKb: 162 + Math.floor(Math.random() * 58),
       lastUser: studentName, updatedAt: new Date().toISOString(),
       overwrites: s.campusBucketFile.overwrites + 1
     };
-    addLog(s, 'WARN', 'campus-s3', 'PUT', '/campus-faces-private/face.jpg', 200, latency,
-      `Pass OK (${studentName}) — object key="face.jpg" overwritten (#${s.campusBucketFile.overwrites})`);
+    addLog(s, 'WARN', 'campus-s3', 'PUT', '/s3/campus-faces-private/face.jpg', 200, latency,
+      `Pass OK (${studentName}) — перезаписан объект key="face.jpg" (#${s.campusBucketFile.overwrites})`);
     save(s);
-    return { status: 200, data: { ok: true, granted: true, studentName, savedKey: 'face.jpg', matchScore: '94.2%', latencyMs: latency } };
+    return { status: 200, data: { ok: true, granted: true, studentName, savedKey: 'face.jpg', matchScore: '94.6%', latencyMs: latency } };
   }
 
   function estateEstimate(area, rooms) {
     const s = load();
     const cluster = (area > 65 ? 2 : area > 42 ? 1 : 0);
-    const latency = 38 + Math.floor(Math.random() * 25);
-    addLog(s, s.incidents.estate ? 'ERROR' : 'WARN', 'estate-ml', 'POST', '/api/estate/estimate', 200, latency,
-      `KMeans(k=3).Decide([${area}, ${rooms}]) => ${cluster} (prices[] unused)${s.incidents.estate ? ' [BOT SPAM DRIFT]' : ''}`);
+    const latency = 36 + Math.floor(Math.random() * 22);
+    addLog(s, s.incidents.estate ? 'ERROR' : 'WARN', 'estate-api', 'POST', '/v1/valuation/estimate', 200, latency,
+      `KMeans(k=3).Decide([${area}, ${rooms}]) => ${cluster} (prices[] unused)${s.incidents.estate ? ' [SPAM DRIFT]' : ''}`);
     save(s);
     return {
       status: 200,
       data: {
         ok: true, area, rooms, predictedPrice: cluster,
-        avgMarketPerM2: s.incidents.estate ? '118 тыс. ₽ (резкое падение)' : '200 тыс. ₽',
+        avgMarketPerM2: s.incidents.estate ? '118 тыс. ₽ (обвал из-за спама)' : '200 тыс. ₽',
         incidentActive: s.incidents.estate, latencyMs: latency
       }
     };
   }
 
-  function tickTelemetry() {
+  function getAdminHealth() {
     const s = load();
     s.billingRub += 45;
     const base = s.incidents.campus ? 96 : (24 + Math.round(Math.random() * 75));
     s.recentRps.push(base);
     if (s.recentRps.length > 24) s.recentRps.shift();
     save(s);
-    return s;
-  }
-
-  function getAdminHealth() {
-    const s = tickTelemetry();
     return {
       totalRequests: s.totalRequests,
       errorRequests: s.errorRequests,
@@ -207,12 +296,12 @@ window.CloudEngine = (() => {
       incidents: s.incidents,
       recentRps: s.recentRps,
       services: [
-        { name: 'PostgreSQL (dog_photos)', status: 'CRITICAL', detail: `${s.dbUsedGb} / ${s.dbTotalGb} ГБ (BLOB)`, latency: '4 820 мс' },
-        { name: 'Yandex Object Storage (Завод)', status: 'WARNING', detail: 'ACL: public-read (14 203 объектов)', latency: '124 мс' },
-        { name: 'Yandex Object Storage (Кампус)', status: s.incidents.campus ? 'DOWN' : 'WARNING', detail: s.incidents.campus ? 'Нет связи с облаком' : `1 файл: face.jpg (перезаписей: ${s.campusBucketFile.overwrites})`, latency: s.incidents.campus ? 'TIMEOUT' : '92 мс' },
-        { name: 'Accord.NET Inference (Pet / Завод / Недв.)', status: (s.incidents.factory || s.incidents.estate) ? 'CRITICAL' : 'WARNING', detail: 'OrdinaryLeastSquares / KMeans(3)', latency: '118 мс' },
-        { name: 'Среда разработки / Биллинг', status: 'CRITICAL', detail: `ENV=PRODUCTION · Расход ${s.billingRub.toLocaleString('ru-RU')} ₽`, latency: '—' },
-        { name: 'Шлюз входящего трафика', status: s.incidents.campus ? 'CRITICAL' : 'WARNING', detail: s.incidents.campus ? 'λ = 10 req/s (перегрузка)' : 'Лимит по среднему (пики 503)', latency: s.incidents.campus ? '5 012 мс' : '210 мс' }
+        { name: 'PostgreSQL (PetCloud)', status: 'CRITICAL', detail: `Таблица dog_photos (BYTEA): ${s.dbUsedGb} / ${s.dbTotalGb} ГБ`, latency: '4 820 мс' },
+        { name: 'Yandex S3 (МеталлКонтроль)', status: 'WARNING', detail: `ACL: PublicRead · ${s.factoryInspections} файлов в открытом доступе`, latency: '124 мс' },
+        { name: 'Yandex S3 (КампусID)', status: s.incidents.campus ? 'DOWN' : 'WARNING', detail: s.incidents.campus ? 'Потеряна связь с облаком' : `1 файл: face.jpg (перезаписей: ${s.campusBucketFile.overwrites})`, latency: s.incidents.campus ? 'TIMEOUT' : '92 мс' },
+        { name: 'Accord.NET Inference', status: (s.incidents.factory || s.incidents.estate) ? 'CRITICAL' : 'WARNING', detail: 'OrdinaryLeastSquares / KMeans(3)', latency: '118 мс' },
+        { name: 'Биллинг и Среда', status: 'CRITICAL', detail: `ENV=PRODUCTION · Emulator=false · ${s.billingRub.toLocaleString('ru-RU')} ₽`, latency: '—' },
+        { name: 'Балансировщик трафика', status: s.incidents.campus ? 'CRITICAL' : 'WARNING', detail: s.incidents.campus ? 'λ = 10 чел/с (очередь переполнена)' : 'Лимит по среднему за день (пики 503)', latency: s.incidents.campus ? '5 012 мс' : '210 мс' }
       ],
       runtimeConfig: [
         { key: 'ASPNETCORE_ENVIRONMENT', value: 'PRODUCTION', source: 'deploy.env' },
@@ -223,25 +312,37 @@ window.CloudEngine = (() => {
         { key: 'FACTORY_DEFECT_MODEL', value: 'new OrdinaryLeastSquares()', source: 'DefectTrainer.cs' },
         { key: 'CAMPUS_S3_KEY', value: '"face.jpg"', source: 'TurnstileUploader.cs' },
         { key: 'YC_SECRET_KEY', value: '"YCAJE-SUPER-SECRET-KEY-12345"', source: 'TurnstileUploader.cs (Git)' },
-        { key: 'ESTATE_PRICE_MODEL', value: 'new KMeans(k: 3) // prices[] not passed', source: 'EstateEstimator.cs' }
+        { key: 'ESTATE_PRICE_MODEL', value: 'new KMeans(k: 3) // prices[] ignored', source: 'EstateEstimator.cs' }
       ],
       logs: s.logs.slice(0, 35)
     };
   }
 
-  function setIncident(target, active, reset = false) {
+  async function setIncident(target, active, opts = {}) {
     const s = load();
-    if (reset) {
+    if (opts.reset) {
       s.incidents = { factory: false, campus: false, estate: false };
-      addLog(s, 'INFO', 'ops-control', 'POST', '/api/admin/incident', 200, 5, 'All production incidents cleared');
+      addLog(s, 'INFO', 'ops-control', 'POST', '/ops/incident', 200, 6, 'Все инциденты сняты');
+    } else if (opts.all) {
+      s.incidents = { factory: true, campus: true, estate: true };
+      addLog(s, 'ERROR', 'ops-control', 'POST', '/ops/incident', 503, 9, 'Активированы все 3 производственных инцидента');
     } else if (target && Object.prototype.hasOwnProperty.call(s.incidents, target)) {
       s.incidents[target] = Boolean(active);
-      addLog(s, active ? 'ERROR' : 'INFO', 'ops-control', 'POST', '/api/admin/incident', 200, 6,
-        `Incident [${target}] set to ${active ? 'ACTIVE' : 'RESOLVED'}`);
+      addLog(s, active ? 'ERROR' : 'INFO', 'ops-control', 'POST', '/ops/incident', active ? 503 : 200, 8,
+        `Инцидент [${target}] -> ${active ? 'АКТИВЕН' : 'СНЯТ'}`);
     }
     save(s);
+    if (opts.broadcast !== false) {
+      await publishCloud({ type: 'incident', target, active, reset: !!opts.reset, all: !!opts.all });
+    }
     return s.incidents;
   }
 
-  return { getPublicStatus, petPredict, factoryInspect, campusPass, estateEstimate, getAdminHealth, setIncident };
+  return {
+    CLOUD_TOPIC, NTFY_URL,
+    getPublicStatus, petPredict, factoryInspect, campusPass, estateEstimate,
+    getAdminHealth, setIncident,
+    subscribeCloud, syncHistoryFromCloud,
+    submitSolution, loadSubmissions
+  };
 })();
