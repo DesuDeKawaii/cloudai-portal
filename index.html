@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CloudAI Platform — Облачные ИИ-сервисы</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --ink: #111827;
+    --muted: #5b6472;
+    --line: #e4e7ec;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+    padding-bottom: 56px;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .nav-wrap {
+    max-width: 1080px; margin: 0 auto; padding: 0 18px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 17px;
+    letter-spacing: -0.02em; color: var(--ink); text-decoration: none;
+  }
+  .logo-mark {
+    width: 26px; height: 26px; border-radius: 7px; background: var(--blue);
+    color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800;
+  }
+  .admin-link {
+    font-size: 13.5px; font-weight: 600; color: var(--muted); text-decoration: none;
+    padding: 7px 13px; border: 1px solid var(--line); border-radius: 8px;
+    transition: all .15s; white-space: nowrap;
+  }
+  .admin-link:hover { color: var(--ink); background: #f1f5f9; }
+
+  /* Service switcher */
+  .subnav {
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  .subnav-inner {
+    max-width: 1080px; margin: 0 auto; padding: 0 14px; display: flex; gap: 6px;
+  }
+  .svc-tab {
+    cursor: pointer; border: none; background: transparent;
+    padding: 13px 14px; font-size: 14px; font-weight: 600; color: var(--muted);
+    border-bottom: 2px solid transparent; white-space: nowrap;
+  }
+  .svc-tab:hover { color: var(--ink); }
+  .svc-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+  main { max-width: 1080px; margin: 24px auto 0; padding: 0 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .hero { margin-bottom: 20px; }
+  .hero h1 { font-size: clamp(22px, 3vw, 30px); font-weight: 800; letter-spacing: -0.02em; }
+  .hero p { font-size: 15px; color: var(--muted); margin-top: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 20px;
+  }
+  .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 10px 12px; font-size: 15px; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px; background: #fff;
+    margin-bottom: 14px; font-family: inherit;
+  }
+  .btn {
+    cursor: pointer; border: none; border-radius: 8px; padding: 11px 18px;
+    font-size: 14.5px; font-weight: 700; background: var(--blue); color: #fff;
+    transition: background .15s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn:hover { background: var(--blue-dark); }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+
+  /* Photo picker for PetCloud */
+  .sample-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .sample-item {
+    cursor: pointer; border: 2px solid var(--line); border-radius: 10px; padding: 10px 8px;
+    text-align: center; background: #fafbfc; transition: border-color .15s;
+  }
+  .sample-item.selected { border-color: var(--blue); background: #eff6ff; }
+  .sample-item svg { width: 48px; height: 48px; display: block; margin: 0 auto 6px; }
+  .sample-item span { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+
+  .upload-zone {
+    border: 1.5px dashed #cbd5e1; border-radius: 10px; padding: 14px;
+    text-align: center; margin-bottom: 14px; background: #fafbfc;
+    font-size: 13.5px; color: var(--muted);
+  }
+  .upload-zone input { margin-top: 8px; font-size: 13px; max-width: 100%; }
+
+  /* Result box */
+  .result-box {
+    border-radius: 10px; padding: 16px; background: #f8fafc;
+    border: 1px solid var(--line); min-height: 110px;
+  }
+  .result-box.error { background: var(--red-bg); border-color: #fecaca; color: var(--red); }
+  .result-box.ok { background: var(--green-bg); border-color: #a7f3d0; }
+  .big-output {
+    font-family: var(--mono); font-size: 30px; font-weight: 800; color: var(--ink);
+    margin: 8px 0;
+  }
+  .meta-line { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .banner-down {
+    display: none; background: var(--red-bg); border: 1px solid #fecaca;
+    color: var(--red); padding: 12px 16px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; margin-bottom: 16px;
+  }
+  .banner-down.show { display: block; }
+
+  canvas.feed {
+    width: 100%; height: 190px; display: block; border-radius: 10px;
+    border: 1px solid var(--line); background: #1e293b; margin-bottom: 12px;
+  }
+
+  .listing {
+    padding: 12px 0; border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+  }
+  .listing:last-child { border-bottom: none; }
+  .listing-price { font-family: var(--mono); font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .listing.spam { background: #fff5f5; padding: 10px; border-radius: 8px; margin-bottom: 6px; border: 1px solid #fecaca; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <a class="logo" href="./">
+      <span class="logo-mark">CA</span>
+      <span>CloudAI Platform</span>
+    </a>
+    <a class="admin-link" href="./admin.html">Админ-панель и здоровье →</a>
+  </div>
+</header>
+
+<div class="subnav">
+  <div class="subnav-inner">
+    <button class="svc-tab active" onclick="showView('pet', this)">PetCloud</button>
+    <button class="svc-tab" onclick="showView('factory', this)">Завод-Зрение</button>
+    <button class="svc-tab" onclick="showView('campus', this)">Умный Кампус</button>
+    <button class="svc-tab" onclick="showView('estate', this)">Недвижимость AI</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- ==================== 1. PETCLOUD ==================== -->
+  <section class="view active" id="view-pet">
+    <div class="hero">
+      <h1>PetCloud — определение породы собаки по фотографии</h1>
+      <p>Выберите тестовый снимок или загрузите фотографию с устройства, чтобы получить результат распознавания.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Загрузка фотографии</h2>
+        <div class="sample-grid">
+          <div class="sample-item selected" onclick="pickPet('corgi_042.jpg', this)">
+            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#fef3c7"/><path d="M18 24l6-12 6 10h4l6-10 6 12v18a14 14 0 01-28 0V24z" fill="#d97706"/><circle cx="26" cy="34" r="2.5" fill="#111827"/><circle cx="38" cy="34" r="2.5" fill="#111827"/><path d="M29 41h6l-3 3-3-3z" fill="#111827"/></svg>
+            <span>Корги</span>
+          </div>
+          <div class="sample-item" onclick="pickPet('husky_108.jpg', this)">
+            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#e0f2fe"/><path d="M18 24l6-12 6 10h4l6-10 6 12v18a14 14 0 01-28 0V24z" fill="#475569"/><path d="M22 30c0-4 20-4 20 0v12a10 10 0 01-20 0V30z" fill="#f8fafc"/><circle cx="27" cy="34" r="2.5" fill="#0284c7"/><circle cx="37" cy="34" r="2.5" fill="#0284c7"/><path d="M29 41h6l-3 3-3-3z" fill="#111827"/></svg>
+            <span>Хаски</span>
+          </div>
+          <div class="sample-item" onclick="pickPet('shepherd_019.jpg', this)">
+            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#f3e8ff"/><path d="M18 24l5-13 7 11h4l7-11 5 13v18a14 14 0 01-28 0V24z" fill="#78350f"/><circle cx="26" cy="34" r="2.5" fill="#111827"/><circle cx="38" cy="34" r="2.5" fill="#111827"/><path d="M29 41h6l-3 3-3-3z" fill="#111827"/></svg>
+            <span>Овчарка</span>
+          </div>
+        </div>
+
+        <div class="upload-zone">
+          Или выберите файл с телефона / компьютера:
+          <input type="file" id="petFileInput" accept="image/*" onchange="onPetFile(this)" />
+        </div>
+
+        <button class="btn" id="petBtn" onclick="runPetPredict()">Определить породу</button>
+      </div>
+
+      <div class="card">
+        <h2>Результат распознавания</h2>
+        <div class="result-box" id="petResult">
+          <p style="color:var(--muted); font-size:14.5px">Нажмите «Определить породу», чтобы отправить снимок на сервер.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. FACTORY VISION ==================== -->
+  <section class="view" id="view-factory">
+    <div class="hero">
+      <h1>Завод-Зрение — автоматический контроль качества (ОТК)</h1>
+      <p>Пост визуального контроля металлических пластин на конвейере №3.</p>
+    </div>
+
+    <div class="banner-down" id="factoryAlert">
+      Внимание: зафиксировано резкое снижение освещённости в цехе №3. Точность распознавания снизилась до 59.1%.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Видеопоток камеры конвейера</h2>
+        <canvas class="feed" id="factoryCanvas"></canvas>
+        <button class="btn" id="factoryBtn" onclick="runFactoryInspect()">Проверить текущую деталь</button>
+      </div>
+
+      <div class="card">
+        <h2>Протокол проверки детали</h2>
+        <div class="result-box" id="factoryResult">
+          <p style="color:var(--muted); font-size:14.5px">Ожидание запуска проверки детали на линии...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. SMART CAMPUS ==================== -->
+  <section class="view" id="view-campus">
+    <div class="hero">
+      <h1>Умный Кампус — система контроля доступа (СКУД)</h1>
+      <p>Главный корпус, турникет №1. Автоматическая идентификация студентов по лицу.</p>
+    </div>
+
+    <div class="banner-down" id="campusAlert">
+      Потеряна связь с облачным сервером проверки. Очередь на входе переполнена — турникет временно заблокирован.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Терминал проходной</h2>
+        <canvas class="feed" id="campusCanvas"></canvas>
+        <label for="studentName">ФИО студента (для тестового прохода)</label>
+        <input type="text" id="studentName" value="Петрова А. (гр. ИВТ-31)" />
+        <button class="btn" id="campusBtn" onclick="runCampusPass()">Пройти через турникет</button>
+      </div>
+
+      <div class="card">
+        <h2>Статус прохода</h2>
+        <div class="result-box" id="campusResult">
+          <p style="color:var(--muted); font-size:14.5px">Нажмите «Пройти через турникет», чтобы зафиксировать проход и сохранить фото в облаке.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. REAL ESTATE AI ==================== -->
+  <section class="view" id="view-estate">
+    <div class="hero">
+      <h1>Недвижимость AI — онлайн-оценка квартир</h1>
+      <p>Мгновенный расчёт рыночной стоимости объекта по параметрам и базе актуальных объявлений.</p>
+    </div>
+
+    <div class="banner-down" id="estateAlert">
+      Обнаружен аномальный поток новых объявлений с резко заниженными ценами. Оценка рынка может быть некорректной.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Калькулятор стоимости</h2>
+        <label for="estArea">Общая площадь (м²)</label>
+        <input type="number" id="estArea" value="55" min="15" max="200" />
+        <label for="estRooms">Количество комнат</label>
+        <select id="estRooms">
+          <option value="1">1 комната</option>
+          <option value="2" selected>2 комнаты</option>
+          <option value="3">3 комнаты</option>
+        </select>
+        <label for="estDesc">Описание объявления</label>
+        <textarea id="estDesc" rows="2">Светлая квартира с ремонтом, 7 минут пешком до метро</textarea>
+        <button class="btn" id="estateBtn" onclick="runEstateEstimate()">Рассчитать цену в рублях</button>
+
+        <div class="result-box" id="estateResult" style="margin-top:16px">
+          <p style="color:var(--muted); font-size:14px">Введите параметры квартиры и нажмите «Рассчитать цену».</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Последние объявления сегмента «Комфорт»</h2>
+        <div id="estateFeed"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="./engine.js"></script>
+<script>
+  const isStaticHost = location.protocol === 'file:' || location.hostname.endsWith('github.io');
+  let selectedPetFile = 'corgi_042.jpg';
+  let liveState = { incidents: { factory: false, campus: false, estate: false }, estateListings: [] };
+
+  function showView(id, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.svc-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('view-' + id).classList.add('active');
+    btn.classList.add('active');
+    drawFeeds();
+  }
+
+  function pickPet(name, el) {
+    selectedPetFile = name;
+    document.querySelectorAll('.sample-item').forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+  function onPetFile(input) {
+    if (input.files && input.files[0]) selectedPetFile = input.files[0].name;
+  }
+
+  async function apiCall(endpoint, body, fallbackFn) {
+    if (!isStaticHost) {
+      try {
+        const r = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body || {})
+        });
+        const data = await r.json();
+        return { status: r.status, data };
+      } catch (_) {}
+    }
+    return await fallbackFn();
+  }
+
+  // --- API CALLS ---
+  async function runPetPredict() {
+    const btn = document.getElementById('petBtn');
+    const box = document.getElementById('petResult');
+    btn.disabled = true; btn.textContent = 'Отправка в БД и анализ...';
+    box.className = 'result-box';
+    box.innerHTML = '<p style="color:var(--muted)">Загрузка изображения на сервер... (ожидание ответа БД)</p>';
+
+    try {
+      const { status, data: d } = await apiCall('/api/pet/predict', { photoName: selectedPetFile }, () => CloudEngine.petPredict(selectedPetFile));
+      if (status >= 400) {
+        box.className = 'result-box error';
+        box.innerHTML = `<strong>Ошибка сервера (${status})</strong><p style="margin-top:6px">${d.error}</p><div class="meta-line">Время ожидания: ${d.latencyMs} мс</div>`;
+      } else {
+        box.className = 'result-box';
+        box.innerHTML = `
+          <div style="font-size:13px; color:var(--muted)">Определённая порода:</div>
+          <div class="big-output">${d.predictedBreed}</div>
+          <div class="meta-line">Файл: ${d.photoName} · Время ответа: ${d.latencyMs} мс</div>
+          <div class="meta-line">Сохранено в: ${d.storage}</div>
+        `;
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = 'Определить породу';
+    }
+  }
+
+  async function runFactoryInspect() {
+    const btn = document.getElementById('factoryBtn');
+    const box = document.getElementById('factoryResult');
+    btn.disabled = true;
+    try {
+      const { data: d } = await apiCall('/api/factory/inspect', {}, () => CloudEngine.factoryInspect());
+      box.className = 'result-box' + (d.incidentActive ? ' error' : '');
+      box.innerHTML = `
+        <div style="font-size:13px; color:var(--muted)">Деталь ${d.partId} · Выход модели:</div>
+        <div class="big-output">${d.rawScore} <span style="font-size:17px; font-weight:600">(${d.verdict})</span></div>
+        <div class="meta-line">Время обработки: ${d.latencyMs} мс · Точность линии: ${d.accuracy} · GLCM: ${d.glcmContrast}</div>
+        <div class="meta-line" style="word-break:break-all">Ссылка на снимок: ${d.bucketUrl}</div>
+      `;
+    } finally { btn.disabled = false; }
+  }
+
+  async function runCampusPass() {
+    const btn = document.getElementById('campusBtn');
+    const box = document.getElementById('campusResult');
+    const name = document.getElementById('studentName').value.trim() || 'Студент';
+    btn.disabled = true;
+    try {
+      const { status, data: d } = await apiCall('/api/campus/pass', { studentName: name }, () => CloudEngine.campusPass(name));
+      if (status >= 400) {
+        box.className = 'result-box error';
+        box.innerHTML = `<strong>Проход заблокирован (${status})</strong><p style="margin-top:6px">${d.error}</p><div class="meta-line">Очередь перед турникетом: ${d.queueLength} чел.</div>`;
+      } else {
+        box.className = 'result-box ok';
+        box.innerHTML = `
+          <strong style="color:var(--green)">Проход разрешён</strong>
+          <div style="margin-top:6px; font-size:16px; font-weight:700">${d.studentName}</div>
+          <div class="meta-line">Совпадение: ${d.matchScore} · Сохранено в бакет как: <strong>${d.savedKey}</strong> · ${d.latencyMs} мс</div>
+        `;
+      }
+    } finally { btn.disabled = false; }
+  }
+
+  async function runEstateEstimate() {
+    const btn = document.getElementById('estateBtn');
+    const box = document.getElementById('estateResult');
+    const area = Number(document.getElementById('estArea').value || 55);
+    const rooms = Number(document.getElementById('estRooms').value || 2);
+    btn.disabled = true;
+    try {
+      const { data: d } = await apiCall('/api/estate/estimate', { area, rooms }, () => CloudEngine.estateEstimate(area, rooms));
+      box.className = 'result-box' + (d.incidentActive ? ' error' : '');
+      box.innerHTML = `
+        <div style="font-size:13px; color:var(--muted)">Оценка стоимости (${d.area} м², ${d.rooms} комн.):</div>
+        <div class="big-output">${d.predictedPrice} ₽</div>
+        <div class="meta-line">Средняя по рынку в базе: ${d.avgMarketPerM2} / м² · Ответ: ${d.latencyMs} мс</div>
+      `;
+    } finally { btn.disabled = false; }
+  }
+
+  // --- VISUAL CAMERA FEEDS ---
+  function drawFeeds() {
+    // Factory metal plate
+    const fc = document.getElementById('factoryCanvas');
+    if (fc) {
+      const w = fc.width = Math.max(320, fc.clientWidth || 440), h = fc.height = 190;
+      const ctx = fc.getContext('2d');
+      const noisy = liveState.incidents.factory;
+      ctx.fillStyle = noisy ? '#1f232a' : '#94a3b8';
+      ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 3) {
+        ctx.fillStyle = noisy ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.12)';
+        ctx.fillRect(0, y, w, 1);
+      }
+      ctx.strokeStyle = noisy ? '#3f444e' : '#1e293b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(w * 0.3, h * 0.25); ctx.lineTo(w * 0.66, h * 0.74); ctx.stroke();
+      if (noisy) {
+        const g = ctx.createRadialGradient(w * 0.74, h * 0.32, 6, w * 0.74, h * 0.32, 105);
+        g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 900; i++) {
+          ctx.fillStyle = i % 2 ? 'rgba(248,113,113,0.45)' : 'rgba(96,165,250,0.45)';
+          ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+        }
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace';
+        ctx.fillText('CAM-03 · LOW LIGHT / HIGH NOISE', 12, h - 12);
+      } else {
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px monospace';
+        ctx.fillText('CAM-03 · LIVE CONVEYOR FEED', 12, 20);
+      }
+    }
+
+    // Campus turnstile cam
+    const cc = document.getElementById('campusCanvas');
+    if (cc) {
+      const w = cc.width = Math.max(320, cc.clientWidth || 440), h = cc.height = 190;
+      const ctx = cc.getContext('2d');
+      const down = liveState.incidents.campus;
+      ctx.fillStyle = down ? '#18181b' : '#cbd5e1';
+      ctx.fillRect(0, 0, w, h);
+      const cx = w * 0.5, cy = h * 0.5;
+      ctx.fillStyle = down ? '#3f3f46' : '#475569';
+      ctx.beginPath(); ctx.arc(cx, cy - 12, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy + 46, 40, Math.PI, 0); ctx.fill();
+      ctx.strokeStyle = down ? '#ef4444' : '#059669'; ctx.lineWidth = 2.5;
+      ctx.strokeRect(cx - 34, cy - 44, 68, 68);
+      ctx.fillStyle = down ? '#fca5a5' : '#065f46'; ctx.font = 'bold 12px monospace';
+      ctx.fillText(down ? 'GATE-01 · CLOUD OFFLINE (504)' : 'GATE-01 · FACE DETECTOR ACTIVE', 12, 22);
+    }
+  }
+
+  function renderEstateFeed() {
+    const el = document.getElementById('estateFeed');
+    el.innerHTML = '';
+    liveState.estateListings.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'listing' + (item.isSpam ? ' spam' : '');
+      div.innerHTML = `
+        <div>
+          <div style="font-weight:700; font-size:14.5px">#${item.id} · ${item.rooms}-комн., ${item.area} м²</div>
+          <div style="font-size:13px; color:var(--muted); margin-top:2px">${item.text}</div>
+        </div>
+        <div class="listing-price">${item.pricePerM2} тыс. ₽/м²</div>
+      `;
+      el.appendChild(div);
+    });
+  }
+
+  async function syncPublicStatus() {
+    if (!isStaticHost) {
+      try {
+        const r = await fetch('/api/public/status');
+        if (r.ok) {
+          liveState = await r.json();
+          applyLiveState();
+          return;
+        }
+      } catch (_) {}
+    }
+    liveState = CloudEngine.getPublicStatus();
+    applyLiveState();
+  }
+  function applyLiveState() {
+    document.getElementById('factoryAlert').classList.toggle('show', liveState.incidents.factory);
+    document.getElementById('campusAlert').classList.toggle('show', liveState.incidents.campus);
+    document.getElementById('estateAlert').classList.toggle('show', liveState.incidents.estate);
+    renderEstateFeed();
+    drawFeeds();
+  }
+
+  window.addEventListener('storage', syncPublicStatus);
+  window.addEventListener('resize', drawFeeds);
+  syncPublicStatus();
+  setInterval(syncPublicStatus, 2000);
+</script>
+</body>
+</html>
