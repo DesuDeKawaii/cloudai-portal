@@ -13,12 +13,16 @@
   })();
 
   function getImg(name, onLoadCb) {
-    if (IMG_CACHE[name]) return IMG_CACHE[name];
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = ASSET_BASE + name;
-    img.onload = () => { if (onLoadCb) onLoadCb(); };
-    IMG_CACHE[name] = img;
+    let img = IMG_CACHE[name];
+    if (!img) {
+      img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = ASSET_BASE + name;
+      IMG_CACHE[name] = img;
+    }
+    if (onLoadCb && (!img.complete || img.naturalWidth === 0)) {
+      img.addEventListener('load', onLoadCb, { once: true });
+    }
     return img;
   }
 
@@ -109,9 +113,9 @@
       if (imgReady) {
         ctx.save();
         if (smooth) ctx.filter = 'blur(1.4px) contrast(0.92) brightness(0.92)';
-        // Sample 2 zooms slightly into a subtle crack section
-        if (sample === 2) ctx.drawImage(photo, photo.naturalWidth * 0.14, photo.naturalHeight * 0.14, photo.naturalWidth * 0.72, photo.naturalHeight * 0.72, x0, y0, pw, ph);
-        else ctx.drawImage(photo, 0, 0, photo.naturalWidth, photo.naturalHeight, x0, y0, pw, ph);
+        const sy = photo.naturalHeight * 0.16, sh = photo.naturalHeight * 0.68;
+        if (sample === 2) ctx.drawImage(photo, photo.naturalWidth * 0.16, photo.naturalHeight * 0.20, photo.naturalWidth * 0.68, photo.naturalHeight * 0.60, x0, y0, pw, ph);
+        else ctx.drawImage(photo, 0, sy, photo.naturalWidth, sh, x0, y0, pw, ph);
         ctx.restore();
       } else {
         ctx.fillStyle = '#475569'; ctx.fillRect(x0, y0, pw, ph);
@@ -136,7 +140,8 @@
         try {
           const off = document.createElement('canvas'); off.width = 66; off.height = 54;
           const octx = off.getContext('2d');
-          octx.drawImage(photo, 0, 0, 66, 54);
+          const sy = photo.naturalHeight * 0.16, sh = photo.naturalHeight * 0.68;
+          octx.drawImage(photo, 0, sy, photo.naturalWidth, sh, 0, 0, 66, 54);
           const data = octx.getImageData(0, 0, 66, 54).data;
           gridScores = [];
           for (let r = 0; r < rows; r++) {
@@ -214,7 +219,7 @@
 
     ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(14, 203, W - 28, 26, 6); ctx.fill();
     ctx.fillStyle = '#cbd5e1'; ctx.font = '600 11px -apple-system, sans-serif';
-    ctx.fillText('Для бизнеса: камера на заводе сама ловит трещину на стали, спасая от штрафа 420 000 ₽.', 24, 220);
+    ctx.fillText('Для бизнеса: камера сама ловит трещину на стали (штраф 420 000 ₽).', 24, 220);
   }
 
   /* ==================== MODULE B - TEAM 2: REAL CAMPUS PHOTO / LIVE WEBCAM FACE AI ==================== */
@@ -318,7 +323,7 @@
 
     ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(14, 212, W - 28, 22, 5); ctx.fill();
     ctx.fillStyle = '#cbd5e1'; ctx.font = '600 10.5px -apple-system, sans-serif';
-    ctx.fillText('Реальная нейросеть прямо в браузере: отличит человека от фото собаки и защитит вход в вуз.', 22, 226);
+    ctx.fillText('Нейросеть прямо в браузере: отличает человека от фото и защищает вход в вуз.', 22, 226);
   }
 
   /* ==================== MODULE B - TEAM 3: ESTATE ML + ANTIFRAUD ==================== */
@@ -460,7 +465,9 @@
     ctx.beginPath(); ctx.roundRect(18, 174, W - 36, 48, 8); ctx.fill(); ctx.stroke();
 
     const tId = String(o.team || (o.lambda === 8 ? '2' : '1'));
-    const bizLine1 = allOk
+    const bizLine1 = !pFn
+      ? '✗ В РЕАЛЬНОЙ ЖИЗНИ: формула Пуассона не задана - запас серверов не рассчитан!'
+      : allOk
       ? (tId === '2' ? `✓ В РЕАЛЬНОЙ ЖИЗНИ (ВУЗ 8:55): ${srv} серверов держат поток - очереди нет!`
        : tId === '3' ? `✓ В РЕАЛЬНОЙ ЖИЗНИ (ЖИЛЬЁ): сайт не падает, фейки +6σ заблокированы!`
                      : `✓ В РЕАЛЬНОЙ ЖИЗНИ (ЗАВОД): ${srv} сервера держат конвейер - 0% пропуска брака!`)
