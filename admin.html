@@ -145,7 +145,8 @@
     <div class="head-links">
       <a class="h-btn" href="./quiz.html">Тест</a>
       <a class="h-btn h-btn-blue" href="./lab.html">Лабораторная</a>
-      <a class="h-btn" href="./">← К сервисам</a>
+      <a class="h-btn" href="./reflect.html">Рефлексия</a>
+      <a class="h-btn" href="./">← Сайт</a>
     </div>
   </div>
 </header>
@@ -155,7 +156,6 @@
     <button class="tab active" onclick="openPane('health', this)">Трекер здоровья и графики</button>
     <button class="tab" onclick="openPane('storage', this)">База данных и S3-бакеты</button>
     <button class="tab" onclick="openPane('logs', this)">Конфигурация и живые логи</button>
-    <button class="tab" onclick="openPane('chaos', this)">Управление инцидентами (ЧП)</button>
   </div>
 </div>
 
@@ -330,8 +330,7 @@
     document.getElementById('kDisk').textContent = h.dbFillPct + '%';
     document.getElementById('kBill').textContent = h.billingRub.toLocaleString('ru-RU') + ' ₽';
 
-    const anyInc = h.incidents.factory || h.incidents.campus || h.incidents.estate;
-    document.getElementById('kCluster').textContent = anyInc ? 'INCIDENT' : 'DEGRADED';
+    document.getElementById('kCluster').textContent = 'DEGRADED';
 
     const sg = document.getElementById('svcGrid');
     sg.innerHTML = '';
@@ -366,20 +365,6 @@
     document.getElementById('logBox').innerHTML = h.logs.map(l =>
       `<div><span style="color:#64748b">${l.ts}</span> <span class="log-${l.level}">[${l.level}]</span> [${l.service}] ${l.method} ${l.endpoint} <strong>${l.status}</strong> (${l.latencyMs}ms) — ${l.msg}</div>`
     ).join('');
-
-    const setBtn = (id, on, lbl) => {
-      const b = document.getElementById(id);
-      b.className = 'btn ' + (on ? 'btn-red' : '');
-      b.textContent = on ? `Снять ${lbl} (АКТИВНО)` : `Включить ${lbl}`;
-    };
-    setBtn('btnF', h.incidents.factory, 'ЧП-1');
-    setBtn('btnC', h.incidents.campus, 'ЧП-2');
-    setBtn('btnE', h.incidents.estate, 'ЧП-3');
-
-    document.getElementById('pLam').textContent = h.incidents.campus ? 'λ = 10 (ПЕРЕГРУЗКА)' : 'λ = 2';
-    document.getElementById('pLam').className = 'pill ' + (h.incidents.campus ? 'st-CRITICAL' : 'st-WARNING');
-    document.getElementById('pEst').textContent = h.incidents.estate ? 'АТАКА БОТОВ (+2000)' : 'БАЗА ОБЪЯВЛЕНИЙ';
-    document.getElementById('pEst').className = 'pill ' + (h.incidents.estate ? 'st-CRITICAL' : 'st-WARNING');
     drawCharts();
   }
 
@@ -430,19 +415,19 @@
     }
     const r3 = prep('chPois');
     if (r3) {
-      const { ctx, w, h } = r3, lam = health.incidents.campus ? 10 : 2, maxK = 15, bw = (w - 48) / (maxK + 1);
+      const { ctx, w, h } = r3, lam = 2, maxK = 12, bw = (w - 48) / (maxK + 1);
       const ps = []; let mx = 0;
       for (let k = 0; k <= maxK; k++) { const p = (Math.pow(lam, k) * Math.exp(-lam)) / fact(k); ps.push(p); if (p > mx) mx = p; }
       ps.forEach((p, k) => {
         const bh = (p / (mx || 1)) * (h - 48), x = 24 + k * bw, y = h - 24 - bh;
-        ctx.fillStyle = (health.incidents.campus && k >= 6) ? '#dc2626' : '#1d4ed8';
+        ctx.fillStyle = '#1d4ed8';
         ctx.fillRect(x + 2, y, Math.max(5, bw - 5), bh);
         ctx.fillStyle = '#475569'; ctx.font = '10px monospace'; ctx.fillText(k, x + bw / 2 - 4, h - 9);
       });
     }
     const r4 = prep('chScat');
     if (r4) {
-      const { ctx, w, h } = r4, atk = health.incidents.estate;
+      const { ctx, w, h } = r4;
       ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(32, 12); ctx.lineTo(32, h - 22); ctx.lineTo(w - 12, h - 22); ctx.stroke();
       ctx.strokeStyle = 'rgba(29,78,216,0.4)'; ctx.fillStyle = 'rgba(29,78,216,0.08)';
       ctx.beginPath(); ctx.ellipse(w * 0.48, h * 0.52, w * 0.16, h * 0.22, -0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -451,19 +436,14 @@
       });
       ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(w * 0.46, h * 0.16, 5.5, 0, Math.PI * 2); ctx.fill();
       ctx.font = 'bold 11px monospace'; ctx.fillText('#7741 (320 тыс/м²)', w * 0.46 + 8, h * 0.19);
-      ctx.strokeStyle = atk ? '#dc2626' : '#059669'; ctx.lineWidth = 2.2; ctx.beginPath();
-      if (!atk) { ctx.moveTo(w * 0.22, h * 0.68); ctx.lineTo(w * 0.78, h * 0.30); }
-      else {
-        for (let i = 0; i < 20; i++) { ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(w * (0.24 + i * 0.028), h * (0.76 + Math.sin(i) * 0.06), 3.2, 0, Math.PI * 2); ctx.fill(); }
-        ctx.beginPath(); ctx.moveTo(w * 0.22, h * 0.78); ctx.lineTo(w * 0.78, h * 0.66);
-      }
+      ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.2; ctx.beginPath();
+      ctx.moveTo(w * 0.22, h * 0.68); ctx.lineTo(w * 0.78, h * 0.30);
       ctx.stroke();
     }
   }
 
   window.addEventListener('storage', fetchHealth);
   window.addEventListener('resize', drawCharts);
-  VektorEngine.subscribeCloud(() => fetchHealth());
   fetchHealth();
   setInterval(fetchHealth, 3000);
 </script>

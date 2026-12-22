@@ -3,115 +3,62 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VektorCloud Lab — Интерактивный редактор и сдача лабораторной</title>
+<title>VektorCloud Lab — Интерактивная лабораторная работа</title>
 <style>
   :root {
-    --bg: #f5f7fa;
-    --surface: #ffffff;
-    --ink: #0f172a;
-    --muted: #526071;
-    --line: #e2e8f0;
-    --brand: #1d4ed8;
-    --green: #059669;
-    --green-bg: #ecfdf5;
-    --red: #dc2626;
-    --red-bg: #fef2f2;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --bg: #f5f7fa; --surface: #ffffff; --ink: #0f172a; --muted: #526071;
+    --line: #e2e8f0; --brand: #1d4ed8; --green: #059669; --green-bg: #ecfdf5;
+    --red: #dc2626; --red-bg: #fef2f2; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-    background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 64px;
-  }
-  header {
-    background: #0f172a; color: #fff; border-bottom: 1px solid #1e293b;
-    position: sticky; top: 0; z-index: 40;
-  }
-  .head-in {
-    max-width: 1080px; margin: 0 auto; padding: 0 16px; height: 56px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  .brand { font-weight: 800; font-size: 15.5px; color: #fff; text-decoration: none; }
-  .h-links { display: flex; gap: 8px; }
-  .h-btn {
-    color: #e2e8f0; text-decoration: none; font-size: 12.5px; font-weight: 600;
-    padding: 6px 11px; border: 1px solid #334155; border-radius: 7px; white-space: nowrap;
-  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 64px; }
+  header { background: #0f172a; color: #fff; border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 40; }
+  .head-in { max-width: 1080px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand { font-weight: 800; font-size: 15px; color: #fff; text-decoration: none; }
+  .h-links { display: flex; gap: 6px; }
+  .h-btn { color: #e2e8f0; text-decoration: none; font-size: 12px; font-weight: 600; padding: 6px 10px; border: 1px solid #334155; border-radius: 7px; white-space: nowrap; }
   main { max-width: 1080px; margin: 22px auto 0; padding: 0 16px; }
-  .hero { margin-bottom: 18px; }
+  .hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; margin-bottom: 18px; }
   .hero h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
   .hero p { font-size: 14.5px; color: var(--muted); margin-top: 4px; }
+  .conn-pill { font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #e2e8f0; color: var(--muted); }
+  .conn-pill.ok { background: var(--green-bg); color: #065f46; }
 
   .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
   @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
 
-  .card {
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
-  }
-  .step-tag {
-    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--brand);
-    text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 6px;
-  }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .step-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 6px; }
   h2 { font-size: 17px; font-weight: 800; margin-bottom: 12px; }
   label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
-  select, input[type="text"], textarea {
-    width: 100%; padding: 9px 11px; font-size: 14px; color: var(--ink);
-    border: 1px solid var(--line); border-radius: 8px; background: #fff;
-    margin-bottom: 12px; font-family: inherit;
-  }
+  select, input[type="text"], textarea { width: 100%; padding: 9px 11px; font-size: 14px; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; background: #fff; margin-bottom: 12px; font-family: inherit; }
   .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   @media (max-width: 580px) { .cfg-grid { grid-template-columns: 1fr; } }
 
-  /* Real Code Editor */
   .code-editor {
-    width: 100%; min-height: 220px; padding: 14px; border-radius: 9px;
+    width: 100%; min-height: 215px; padding: 14px; border-radius: 9px;
     background: #0f172a; color: #e2e8f0; border: 1px solid #1e293b;
-    font-family: var(--mono); font-size: 13px; line-height: 1.55;
-    resize: vertical; tab-size: 4; margin-bottom: 10px;
+    font-family: var(--mono); font-size: 13px; line-height: 1.55; resize: vertical; margin-bottom: 10px;
   }
-
-  .crisis-panel {
-    border: 1.5px solid #fecaca; background: #fffafa; border-radius: 10px;
-    padding: 14px 16px; margin-bottom: 14px;
-  }
-  .crisis-panel label { color: var(--red); }
-
-  .btn {
-    cursor: pointer; border: none; border-radius: 8px; padding: 11px 16px;
-    font-size: 14.5px; font-weight: 700; background: var(--brand); color: #fff;
-    transition: background .15s;
-  }
+  .btn { cursor: pointer; border: none; border-radius: 8px; padding: 11px 16px; font-size: 14.5px; font-weight: 700; background: var(--brand); color: #fff; }
   .btn:hover { background: #1e40af; }
   .btn-green { background: var(--green); }
   .btn-green:hover { background: #047857; }
   .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
   .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
 
-  /* Autotest panel */
-  .test-item {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-    padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
-    background: #f8fafc; margin-bottom: 8px; font-size: 13.5px;
-  }
+  .test-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: #f8fafc; margin-bottom: 8px; font-size: 13.5px; }
   .test-item.pass { background: var(--green-bg); border-color: #a7f3d0; color: #065f46; }
   .test-item.fail { background: var(--red-bg); border-color: #fecaca; color: #991b1b; }
   .t-badge { font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
   .pass .t-badge { background: #059669; color: #fff; }
   .fail .t-badge { background: #dc2626; color: #fff; }
 
-  .preview-box {
-    border-radius: 9px; padding: 13px 14px; margin-top: 10px;
-    font-family: var(--mono); font-size: 12.5px; line-height: 1.5;
-  }
+  .preview-box { border-radius: 9px; padding: 13px 14px; margin-top: 8px; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; }
   .preview-bad { background: var(--red-bg); border: 1px solid #fecaca; color: #991b1b; }
   .preview-ok { background: var(--green-bg); border: 1px solid #a7f3d0; color: #065f46; }
 
-  .pub-msg {
-    display: none; margin-top: 12px; padding: 12px 14px; border-radius: 9px;
-    background: var(--green-bg); border: 1px solid #a7f3d0; color: #065f46;
-    font-size: 14px; font-weight: 600;
-  }
+  .pub-msg { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 9px; background: var(--green-bg); border: 1px solid #a7f3d0; color: #065f46; font-size: 14px; font-weight: 600; }
   .pub-msg.show { display: block; }
 </style>
 </head>
@@ -119,26 +66,30 @@
 
 <header>
   <div class="head-in">
-    <a class="brand" href="./">VektorCloud · Интерактивная лабораторная</a>
+    <a class="brand" href="./">VektorCloud · Лабораторная</a>
     <div class="h-links">
-      <a class="h-btn" href="./quiz.html">Онлайн-тест</a>
+      <a class="h-btn" href="./quiz.html">Тест</a>
+      <a class="h-btn" href="./reflect.html">Рефлексия</a>
       <a class="h-btn" href="./admin.html">Админка</a>
-      <a class="h-btn" href="./">← Сайт</a>
+      <a class="h-btn" href="./">Сайт</a>
     </div>
   </div>
 </header>
 
 <main>
   <div class="hero">
-    <h1>Рабочее пространство лабораторной работы</h1>
-    <p>Исправьте облачную конфигурацию и код C# / Accord.NET вашего сервиса, прогоните автотесты и опубликуйте готовое решение на доску преподавателя.</p>
+    <div>
+      <h1>Рабочее пространство лабораторной работы</h1>
+      <p>Исправьте облачную конфигурацию и код C# / Accord.NET вашего сервиса, пройдите автотесты (4/4) и выгрузите решение на доску преподавателя.</p>
+    </div>
+    <span class="conn-pill" id="connPill">Подключение к доске...</span>
   </div>
 
   <div class="card">
-    <span class="step-tag">Выбор задания команды</span>
+    <span class="step-tag">Команда (3 рабочие роли: Облако · Код C#/ML · Аналитика надёжности)</span>
     <div class="cfg-grid">
       <div>
-        <label for="teamSel">Кейс вашей команды</label>
+        <label for="teamSel">Выберите кейс вашей команды</label>
         <select id="teamSel" onchange="onTeamChange()">
           <option value="1">Команда 1 - МеталлКонтроль (Завод-Зрение)</option>
           <option value="2">Команда 2 - КампусID (Умный Кампус)</option>
@@ -146,20 +97,19 @@
         </select>
       </div>
       <div>
-        <label for="membersIn">Участники команды</label>
+        <label for="membersIn">Участники команды (все 3 роли)</label>
         <input type="text" id="membersIn" placeholder="Например: Иванов, Петрова, Сидоров" />
       </div>
     </div>
   </div>
 
   <div class="grid-2">
-    <!-- LEFT: EDITABLE CONFIG + C# CODE + MATH + CRISIS -->
     <div>
       <div class="card">
-        <span class="step-tag">Шаг 1 · Редактор конфигурации облака и пайплайна</span>
+        <span class="step-tag">Шаг 1 · Роль "Облачный инженер" - Конфигурация облака</span>
         <div class="cfg-grid">
           <div>
-            <label for="cfgStorage">Хранилище файлов и фото</label>
+            <label for="cfgStorage">Хранилище файлов и изображений</label>
             <select id="cfgStorage">
               <option value="pg_blob">PostgreSQL таблица (BYTEA BLOB)</option>
               <option value="yc_s3">Yandex Cloud Object Storage (S3)</option>
@@ -189,7 +139,7 @@
             </select>
           </div>
         </div>
-        <label for="cfgSaas">Инструмент совместной отчётности и презентации (SaaS)</label>
+        <label for="cfgSaas">Инструмент совместной отчётности (SaaS)</label>
         <select id="cfgSaas" style="margin-bottom:0">
           <option value="local">Локальные текстовые файлы на ПК</option>
           <option value="cloud_saas">Google Docs / Office в облаке + Prezi</option>
@@ -198,45 +148,38 @@
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
-          <span class="step-tag" style="margin-bottom:0">Шаг 2 · Редактор кода C# / Accord.NET (исправьте ошибки!)</span>
+          <span class="step-tag" style="margin-bottom:0">Шаг 2 · Роль "Разработчик C#/ML" - Редактор кода Accord.NET</span>
           <button class="btn btn-outline" style="padding:5px 10px; font-size:12px" onclick="resetCode()">Сбросить код</button>
         </div>
         <textarea class="code-editor" id="codeEditor" spellcheck="false"></textarea>
-        <p style="font-size:12.5px; color:var(--muted)" id="codeHintNote">
-          Отредактируйте код выше и нажмите "Запустить автотесты", чтобы проверить, заработал ли сервис.
-        </p>
       </div>
 
       <div class="card">
-        <span class="step-tag">Шаг 3 · Математический расчёт надёжности</span>
-        <label id="mathPrompt" for="mathIn">Расчёт и вывод:</label>
-        <input type="text" id="mathIn" placeholder="Введите результат расчёта и короткий вывод..." />
+        <span class="step-tag">Шаг 3 · Роль "Аналитик надёжности" - Расчёт и вывод команды</span>
+        <label id="mathPrompt" for="mathIn">Математический расчёт:</label>
+        <input type="text" id="mathIn" placeholder="Введите формулу, число и практический вывод..." />
 
-        <div class="crisis-panel">
-          <span class="step-tag" style="color:var(--red)">Шаг 4 · Антикризисный патч (заполняется на этапе ЧП)</span>
-          <label for="crisisIn">3 шага спасения сервиса при инциденте</label>
-          <textarea id="crisisIn" rows="3" style="margin-bottom:0" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea>
-        </div>
+        <label for="summaryIn">Краткое пояснение для защиты (что сломано и как исправили)</label>
+        <textarea id="summaryIn" rows="3" placeholder="1-2 предложения своими словами: какие ошибки убрали и какой эффект это даст бизнесу..."></textarea>
 
         <div class="btn-row">
           <button class="btn btn-green" onclick="runAutotests()">Запустить автотесты (Run)</button>
-          <button class="btn" id="pubBtn" onclick="publishSolution()">Опубликовать решение на доску</button>
+          <button class="btn" id="pubBtn" onclick="publishSolution()">Отправить работу на доску преподавателя</button>
         </div>
         <div class="pub-msg" id="pubMsg"></div>
       </div>
     </div>
 
-    <!-- RIGHT: LIVE AUTOTESTS & BEFORE/AFTER PREVIEW -->
     <div>
       <div class="card">
-        <span class="step-tag">Автопроверка лабораторной</span>
-        <h2 id="testHeadline">Пройдено тестов: 0 / 4</h2>
+        <span class="step-tag">Результат автопроверки</span>
+        <h2 id="testHeadline">Пройдено автотестов: 0 / 4</h2>
         <div id="testsList"></div>
 
-        <span class="step-tag" style="margin-top:16px">Поведение сервиса ДО правок (в проде)</span>
+        <span class="step-tag" style="margin-top:16px">Состояние сервиса ДО ваших правок</span>
         <div class="preview-box preview-bad" id="beforeBox"></div>
 
-        <span class="step-tag" style="margin-top:14px">Поведение сервиса ПОСЛЕ ваших правок</span>
+        <span class="step-tag" style="margin-top:14px">Состояние сервиса ПОСЛЕ ваших правок</span>
         <div class="preview-box preview-bad" id="afterBox">
           Исправьте конфигурацию и код слева, затем нажмите "Запустить автотесты (Run)".
         </div>
@@ -245,8 +188,15 @@
   </div>
 </main>
 
+<script src="./mqtt-sync.js"></script>
 <script src="./engine.js"></script>
 <script>
+  VektorEngine.onSyncStatus(st => {
+    const p = document.getElementById('connPill');
+    if (st === 'connected') { p.textContent = 'Связь с доской ●'; p.className = 'conn-pill ok'; }
+    else { p.textContent = 'Подключение...'; p.className = 'conn-pill'; }
+  });
+
   const CASES = {
     1: {
       title: 'Команда 1 - МеталлКонтроль (Завод-Зрение)',
@@ -272,12 +222,12 @@ var model = learner.Learn(haralickFeatures, labels);`,
             name: 'Облако и защита бакета (Yandex S3 + Private + Эмулятор)',
             ok: cfg.storage === 'yc_s3' && cfg.acl === 'private' && cfg.emulator === 'azure_emu' &&
                 /private/i.test(code) && !/publicread/i.test(code),
-            detail: 'Нужны Yandex Object Storage, Эмулятор Azure и CannedACL = S3CannedACL.Private в коде'
+            detail: 'Выберите Yandex Object Storage, Private, Эмулятор Azure и замените PublicRead на Private в коде'
           },
           {
-            name: 'Компьютерное зрение (Mean Shift + Haralick GLCM)',
+            name: 'Компьютерное зрение (Mean Shift + Haralick GLCM) и SaaS',
             ok: cfg.cv === 'haralick' && cfg.saas === 'cloud_saas',
-            detail: 'Выберите Mean Shift + Haralick GLCM и облачный SaaS для отчётов'
+            detail: 'Выберите Mean Shift + Haralick GLCM и Google Docs / Office + Prezi'
           },
           {
             name: 'Код Accord.NET: замена регрессии на классификатор',
@@ -295,8 +245,8 @@ var model = learner.Learn(haralickFeatures, labels);`,
     2: {
       title: 'Команда 2 - КампусID (Умный Кампус)',
       mathPrompt: 'Распределение Пуассона (λ = 2 чел/с, e⁻² ≈ 0.135). Найдите P(X=0) и P(X=2) и вывод:',
-      beforeText: 'Bucket: 1 файл "face.jpg" (перезаписывается!)\nSecurity: secretKey зашит в Git-коде\nНагрузка: не рассчитана',
-      afterOkText: 'Bucket: уникальные ключи faces/{studentId}_{ticks}.jpg (Private)\nSecurity: ключ в Environment.GetEnvironmentVariable\nПуассон: P(0)=13.5%, P(2)=27% -> расчёт мощности сервера',
+      beforeText: 'Bucket: 1 файл "face.jpg" (перезаписывается!)\nSecurity: secretKey зашит в коде\nНагрузка: не рассчитана',
+      afterOkText: 'Bucket: уникальные ключи faces/{studentId}_{ticks}.jpg (Private, 152-ФЗ)\nSecurity: ключ в Environment.GetEnvironmentVariable\nПуассон: P(0)=13.5%, P(2)=27% -> расчёт мощности сервера',
       starterCode: `// Сервис загрузки снимков с камеры турникета (КампусID)
 string secretKey = "YCAJE-SUPER-SECRET-KEY-12345";
 
@@ -320,7 +270,7 @@ public void UploadStudentPhoto(Stream photoStream, int studentId)
           {
             name: 'Компьютерное зрение (HaarObjectDetector) и SaaS-журнал',
             ok: cfg.cv === 'haar' && cfg.saas === 'cloud_saas',
-            detail: 'Выберите распознавание лиц HaarObjectDetector и облачные таблицы/Prezi'
+            detail: 'Выберите HaarObjectDetector и Google Docs / Office + Prezi'
           },
           {
             name: 'Код C#: уникальное имя файла + удаление ключа из кода',
@@ -339,7 +289,7 @@ public void UploadStudentPhoto(Stream photoStream, int studentId)
     3: {
       title: 'Команда 3 - ДомАналитика (Недвижимость AI)',
       mathPrompt: 'Многомерное нормальное распределение (μ = 200, σ = 20, лот #7741 = 320 тыс/м²). Отклонение z и вывод:',
-      beforeText: 'API /estimate -> KMeans(3) => "2 ₽" (номер кластера!)\nМассив prices[] игнорируется\nВыброс #7741 (+6σ) портит обучение',
+      beforeText: 'API /estimate -> KMeans(3) => "2 ₽" (номер кластера!)\nМассив prices[] игнорируется\nВыброс #7741 (+6σ) искажает модель',
       afterOkText: 'API /estimate -> OrdinaryLeastSquares => "11 250 000 ₽"\nСегментация -> KMeans(3) + Анализ текстов\nФильтр 3σ: выброс +6σ отсечён до обучения',
       starterCode: `// Расчёт рыночной цены квартиры в рублях (ДомАналитика)
 double[][] inputs = { new[] { 45.0, 2.0 }, new[] { 70.0, 3.0 }, new[] { 32.0, 1.0 } };
@@ -377,8 +327,7 @@ int predictedPrice = model.Decide(new[] { 55.0, 2.0 });`,
   };
 
   let lastTests = [];
-
-  function draftKey(team) { return 'vk_lab_draft_v3_t' + team; }
+  function draftKey(team) { return 'vk_lab_draft_v4_t' + team; }
 
   function saveDraft() {
     const t = document.getElementById('teamSel').value;
@@ -391,7 +340,7 @@ int predictedPrice = model.Decide(new[] { 55.0, 2.0 });`,
       saas: document.getElementById('cfgSaas').value,
       code: document.getElementById('codeEditor').value,
       math: document.getElementById('mathIn').value,
-      crisis: document.getElementById('crisisIn').value
+      summary: document.getElementById('summaryIn').value
     };
     try { localStorage.setItem(draftKey(t), JSON.stringify(d)); } catch (_) {}
   }
@@ -402,37 +351,24 @@ int predictedPrice = model.Decide(new[] { 55.0, 2.0 });`,
     document.getElementById('mathPrompt').textContent = c.mathPrompt;
     document.getElementById('beforeBox').textContent = c.beforeText;
     document.getElementById('pubMsg').className = 'pub-msg';
-
     let d = null;
     try { d = JSON.parse(localStorage.getItem(draftKey(t)) || 'null'); } catch (_) {}
-    if (d) {
-      document.getElementById('membersIn').value = d.members || '';
-      document.getElementById('cfgStorage').value = d.storage || 'pg_blob';
-      document.getElementById('cfgAcl').value = d.acl || 'public';
-      document.getElementById('cfgEmulator').value = d.emulator || 'none';
-      document.getElementById('cfgCv').value = d.cv || 'none';
-      document.getElementById('cfgSaas').value = d.saas || 'local';
-      document.getElementById('codeEditor').value = d.code || c.starterCode;
-      document.getElementById('mathIn').value = d.math || '';
-      document.getElementById('crisisIn').value = d.crisis || '';
-    } else {
-      document.getElementById('cfgStorage').value = 'pg_blob';
-      document.getElementById('cfgAcl').value = 'public';
-      document.getElementById('cfgEmulator').value = 'none';
-      document.getElementById('cfgCv').value = 'none';
-      document.getElementById('cfgSaas').value = 'local';
-      document.getElementById('codeEditor').value = c.starterCode;
-      document.getElementById('mathIn').value = '';
-      document.getElementById('crisisIn').value = '';
-    }
+    document.getElementById('membersIn').value = (d && d.members) || '';
+    document.getElementById('cfgStorage').value = (d && d.storage) || 'pg_blob';
+    document.getElementById('cfgAcl').value = (d && d.acl) || 'public';
+    document.getElementById('cfgEmulator').value = (d && d.emulator) || 'none';
+    document.getElementById('cfgCv').value = (d && d.cv) || 'none';
+    document.getElementById('cfgSaas').value = (d && d.saas) || 'local';
+    document.getElementById('codeEditor').value = (d && d.code) || c.starterCode;
+    document.getElementById('mathIn').value = (d && d.math) || '';
+    document.getElementById('summaryIn').value = (d && d.summary) || '';
     runAutotests();
   }
 
   function resetCode() {
     const t = document.getElementById('teamSel').value;
     document.getElementById('codeEditor').value = CASES[t].starterCode;
-    saveDraft();
-    runAutotests();
+    saveDraft(); runAutotests();
   }
 
   function getCfg() {
@@ -452,73 +388,46 @@ int predictedPrice = model.Decide(new[] { 55.0, 2.0 });`,
 
   function runAutotests() {
     saveDraft();
-    const t = document.getElementById('teamSel').value;
-    const c = CASES[t];
-    const cfg = getCfg();
-    const code = document.getElementById('codeEditor').value;
-    const math = document.getElementById('mathIn').value;
-
+    const t = document.getElementById('teamSel').value, c = CASES[t], cfg = getCfg();
+    const code = document.getElementById('codeEditor').value, math = document.getElementById('mathIn').value;
     lastTests = c.validate(cfg, code, math);
     const passed = lastTests.filter(x => x.ok).length;
     document.getElementById('testHeadline').textContent = `Пройдено автотестов: ${passed} / ${lastTests.length}`;
-
     document.getElementById('testsList').innerHTML = lastTests.map(item => `
       <div class="test-item ${item.ok ? 'pass' : 'fail'}">
-        <div>
-          <strong>${item.name}</strong>
-          ${item.ok ? '' : `<div style="font-size:12px; margin-top:2px; opacity:0.9">${item.detail}</div>`}
-        </div>
+        <div><strong>${item.name}</strong>${item.ok ? '' : `<div style="font-size:12px; margin-top:2px; opacity:0.9">${item.detail}</div>`}</div>
         <span class="t-badge">${item.ok ? 'PASS' : 'FAIL'}</span>
       </div>
     `).join('');
-
     const after = document.getElementById('afterBox');
-    if (passed === lastTests.length) {
-      after.className = 'preview-box preview-ok';
-      after.textContent = c.afterOkText;
-    } else {
-      after.className = 'preview-box preview-bad';
-      after.textContent = `Сервис ещё содержит ошибки (${passed}/${lastTests.length} проверок). Исправьте красные пункты выше.`;
-    }
+    if (passed === lastTests.length) { after.className = 'preview-box preview-ok'; after.textContent = c.afterOkText; }
+    else { after.className = 'preview-box preview-bad'; after.textContent = `Сервис ещё содержит ошибки (${passed}/${lastTests.length} проверок). Исправьте красные пункты выше.`; }
     return { passed, total: lastTests.length };
   }
 
-  async function publishSolution() {
+  function publishSolution() {
     const stats = runAutotests();
-    const t = document.getElementById('teamSel').value;
-    const c = CASES[t];
-    const cfg = getCfg();
-    const btn = document.getElementById('pubBtn');
-    const msg = document.getElementById('pubMsg');
-
-    const payload = {
+    const t = document.getElementById('teamSel').value, c = CASES[t], cfg = getCfg();
+    const res = VektorEngine.sendLabSolution({
       team: t,
       teamTitle: c.title,
       members: document.getElementById('membersIn').value.trim() || ('Команда ' + t),
       passedTests: stats.passed,
       totalTests: stats.total,
-      tests: lastTests.map(x => ({ name: x.name, ok: x.ok })),
-      configSummary: `${cfg.storageLabel} | ${cfg.aclLabel} | ${cfg.emulatorLabel} | ${cfg.cvLabel} | ${cfg.saasLabel}`,
+      configSummary: `${cfg.storageLabel} · ${cfg.aclLabel} · ${cfg.emulatorLabel} · ${cfg.cvLabel} · ${cfg.saasLabel}`,
       starterCode: c.starterCode,
       editedCode: document.getElementById('codeEditor').value,
       math: document.getElementById('mathIn').value.trim() || '-',
-      crisis: document.getElementById('crisisIn').value.trim() || 'Ожидает заполнения на этапе ЧП',
-      afterPreview: stats.passed === stats.total ? c.afterOkText : `Выполнено ${stats.passed} из ${stats.total} автотестов`
-    };
-
-    btn.disabled = true; btn.textContent = 'Выгрузка на доску...';
-    const res = await VektorEngine.submitLabSolution(payload);
-    btn.disabled = false; btn.textContent = 'Обновить решение на доске';
-
+      summary: document.getElementById('summaryIn').value.trim() || '-',
+      afterPreview: stats.passed === stats.total ? c.afterOkText : `Пройдено ${stats.passed} из ${stats.total} автотестов`
+    });
+    const msg = document.getElementById('pubMsg');
     msg.className = 'pub-msg show';
-    msg.textContent = res.cloudOk
-      ? `Готово (${res.entry.submittedAt})! Решение «${c.title}» (автотесты ${stats.passed}/${stats.total}) опубликовано на доске преподавателя.`
-      : `Сохранено локально (${res.entry.submittedAt}), проверьте интернет и нажмите ещё раз.`;
+    msg.textContent = `Готово (${res.entry.submittedAt})! Работа «${c.title}» (автотесты ${stats.passed}/${stats.total}) отправлена на доску преподавателя.`;
   }
 
-  ['membersIn', 'cfgStorage', 'cfgAcl', 'cfgEmulator', 'cfgCv', 'cfgSaas', 'codeEditor', 'mathIn', 'crisisIn']
+  ['membersIn', 'cfgStorage', 'cfgAcl', 'cfgEmulator', 'cfgCv', 'cfgSaas', 'codeEditor', 'mathIn', 'summaryIn']
     .forEach(id => document.getElementById(id).addEventListener('change', saveDraft));
-
   onTeamChange();
 </script>
 </body>

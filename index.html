@@ -201,6 +201,7 @@
     <div class="nav-actions">
       <a class="nav-btn nav-btn-admin" href="./quiz.html">Тест</a>
       <a class="nav-btn nav-btn-submit" href="./lab.html">Лабораторная</a>
+      <a class="nav-btn nav-btn-admin" href="./reflect.html">Рефлексия</a>
       <a class="nav-btn nav-btn-admin" href="./admin.html">Админка</a>
     </div>
   </div>
@@ -487,68 +488,46 @@
     if (fc && fc.clientWidth > 0) {
       const w = fc.width = fc.clientWidth, h = fc.height = 196;
       const ctx = fc.getContext('2d');
-      const noisy = liveState.incidents.factory;
-      ctx.fillStyle = noisy ? '#181c23' : '#8d99ae';
+      ctx.fillStyle = '#8d99ae';
       ctx.fillRect(0, 0, w, h);
       for (let y = 0; y < h; y += 3) {
-        ctx.fillStyle = noisy ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.12)';
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
         ctx.fillRect(0, y, w, 1);
       }
-      ctx.strokeStyle = noisy ? '#383d47' : '#1e293b'; ctx.lineWidth = 3;
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(w * 0.28, h * 0.24); ctx.lineTo(w * 0.66, h * 0.74); ctx.stroke();
-      if (noisy) {
-        const g = ctx.createRadialGradient(w * 0.75, h * 0.3, 6, w * 0.75, h * 0.3, 110);
-        g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < 950; i++) {
-          ctx.fillStyle = i % 2 ? 'rgba(248,113,113,0.45)' : 'rgba(96,165,250,0.45)';
-          ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
-        }
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace';
-        ctx.fillText('CAM-03 · LOW LIGHT / GLARE NOISE', 12, h - 12);
-      } else {
-        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px monospace';
-        ctx.fillText('CAM-03 · CONVEYOR LIVE', 12, 20);
-      }
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px monospace';
+      ctx.fillText('CAM-03 · CONVEYOR LIVE', 12, 20);
     }
 
     const cc = document.getElementById('campusCanvas');
     if (cc && cc.clientWidth > 0) {
       const w = cc.width = cc.clientWidth, h = cc.height = 196;
       const ctx = cc.getContext('2d');
-      const down = liveState.incidents.campus;
-      ctx.fillStyle = down ? '#18181b' : '#cbd5e1';
+      ctx.fillStyle = '#cbd5e1';
       ctx.fillRect(0, 0, w, h);
       const cx = w * 0.5, cy = h * 0.5;
-      ctx.fillStyle = down ? '#3f3f46' : '#475569';
+      ctx.fillStyle = '#475569';
       ctx.beginPath(); ctx.arc(cx, cy - 12, 26, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(cx, cy + 46, 40, Math.PI, 0); ctx.fill();
-      ctx.strokeStyle = down ? '#ef4444' : '#059669'; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.5;
       ctx.strokeRect(cx - 34, cy - 44, 68, 68);
-      ctx.fillStyle = down ? '#fca5a5' : '#065f46'; ctx.font = 'bold 12px monospace';
-      ctx.fillText(down ? 'GATE-01 · CLOUD OFFLINE (504)' : 'GATE-01 · FACE DETECTOR ONLINE', 12, 22);
+      ctx.fillStyle = '#065f46'; ctx.font = 'bold 12px monospace';
+      ctx.fillText('GATE-01 · FACE DETECTOR ONLINE', 12, 22);
     }
   }
 
   function syncUI() {
     liveState = VektorEngine.getPublicStatus();
-    document.getElementById('factoryAlert').classList.toggle('show', liveState.incidents.factory);
-    document.getElementById('campusAlert').classList.toggle('show', liveState.incidents.campus);
-    document.getElementById('estateAlert').classList.toggle('show', liveState.incidents.estate);
-
-    document.getElementById('dotFactory').classList.toggle('down', liveState.incidents.factory);
-    document.getElementById('dotCampus').classList.toggle('down', liveState.incidents.campus);
-    document.getElementById('dotEstate').classList.toggle('down', liveState.incidents.estate);
-
     document.getElementById('kFactCnt').textContent = liveState.factoryInspections.toLocaleString('ru-RU');
-    document.getElementById('kFactAcc').textContent = liveState.incidents.factory ? '59.1%' : '96.4%';
-    document.getElementById('campChip').textContent = liveState.incidents.campus ? 'Турникет GATE-01 · ОФЛАЙН (504)' : 'Турникет GATE-01 · Онлайн';
+    document.getElementById('kFactAcc').textContent = '96.4%';
+    document.getElementById('campChip').textContent = 'Турникет GATE-01 · Онлайн';
 
     const el = document.getElementById('estateFeed');
     el.innerHTML = '';
     liveState.estateListings.forEach(item => {
       const div = document.createElement('div');
-      div.className = 'listing' + (item.isSpam ? ' spam' : '');
+      div.className = 'listing';
       div.innerHTML = `
         <div>
           <div style="font-weight:700; font-size:14px">#${item.id} · ${item.rooms}-комн., ${item.area} м² · ${item.district}</div>
@@ -566,7 +545,6 @@
 
   window.addEventListener('storage', syncUI);
   window.addEventListener('resize', drawFeeds);
-  VektorEngine.subscribeCloud(() => syncUI());
   syncUI();
 </script>
 </body>

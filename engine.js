@@ -1,10 +1,7 @@
-/* VektorCloud - Unified Production State, Live Quiz & Interactive Lab Sync Engine */
+/* VektorCloud - Production Telemetry + Verified MQTT Real-Time Sync Engine */
 window.VektorEngine = (() => {
-  const STORAGE_KEY = 'vektorcloud_state_v3';
-  const SUBMISSIONS_KEY = 'vektorcloud_submissions_v3';
-  const QUIZ_KEY = 'vektorcloud_quiz_v3';
-  const CLOUD_TOPIC = 'vektorcloud_otkr_23dec2026_v3';
-  const NTFY_URL = 'https://ntfy.sh/' + CLOUD_TOPIC;
+  const STORAGE_KEY = 'vektorcloud_state_v4';
+  const MQTT_PREFIX = 'vkcloud_23dec2026_r4';
 
   const QUIZ_QUESTIONS = [
     {
@@ -13,7 +10,7 @@ window.VektorEngine = (() => {
       q: 'Нужно хранить 500 000 изображений для ИИ и раздавать их по ссылкам с настройкой прав доступа. Что выбрать?',
       opts: ['A) Google Таблицы', 'B) Yandex Cloud Object Storage', 'C) Prezi', 'D) Windows Forms'],
       ans: 1,
-      exp: 'Yandex Cloud Object Storage (S3-бакет) создано для хранения больших массивов изображений с гибкими правами доступа (ACL).'
+      exp: 'Yandex Cloud Object Storage (S3-бакет) создано для хранения больших массивов изображений с настройкой прав доступа (ACL).'
     },
     {
       id: 1,
@@ -21,12 +18,12 @@ window.VektorEngine = (() => {
       q: 'Нужно отладить работу с облачным хранилищем локально, бесплатно и без стабильного интернета. Ваш выбор?',
       opts: ['A) Сразу боевой публичный бакет', 'B) Эмулятор Azure (локальная песочница)', 'C) Алгоритм Mean Shift', 'D) Распределение Пуассона'],
       ans: 1,
-      exp: 'Эмулятор Azure имитирует облачное хранилище на компьютере разработчика без затрат и риска сломать продакшн.'
+      exp: 'Эмулятор Azure имитирует облачное хранилище локально без затрат и риска сломать рабочий сервис.'
     },
     {
       id: 2,
       short: 'Кластеризация',
-      q: 'Нужно разбить клиентов на 5 сегментов, но заранее правильных меток у нас НЕТ (обучение без учителя). Какой метод Accord.NET выберем?',
+      q: 'Нужно разбить клиентов на 5 сегментов, но заранее правильных меток НЕТ (обучение без учителя). Какой метод Accord.NET выберем?',
       opts: ['A) Классификацию', 'B) Регрессию', 'C) Кластеризацию (KMeans)', 'D) Анализ текстур Харалика'],
       ans: 2,
       exp: 'Кластеризация (обучение без учителя) сама находит группы похожих объектов без заранее заданных меток.'
@@ -57,6 +54,73 @@ window.VektorEngine = (() => {
     }
   ];
 
+  // Shared MQTT client for student pages (quiz, lab, reflect)
+  let mqtt = null;
+  let lastQuizPayload = null;
+  let lastLabPayload = null;
+  let lastReflPayload = null;
+  const statusListeners = [];
+
+  function ensureMqtt() {
+    if (mqtt || typeof window.MqttSync === 'undefined') return mqtt;
+    mqtt = window.MqttSync.createClient({
+      prefix: MQTT_PREFIX,
+      subscribe: MQTT_PREFIX + '/ctrl/sync_req',
+      onStatus: (st, url) => statusListeners.forEach(fn => fn(st, url)),
+      onMessage: (topic) => {
+        if (topic.endsWith('/ctrl/sync_req')) {
+          if (lastQuizPayload) mqtt.publish('quiz/' + lastQuizPayload.studentId, lastQuizPayload, false);
+          if (lastLabPayload) mqtt.publish('lab/' + lastLabPayload.team, lastLabPayload, false);
+          if (lastReflPayload) mqtt.publish('refl/' + lastReflPayload.studentId, lastReflPayload, false);
+        }
+      }
+    });
+    return mqtt;
+  }
+
+  function onSyncStatus(fn) {
+    statusListeners.push(fn);
+    ensureMqtt();
+  }
+
+  function sendQuizState(studentId, name, answersMap) {
+    ensureMqtt();
+    const payload = { type: 'quiz_state', studentId, name, answers: answersMap, sentAtMs: Date.now() };
+    lastQuizPayload = payload;
+    return mqtt ? mqtt.publish('quiz/' + studentId, payload, false) : false;
+  }
+
+  function sendLabSolution(payload) {
+    ensureMqtt();
+    const entry = {
+      type: 'lab_solution',
+      submittedAt: new Date().toLocaleTimeString('ru-RU', { hour12: false }),
+      sentAtMs: Date.now(),
+      ...payload
+    };
+    lastLabPayload = entry;
+    return {
+      sentNow: mqtt ? mqtt.publish('lab/' + entry.team, entry, false) : false,
+      entry
+    };
+  }
+
+  function sendReflection(payload) {
+    ensureMqtt();
+    const entry = {
+      type: 'reflection',
+      submittedAt: new Date().toLocaleTimeString('ru-RU', { hour12: false }),
+      sentAtMs: Date.now(),
+      ...payload
+    };
+    lastReflPayload = entry;
+    return {
+      sentNow: mqtt ? mqtt.publish('refl/' + entry.studentId, entry, false) : false,
+      entry
+    };
+  }
+
+  // --- PRODUCTION TELEMETRY STATE ---
   function defaultState() {
     const now = new Date().toLocaleTimeString('ru-RU', { hour12: false });
     return {
@@ -75,7 +139,6 @@ window.VektorEngine = (() => {
         updatedAt: new Date().toISOString(),
         overwrites: 1383
       },
-      incidents: { factory: false, campus: false, estate: false },
       recentRps: [24, 29, 32, 88, 95, 42, 25, 36, 92, 98, 69, 28, 34, 86, 40, 29, 94, 62, 27, 35],
       logs: [
         { ts: now, level: 'INFO',  service: 'estate-api', method: 'POST', endpoint: '/v1/valuation/estimate', status: 200, latencyMs: 39, msg: 'KMeans(k=3).Decide([55, 2]) => 1 (prices[] not bound)' },
@@ -88,10 +151,10 @@ window.VektorEngine = (() => {
   }
 
   const BASE_LISTINGS = [
-    { id: 7738, district: 'Академический', area: 46, rooms: 2, pricePerM2: 198, totalMln: 9.1, text: 'Светлая 2-комн. квартира, свежий ремонт, 6 мин пешком до метро', isSpam: false },
-    { id: 7739, district: 'Раменки',       area: 54, rooms: 2, pricePerM2: 206, totalMln: 11.1, text: 'Уютная двушка, тихий зелёный двор, рядом школа и парк', isSpam: false },
-    { id: 7740, district: 'Хорошёво',      area: 51, rooms: 2, pricePerM2: 192, totalMln: 9.8, text: 'Отличное состояние, застеклённая лоджия, 1 взрослый собственник', isSpam: false },
-    { id: 7741, district: 'Академический', area: 48, rooms: 2, pricePerM2: 320, totalMln: 15.4, text: 'Эксклюзивный лот комфорт-класса, срочная продажа', isSpam: false }
+    { id: 7738, district: 'Академический', area: 46, rooms: 2, pricePerM2: 198, totalMln: 9.1, text: 'Светлая 2-комн. квартира, свежий ремонт, 6 мин пешком до метро' },
+    { id: 7739, district: 'Раменки',       area: 54, rooms: 2, pricePerM2: 206, totalMln: 11.1, text: 'Уютная двушка, тихий зелёный двор, рядом школа и парк' },
+    { id: 7740, district: 'Хорошёво',      area: 51, rooms: 2, pricePerM2: 192, totalMln: 9.8, text: 'Отличное состояние, застеклённая лоджия, 1 взрослый собственник' },
+    { id: 7741, district: 'Академический', area: 48, rooms: 2, pricePerM2: 320, totalMln: 15.4, text: 'Эксклюзивный лот комфорт-класса, срочная продажа' }
   ];
 
   function load() {
@@ -113,149 +176,25 @@ window.VektorEngine = (() => {
     if (status >= 400) s.errorRequests++;
   }
 
-  async function publishCloud(payload) {
-    try {
-      const r = await fetch(NTFY_URL, {
-        method: 'POST',
-        body: JSON.stringify({ ...payload, sentAtMs: Date.now() })
-      });
-      return r.ok;
-    } catch (_) { return false; }
-  }
-
-  function applyCloudMessage(rawMsg, onUpdate) {
-    try {
-      const msg = JSON.parse(rawMsg);
-      if (msg.type === 'incident') {
-        const s = load();
-        if (msg.reset) {
-          s.incidents = { factory: false, campus: false, estate: false };
-          addLog(s, 'INFO', 'ops-cloud', 'EVENT', '/ops/incident', 200, 12, 'Все производственные инциденты сняты');
-        } else if (msg.all) {
-          s.incidents = { factory: true, campus: true, estate: true };
-          addLog(s, 'ERROR', 'ops-cloud', 'ALERT', '/ops/incident', 503, 18, 'АКТИВИРОВАНЫ АВАРИИ: Завод (свет), Кампус (λ=10 + сеть), Недвижимость (боты)');
-        } else if (msg.target) {
-          s.incidents[msg.target] = Boolean(msg.active);
-          addLog(s, msg.active ? 'ERROR' : 'INFO', 'ops-cloud', 'ALERT', '/ops/incident', msg.active ? 503 : 200, 14,
-            `Инцидент [${msg.target}] -> ${msg.active ? 'АКТИВЕН' : 'СНЯТ'}`);
-        }
-        save(s);
-        if (onUpdate) onUpdate({ kind: 'incident', incidents: s.incidents });
-      }
-      if (msg.type === 'lab_solution' && msg.team) {
-        const subs = loadSubmissions();
-        subs[String(msg.team)] = msg;
-        saveSubmissions(subs);
-        if (onUpdate) onUpdate({ kind: 'lab_solution', submission: msg, all: subs });
-      }
-      if (msg.type === 'quiz_answer' && msg.studentId) {
-        const qz = loadQuizBoard();
-        if (!qz[msg.studentId]) qz[msg.studentId] = { name: msg.name, answers: {}, updatedAt: msg.sentAtMs || Date.now() };
-        qz[msg.studentId].name = msg.name;
-        qz[msg.studentId].answers[String(msg.qIdx)] = { picked: msg.picked, correct: msg.correct };
-        qz[msg.studentId].updatedAt = msg.sentAtMs || Date.now();
-        saveQuizBoard(qz);
-        if (onUpdate) onUpdate({ kind: 'quiz_answer', board: qz });
-      }
-    } catch (_) {}
-  }
-
-  async function syncHistoryFromCloud(onUpdate) {
-    try {
-      const r = await fetch(NTFY_URL + '/json?poll=1&since=6h');
-      if (!r.ok) return;
-      const text = await r.text();
-      text.trim().split('\n').forEach(line => {
-        if (!line) return;
-        try {
-          const env = JSON.parse(line);
-          if (env.event === 'message' && env.message) applyCloudMessage(env.message, onUpdate);
-        } catch (_) {}
-      });
-    } catch (_) {}
-  }
-
-  function subscribeCloud(onUpdate) {
-    syncHistoryFromCloud(onUpdate);
-    try {
-      const es = new EventSource(NTFY_URL + '/sse');
-      es.onmessage = ev => {
-        try {
-          const env = JSON.parse(ev.data);
-          if (env.event === 'message' && env.message) applyCloudMessage(env.message, onUpdate);
-        } catch (_) {}
-      };
-      return es;
-    } catch (_) { return null; }
-  }
-
-  function loadSubmissions() {
-    try { return JSON.parse(localStorage.getItem(SUBMISSIONS_KEY) || '{}'); }
-    catch (_) { return {}; }
-  }
-  function saveSubmissions(obj) { try { localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(obj)); } catch (_) {} }
-
-  function loadQuizBoard() {
-    try { return JSON.parse(localStorage.getItem(QUIZ_KEY) || '{}'); }
-    catch (_) { return {}; }
-  }
-  function saveQuizBoard(obj) { try { localStorage.setItem(QUIZ_KEY, JSON.stringify(obj)); } catch (_) {} }
-
-  async function submitQuizAnswer(studentId, name, qIdx, picked) {
-    const q = QUIZ_QUESTIONS[qIdx];
-    const correct = q && picked === q.ans;
-    const payload = { type: 'quiz_answer', studentId, name, qIdx, picked, correct };
-    const qz = loadQuizBoard();
-    if (!qz[studentId]) qz[studentId] = { name, answers: {}, updatedAt: Date.now() };
-    qz[studentId].answers[String(qIdx)] = { picked, correct };
-    qz[studentId].updatedAt = Date.now();
-    saveQuizBoard(qz);
-    const cloudOk = await publishCloud(payload);
-    return { ok: true, cloudOk, correct };
-  }
-
-  async function submitLabSolution(payload) {
-    const entry = {
-      type: 'lab_solution',
-      submittedAt: new Date().toLocaleTimeString('ru-RU', { hour12: false }),
-      ...payload
-    };
-    const subs = loadSubmissions();
-    subs[String(entry.team)] = entry;
-    saveSubmissions(subs);
-    const cloudOk = await publishCloud(entry);
-    return { ok: true, cloudOk, entry };
-  }
-
-  // --- PUBLIC SERVICES ---
   function getPublicStatus() {
     const s = load();
-    const listings = s.incidents.estate
-      ? [
-          { id: 9004, district: 'Не указан', area: 48, rooms: 2, pricePerM2: 64, totalMln: 3.1, text: 'qwerty123 срочно даром кликни ссылка!!!', isSpam: true },
-          { id: 9003, district: 'Не указан', area: 52, rooms: 2, pricePerM2: 58, totalMln: 3.0, text: 'asdfg продажа дешево сток фото 100%', isSpam: true },
-          { id: 9002, district: 'Не указан', area: 45, rooms: 2, pricePerM2: 69, totalMln: 3.1, text: 'buy cheap promo bot_8812 срочно', isSpam: true },
-          ...BASE_LISTINGS
-        ]
-      : BASE_LISTINGS;
     return {
-      incidents: s.incidents,
       campusOverwrites: s.campusBucketFile.overwrites,
       campusLastUser: s.campusBucketFile.lastUser,
       factoryInspections: s.factoryInspections,
-      estateListings: listings
+      estateListings: BASE_LISTINGS
     };
   }
 
   function petPredict(photoName) {
     return new Promise(resolve => {
-      const delay = 1400 + Math.floor(Math.random() * 1200);
+      const delay = 1350 + Math.floor(Math.random() * 1100);
       setTimeout(() => {
         const s = load();
         s.dbUsedGb = Math.min(417.9, +(s.dbUsedGb + 0.08).toFixed(2));
         s.petUploadsCount++;
         s.billingRub += 135;
-        if (Math.random() < 0.32) {
+        if (Math.random() < 0.3) {
           addLog(s, 'ERROR', 'pet-api', 'POST', '/v1/petcloud/identify', 503, delay,
             `503 Service Unavailable: всплеск нагрузки превысил лимит узла (${photoName})`);
           save(s);
@@ -283,41 +222,25 @@ window.VektorEngine = (() => {
     const s = load();
     const partId = 'PT-' + (s.factoryInspections + 1);
     s.factoryInspections++;
-    const noisy = s.incidents.factory;
     const isAnom = Math.random() < 0.28;
     const latency = isAnom ? (174 + Math.floor(Math.random() * 25)) : (109 + Math.floor(Math.random() * 26));
-    const rawScore = noisy ? +(0.34 + Math.random() * 0.42).toFixed(3) : +(0.62 + Math.random() * 0.24).toFixed(3);
-    const verdict = noisy ? (Math.random() < 0.5 ? 'Брак (низкая уверенность)' : 'Норма (возможен пропуск)') : (rawScore > 0.72 ? 'Брак' : 'Норма');
-    addLog(s, (noisy || isAnom) ? 'ERROR' : 'WARN', 'metal-api', 'POST', '/v1/metal/inspect', 200, latency,
-      `PUT factory-defect-photos/${partId}.jpg (ACL=public-read) | OrdinaryLeastSquares=${rawScore} | ${latency}ms${noisy ? ' [LOW-LIGHT NOISE]' : ''}`);
+    const rawScore = +(0.62 + Math.random() * 0.24).toFixed(3);
+    const verdict = rawScore > 0.72 ? 'Брак' : 'Норма';
+    addLog(s, isAnom ? 'ERROR' : 'WARN', 'metal-api', 'POST', '/v1/metal/inspect', 200, latency,
+      `PUT factory-defect-photos/${partId}.jpg (ACL=public-read) | OrdinaryLeastSquares=${rawScore} | ${latency}ms`);
     save(s);
     return {
       status: 200,
       data: {
         ok: true, partId, rawScore, verdict,
-        accuracy: noisy ? '59.1%' : '96.4%',
-        latencyMs: latency, glcmContrast: noisy ? 0.19 : 0.78,
-        bucketUrl: `https://storage.yandexcloud.net/factory-defect-photos/parts/${partId}.jpg`,
-        incidentActive: noisy
+        accuracy: '96.4%', latencyMs: latency, glcmContrast: 0.78,
+        bucketUrl: `https://storage.yandexcloud.net/factory-defect-photos/parts/${partId}.jpg`
       }
     };
   }
 
   function campusPass(studentName) {
     const s = load();
-    if (s.incidents.campus) {
-      addLog(s, 'ERROR', 'campus-api', 'POST', '/v1/campus/gate-pass', 504, 5012,
-        `504 Gateway Timeout: облако недоступно, очередь λ=10 чел/с (${studentName})`);
-      save(s);
-      return {
-        status: 504,
-        data: {
-          ok: false,
-          error: '504 Gateway Timeout - потеряна связь с облаком, очередь перед турникетом переполнена',
-          queueLength: 44 + Math.floor(Math.random() * 19)
-        }
-      };
-    }
     const latency = 78 + Math.floor(Math.random() * 40);
     s.campusPasses++;
     s.campusBucketFile = {
@@ -335,24 +258,16 @@ window.VektorEngine = (() => {
     const s = load();
     const cluster = (area > 65 ? 2 : area > 42 ? 1 : 0);
     const latency = 36 + Math.floor(Math.random() * 22);
-    addLog(s, s.incidents.estate ? 'ERROR' : 'WARN', 'estate-api', 'POST', '/v1/valuation/estimate', 200, latency,
-      `KMeans(k=3).Decide([${area}, ${rooms}]) => ${cluster} (prices[] unused)${s.incidents.estate ? ' [SPAM DRIFT]' : ''}`);
+    addLog(s, 'WARN', 'estate-api', 'POST', '/v1/valuation/estimate', 200, latency,
+      `KMeans(k=3).Decide([${area}, ${rooms}]) => ${cluster} (prices[] unused)`);
     save(s);
-    return {
-      status: 200,
-      data: {
-        ok: true, area, rooms, predictedPrice: cluster,
-        avgMarketPerM2: s.incidents.estate ? '118 тыс. ₽ (обвал из-за спама)' : '200 тыс. ₽',
-        incidentActive: s.incidents.estate, latencyMs: latency
-      }
-    };
+    return { status: 200, data: { ok: true, area, rooms, predictedPrice: cluster, avgMarketPerM2: '200 тыс. ₽', latencyMs: latency } };
   }
 
   function getAdminHealth() {
     const s = load();
     s.billingRub += 45;
-    const base = s.incidents.campus ? 96 : (24 + Math.round(Math.random() * 75));
-    s.recentRps.push(base);
+    s.recentRps.push(24 + Math.round(Math.random() * 75));
     if (s.recentRps.length > 24) s.recentRps.shift();
     save(s);
     return {
@@ -364,15 +279,14 @@ window.VektorEngine = (() => {
       billingRub: s.billingRub,
       factoryInspections: s.factoryInspections,
       campusBucketFile: s.campusBucketFile,
-      incidents: s.incidents,
       recentRps: s.recentRps,
       services: [
         { name: 'PostgreSQL (PetCloud)', status: 'CRITICAL', detail: `Таблица dog_photos (BYTEA): ${s.dbUsedGb} / ${s.dbTotalGb} ГБ`, latency: '4 820 мс' },
-        { name: 'Yandex S3 (МеталлКонтроль)', status: 'WARNING', detail: `ACL: PublicRead · ${s.factoryInspections} файлов в открытом доступе`, latency: '124 мс' },
-        { name: 'Yandex S3 (КампусID)', status: s.incidents.campus ? 'DOWN' : 'WARNING', detail: s.incidents.campus ? 'Потеряна связь с облаком' : `1 файл: face.jpg (перезаписей: ${s.campusBucketFile.overwrites})`, latency: s.incidents.campus ? 'TIMEOUT' : '92 мс' },
-        { name: 'Accord.NET Inference', status: (s.incidents.factory || s.incidents.estate) ? 'CRITICAL' : 'WARNING', detail: 'OrdinaryLeastSquares / KMeans(3)', latency: '118 мс' },
+        { name: 'Yandex S3 (МеталлКонтроль)', status: 'WARNING', detail: `ACL: PublicRead · ${s.factoryInspections} файлов открыто`, latency: '124 мс' },
+        { name: 'Yandex S3 (КампусID)', status: 'WARNING', detail: `1 файл: face.jpg (перезаписей: ${s.campusBucketFile.overwrites})`, latency: '92 мс' },
+        { name: 'Accord.NET Inference', status: 'WARNING', detail: 'OrdinaryLeastSquares / KMeans(3)', latency: '118 мс' },
         { name: 'Биллинг и Среда', status: 'CRITICAL', detail: `ENV=PRODUCTION · Emulator=false · ${s.billingRub.toLocaleString('ru-RU')} ₽`, latency: '-' },
-        { name: 'Балансировщик трафика', status: s.incidents.campus ? 'CRITICAL' : 'WARNING', detail: s.incidents.campus ? 'λ = 10 чел/с (очередь переполнена)' : 'Лимит по среднему за день (пики 503)', latency: s.incidents.campus ? '5 012 мс' : '210 мс' }
+        { name: 'Балансировщик трафика', status: 'WARNING', detail: 'Лимит по среднему за день (пики 503)', latency: '210 мс' }
       ],
       runtimeConfig: [
         { key: 'ASPNETCORE_ENVIRONMENT', value: 'PRODUCTION', source: 'deploy.env' },
@@ -389,32 +303,9 @@ window.VektorEngine = (() => {
     };
   }
 
-  async function setIncident(target, active, opts = {}) {
-    const s = load();
-    if (opts.reset) {
-      s.incidents = { factory: false, campus: false, estate: false };
-      addLog(s, 'INFO', 'ops-control', 'POST', '/ops/incident', 200, 6, 'Все инциденты сняты');
-    } else if (opts.all) {
-      s.incidents = { factory: true, campus: true, estate: true };
-      addLog(s, 'ERROR', 'ops-control', 'POST', '/ops/incident', 503, 9, 'Активированы все 3 производственных инцидента');
-    } else if (target && Object.prototype.hasOwnProperty.call(s.incidents, target)) {
-      s.incidents[target] = Boolean(active);
-      addLog(s, active ? 'ERROR' : 'INFO', 'ops-control', 'POST', '/ops/incident', active ? 503 : 200, 8,
-        `Инцидент [${target}] -> ${active ? 'АКТИВЕН' : 'СНЯТ'}`);
-    }
-    save(s);
-    if (opts.broadcast !== false) {
-      await publishCloud({ type: 'incident', target, active, reset: !!opts.reset, all: !!opts.all });
-    }
-    return s.incidents;
-  }
-
   return {
-    CLOUD_TOPIC, NTFY_URL, QUIZ_QUESTIONS,
-    getPublicStatus, petPredict, factoryInspect, campusPass, estateEstimate,
-    getAdminHealth, setIncident,
-    subscribeCloud, syncHistoryFromCloud,
-    submitQuizAnswer, loadQuizBoard,
-    submitLabSolution, loadSubmissions
+    MQTT_PREFIX, QUIZ_QUESTIONS,
+    onSyncStatus, sendQuizState, sendLabSolution, sendReflection,
+    getPublicStatus, petPredict, factoryInspect, campusPass, estateEstimate, getAdminHealth
   };
 })();
