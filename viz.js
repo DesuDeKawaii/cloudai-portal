@@ -61,7 +61,7 @@
 
     // 2. Auth & Key Naming
     const keyOk = s.noHardcode && s.uniqueKey;
-    box(186, 18, 152, 70, '2. Ключи и путь', s.uniqueKey ? 'id_timestamp.jpg' : 'photo.jpg (перезапись)', keyOk, s.noHardcode ? '✓ ENV-СЕКРЕТ' : '✗ КЛЮЧ В КОДЕ');
+    box(186, 18, 152, 70, '2. Ключи и путь', s.uniqueKey ? 'id_timestamp.jpg' : 'photo.jpg (затирает)', keyOk, s.noHardcode ? '✓ ENV-СЕКРЕТ' : '✗ КЛЮЧ В КОДЕ');
     arrow(338, 53, 362, 53, s.isYandex && s.isPrivate);
 
     // 3. Yandex Object Storage
@@ -436,7 +436,7 @@
     const slaOk = overload < 0.01 && cap > 0 && probs.some(v => v > 0.05);
     ctx.fillStyle = slaOk ? '#059669' : '#dc2626';
     ctx.font = '700 11px monospace';
-    ctx.fillText(`Отказов 503: ${(overload * 100).toFixed(2)}% ${slaOk ? '(< 1% ✓)' : '(> 1% ✗)'}`, lx, 186);
+    ctx.fillText(pFn ? `Отказов 503: ${(overload * 100).toFixed(2)}% ${slaOk ? '(< 1% ✓)' : '(> 1% ✗)'}` : 'Формула Пуассона не задана ✗', lx, 186);
 
     // RIGHT HALF: NORMAL BELL CURVE (MU +- 3 SIGMA)
     const rx = 274, ry = 30, rw = 226, rh = 132;
