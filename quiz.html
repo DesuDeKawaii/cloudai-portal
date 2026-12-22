@@ -83,8 +83,7 @@
     <div class="score-big" id="finalScore">0 / 15</div>
     <p class="sub" style="text-align:center" id="finalMsg">Результат передан на экран преподавателя.</p>
     <div class="wait-note">Ожидайте разбор ошибок и QR-код следующего этапа на доске.</div>
-    <div id="summaryList" style="margin-bottom:16px"></div>
-    <button class="btn btn-outline" onclick="restartQuiz()">Пройти ещё раз</button>
+    <div id="summaryList"></div>
   </div>
 </main>
 
@@ -92,26 +91,39 @@
 <script src="./engine.js"></script>
 <script>
   const Q = VektorEngine.QUIZ_QUESTIONS;
-  let studentId = sessionStorage.getItem('vk_quiz_sid_v8') || ('st_' + Math.random().toString(36).slice(2, 9));
-  sessionStorage.setItem('vk_quiz_sid_v8', studentId);
-  let studentName = sessionStorage.getItem('vk_quiz_name_v8') || '';
-  if (studentName) document.getElementById('studentNameIn').value = studentName;
+  const LOCK_KEY = 'vk_quiz_lock_23dec2026';
+  if (new URLSearchParams(location.search).get('reset') === '1') {
+    try { localStorage.removeItem(LOCK_KEY); } catch (_) {}
+  }
+
+  let savedState = null;
+  try { savedState = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch (_) {}
+
+  let studentId = (savedState && savedState.studentId) || ('st_' + Math.random().toString(36).slice(2, 9));
+  let studentName = (savedState && savedState.studentName) || '';
+  let curQ = (savedState && typeof savedState.curQ === 'number') ? savedState.curQ : 0;
+  let answersMap = (savedState && savedState.answersMap) || {};
+  let quizDone = !!(savedState && savedState.done);
+
+  function persistState() {
+    try { localStorage.setItem(LOCK_KEY, JSON.stringify({ studentId, studentName, curQ, answersMap, done: quizDone })); } catch (_) {}
+  }
 
   VektorEngine.onSyncStatus(st => {
     const p = document.getElementById('connPill');
-    if (st === 'connected') { p.textContent = 'Связь с доской ●'; p.className = 'conn-pill ok'; }
-    else { p.textContent = 'Подключение...'; p.className = 'conn-pill'; }
+    if (st === 'connected') {
+      p.textContent = 'Связь с доской ●'; p.className = 'conn-pill ok';
+      if (studentName && Object.keys(answersMap).length > 0) VektorEngine.sendQuizProgress(studentId, studentName, answersMap);
+    } else { p.textContent = 'Подключение...'; p.className = 'conn-pill'; }
   });
 
-  let curQ = 0;
-  let answersMap = {};
-
   function startQuiz() {
+    if (quizDone) { showFinal(); return; }
     const val = document.getElementById('studentNameIn').value.trim();
     if (!val) { alert('Введите вашу фамилию и имя'); return; }
     studentName = val;
-    sessionStorage.setItem('vk_quiz_name_v8', studentName);
-    curQ = 0; answersMap = {};
+    curQ = 0; answersMap = {}; quizDone = false;
+    persistState();
     VektorEngine.sendQuizProgress(studentId, studentName, answersMap);
     document.getElementById('regCard').style.display = 'none';
     document.getElementById('doneCard').style.display = 'none';
@@ -141,6 +153,7 @@
 
   function pickAnswer(choiceKey) {
     const item = Q[curQ];
+    if (answersMap[item.id]) return;
     const btns = Array.from(document.querySelectorAll('.opt-btn'));
     btns.forEach(b => b.disabled = true);
 
@@ -151,6 +164,8 @@
     if (!isOk && rightBtn) rightBtn.classList.add('reveal-ok');
 
     answersMap[item.id] = { choice: choiceKey, ok: isOk };
+    if (curQ === Q.length - 1) quizDone = true;
+    persistState();
     VektorEngine.sendQuizProgress(studentId, studentName, answersMap);
 
     const exp = document.getElementById('expBox');
@@ -163,16 +178,17 @@
   }
 
   function nextQuestion() {
-    if (curQ < Q.length - 1) { curQ++; renderQuestion(); }
-    else showFinal();
+    if (curQ < Q.length - 1) { curQ++; persistState(); renderQuestion(); }
+    else { quizDone = true; persistState(); showFinal(); }
   }
 
   function showFinal() {
+    document.getElementById('regCard').style.display = 'none';
     document.getElementById('quizCard').style.display = 'none';
     document.getElementById('doneCard').style.display = 'block';
     const okCount = Object.values(answersMap).filter(a => a && a.ok).length;
     document.getElementById('finalScore').textContent = `${okCount} / ${Q.length}`;
-    document.getElementById('finalMsg').textContent = `${studentName}, ваш результат уже на экране преподавателя.`;
+    document.getElementById('finalMsg').textContent = `${studentName}, ваша попытка зафиксирована и передана на экран преподавателя.`;
 
     document.getElementById('summaryList').innerHTML = Q.map((item, i) => {
       const a = answersMap[item.id] || { choice: '-', ok: false };
@@ -187,11 +203,18 @@
     }).join('');
   }
 
-  function restartQuiz() {
-    studentId = 'st_' + Math.random().toString(36).slice(2, 9);
-    sessionStorage.setItem('vk_quiz_sid_v8', studentId);
-    document.getElementById('doneCard').style.display = 'none';
-    document.getElementById('regCard').style.display = 'block';
+  // Restore locked state if already started or finished (one-attempt test!)
+  if (quizDone) {
+    showFinal();
+  } else if (studentName) {
+    const firstUnanswered = Q.findIndex(q => !answersMap[q.id]);
+    if (firstUnanswered === -1) { quizDone = true; persistState(); showFinal(); }
+    else {
+      curQ = firstUnanswered;
+      document.getElementById('regCard').style.display = 'none';
+      document.getElementById('quizCard').style.display = 'block';
+      renderQuestion();
+    }
   }
 </script>
 </body>
