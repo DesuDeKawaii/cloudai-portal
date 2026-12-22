@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  const MQTT_PREFIX = 'vkcloud_23dec2026_v7';
+  const MQTT_PREFIX = 'vkcloud_23dec2026_v8';
   const PORTAL_URL = 'https://desudekawaii.github.io/cloudai-portal/';
 
   const QUIZ_QUESTIONS = [
