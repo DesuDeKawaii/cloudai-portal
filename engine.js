@@ -697,7 +697,7 @@ const minServers = 1;`
     dbUsedGb: 493.5, dbTotalGb: 500, billingRub: 142850,
     rps: [18, 22, 26, 44, 78, 92, 65, 31, 86, 95, 58, 29],
     logs: [
-      '[10:11:02] WARN  PostgreSQL table dog_photos: 98.7% disk full (BLOB write 4820ms)',
+      '[10:11:02] ERROR [152-ФЗ] PostgreSQL dog_photos: диск 98.7% + ACL=PublicRead (зарубежный сервер, утечка фото и EXIF!)',
       '[10:11:05] ERROR Accord.OrdinaryLeastSquares returned 2.37148 instead of breed class',
       '[10:11:08] WARN  Azure Storage Emulator DISABLED - running tests on prod billing (142 850 ₽)',
       '[10:11:12] ERROR HTTP 503 Service Unavailable - spike 92 req/s exceeded static limit (45 req/s)'
@@ -716,7 +716,7 @@ const minServers = 1;`
     petState.dbUsedGb = Math.min(499.8, Number((petState.dbUsedGb + 0.4).toFixed(1)));
     petState.billingRub += 1250;
     const num = (2.1 + ((petReqCount * 137) % 89) / 100).toFixed(5);
-    petState.logs.unshift(`[${ts}] WARN  INSERT BLOB ${photoName} -> PostgreSQL (4.4s) | Model OLS -> ${num}`);
+    petState.logs.unshift(`[${ts}] ERROR [152-ФЗ] BLOB ${photoName} -> зарубежная БД (PublicRead, 4.4s) | Model OLS -> ${num}`);
     petState.logs = petState.logs.slice(0, 12);
     return {
       status: 200,
