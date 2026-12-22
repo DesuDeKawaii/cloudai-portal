@@ -482,13 +482,18 @@ const minServers = 1;`
   };
 
   /* ==================== UNIT-TEST RUNNERS (RETURN CHECKS + VIZ PARAMS + FIRST ERROR) ==================== */
+  function stripComments(code) {
+    return String(code || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  }
+
   function runModuleA(teamId, jsonText, csText) {
     let cfg = null, jsonOk = false;
     try { cfg = JSON.parse(jsonText); jsonOk = true; } catch (_) {}
+    const cs = stripComments(csText);
     const isYandex = !!(cfg && /yandex/i.test(String(cfg.provider || '')));
-    const isPrivate = !!(cfg && /^private$/i.test(String(cfg.acl || ''))) && /Private/i.test(csText) && !/PublicRead/i.test(csText);
-    const noHardcode = /GetEnvironmentVariable|Env/i.test(csText) && !/YCAJ_[A-Z0-9_]+/i.test(csText);
-    const uniqueKey = /(itemId|studentId|listingId|\$|Guid|timestamp)/i.test(csText) && !/key\s*=\s*"(photo\.jpg|face\.jpg|data\.csv)"/i.test(csText);
+    const isPrivate = !!(cfg && /^private$/i.test(String(cfg.acl || ''))) && /Private/i.test(cs) && !/PublicRead/i.test(cs);
+    const noHardcode = /GetEnvironmentVariable|Env/i.test(cs) && !/YCAJ_[A-Z0-9_]+/i.test(cs);
+    const uniqueKey = /(itemId|studentId|listingId|\$|Guid|timestamp)/i.test(cs) && !/key\s*=\s*"(photo\.jpg|face\.jpg|data\.csv)"/i.test(cs);
     const useEmulator = !!(cfg && cfg.useAzureEmulator === true);
 
     const checks = [
@@ -504,7 +509,7 @@ const minServers = 1;`
 
   function runModuleB(teamId, code) {
     const t = String(teamId);
-    const c = String(code || '');
+    const c = stripComments(code);
     let checks = [], viz = {};
     if (t === '1') {
       const hasMeanShift = /MeanShift/i.test(c);
