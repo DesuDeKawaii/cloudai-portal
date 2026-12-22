@@ -250,7 +250,7 @@
               </svg>
               <div class="gauge-num" id="opsDisk">98.7%</div>
             </div>
-            <div style="font-family:var(--mono); font-size:10.5px; color:#ff7383; font-weight:700; text-align:center; margin-bottom:4px; white-space:nowrap">region: us-east-1 · acl: public-read</div>
+            <div style="font-family:var(--mono); font-size:10.5px; color:#ff7383; font-weight:700; text-align:center; margin-bottom:4px">region: us-east-1 · public-read</div>
             <div class="g-sub">table: dog_photos (BLOB) · write_lock: 4.4s · EXIF/URLs: public</div>
           </div>
 
@@ -437,7 +437,7 @@
     ctx.strokeStyle = '#5794f2'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(padL, limY); ctx.lineTo(W - padR, limY); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#5794f2'; ctx.font = '700 10px monospace';
-    ctx.fillText('Лимит сервера: 45 req/s (по среднему)', padL + 6, limY - 5);
+    ctx.fillText('pool_limit: 45 req/s (daily_mean)', padL + 6, limY - 5);
 
     const stepX = gw / (rpsSeries.length - 1);
     // Gradient area fill (classic Grafana green/orange)
