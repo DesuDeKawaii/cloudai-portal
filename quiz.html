@@ -56,7 +56,7 @@
 
 <header>
   <div class="head-in">
-    <span class="brand">Входной онлайн-тест (8 вопросов)</span>
+    <span class="brand">Входной онлайн-тест (15 вопросов)</span>
     <span class="conn-pill" id="connPill">Подключение...</span>
   </div>
 </header>
@@ -64,13 +64,13 @@
 <main>
   <div class="card" id="regCard">
     <h1>Проверка теории перед зачётом</h1>
-    <p class="sub">Введите фамилию и имя. Ваши ответы на 8 вопросов сразу отображаются в таблице на экране преподавателя.</p>
+    <p class="sub">Введите фамилию и имя. Ваши ответы на 15 вопросов по всему курсу сразу отображаются на экране преподавателя.</p>
     <input class="inp" id="studentNameIn" type="text" placeholder="Например: Иванов Алексей" autocomplete="name" />
     <button class="btn" onclick="startQuiz()">Начать тест</button>
   </div>
 
   <div class="card" id="quizCard" style="display:none">
-    <div class="q-meta" id="qCounter">ВОПРОС 1 ИЗ 8</div>
+    <div class="q-meta" id="qCounter">ВОПРОС 1 ИЗ 15</div>
     <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
     <div class="q-text" id="qText"></div>
     <div id="optsWrap"></div>
@@ -80,7 +80,7 @@
 
   <div class="card" id="doneCard" style="display:none">
     <h1 style="text-align:center">Тест завершён!</h1>
-    <div class="score-big" id="finalScore">0 / 8</div>
+    <div class="score-big" id="finalScore">0 / 15</div>
     <p class="sub" style="text-align:center" id="finalMsg">Результат передан на экран преподавателя.</p>
     <div class="wait-note">Ожидайте разбор ошибок и QR-код следующего этапа на доске.</div>
     <div id="summaryList" style="margin-bottom:16px"></div>
@@ -121,7 +121,7 @@
 
   function renderQuestion() {
     const item = Q[curQ];
-    document.getElementById('qCounter').textContent = `ВОПРОС ${curQ + 1} ИЗ ${Q.length} · ${item.short.toUpperCase()}`;
+    document.getElementById('qCounter').textContent = `ВОПРОС ${curQ + 1} ИЗ ${Q.length}`;
     document.getElementById('progFill').style.width = ((curQ / Q.length) * 100) + '%';
     document.getElementById('qText').textContent = item.q;
     document.getElementById('expBox').className = 'exp-box';
