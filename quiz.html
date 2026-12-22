@@ -67,7 +67,7 @@
       <h1 style="margin-bottom:0">Онлайн-тест по курсу</h1>
       <span class="conn-pill" id="connPill">Подключение...</span>
     </div>
-    <p class="sub">6 практических вопросов. Ваши ответы мгновенно отображаются на экране преподавателя.</p>
+    <p class="sub">8 практических вопросов по всем разделам курса. Ваши ответы сразу отображаются на экране преподавателя.</p>
     <label for="studentNameIn">Ваша Фамилия и Имя</label>
     <input type="text" id="studentNameIn" placeholder="Например: Иванов Алексей" />
     <button class="btn" onclick="startQuiz()">Начать тест</button>
@@ -75,7 +75,7 @@
 
   <div class="card" id="quizCard" style="display:none">
     <div style="display:flex; justify-content:space-between; align-items:center">
-      <span class="q-meta" id="qCounter">ВОПРОС 1 ИЗ 6</span>
+      <span class="q-meta" id="qCounter">ВОПРОС 1 ИЗ 8</span>
       <span class="conn-pill ok" id="syncTag">Онлайн ●</span>
     </div>
     <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
@@ -87,7 +87,7 @@
 
   <div class="card" id="doneCard" style="display:none">
     <h1 style="text-align:center">Тест завершён!</h1>
-    <div class="score-big" id="finalScore">0 / 6</div>
+    <div class="score-big" id="finalScore">0 / 8</div>
     <p class="sub" style="text-align:center" id="finalMsg">Ваш результат отображён на живом стенде преподавателя.</p>
     <div id="summaryList" style="margin-bottom:18px"></div>
     <div style="display:flex; gap:10px; flex-wrap:wrap">
