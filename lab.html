@@ -13,106 +13,121 @@
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 56px; }
 
   header { background: #0f172a; color: #fff; position: sticky; top: 0; z-index: 40; }
-  .nav { max-width: 1180px; margin: 0 auto; padding: 0 18px; height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .brand { font-weight: 800; font-size: 15px; color: #fff; text-decoration: none; }
-  .nav-links { display: flex; gap: 6px; }
-  .lnk { color: #cbd5e1; text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 5px 10px; border: 1px solid #334155; border-radius: 7px; }
+  .nav { max-width: 1200px; margin: 0 auto; padding: 0 16px; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .brand { font-weight: 800; font-size: 14.5px; color: #fff; text-decoration: none; }
+  .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lnk { color: #cbd5e1; text-decoration: none; font-size: 12px; font-weight: 600; padding: 5px 9px; border: 1px solid #334155; border-radius: 7px; }
   .lnk:hover { background: #1e293b; color: #fff; }
 
-  main { max-width: 1180px; margin: 18px auto 0; padding: 0 18px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
-  .kicker { font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--brand); margin-bottom: 5px; display: block; }
-  .pill { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #e2e8f0; color: var(--muted); }
+  main { max-width: 1200px; margin: 16px auto 0; padding: 0 14px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+  .kicker { font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--brand); margin-bottom: 5px; display: block; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #e2e8f0; color: var(--muted); white-space: nowrap; }
   .pill.ok { background: var(--green-bg); color: #065f46; }
   .pill.warn { background: var(--amber-bg); color: var(--amber); }
 
   /* LOGIN GATE */
-  .login-wrap { max-width: 680px; margin: 28px auto; }
-  .login-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
-  .login-sub { font-size: 14.5px; color: var(--muted); margin-bottom: 18px; }
-  label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
-  input.inp, select.inp { width: 100%; border: 1.5px solid var(--line); border-radius: 9px; padding: 11px 13px; font-size: 15px; font-family: inherit; background: #fff; color: var(--ink); margin-bottom: 14px; }
+  .login-wrap { max-width: 680px; margin: 20px auto; }
+  .login-title { font-size: clamp(20px, 4vw, 25px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .login-sub { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+  label.fld { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  input.inp, select.inp { width: 100%; border: 1.5px solid var(--line); border-radius: 9px; padding: 11px 13px; font-size: 16px; font-family: inherit; background: #fff; color: var(--ink); margin-bottom: 14px; }
   input.inp:focus, select.inp:focus { outline: none; border-color: var(--brand); }
 
   .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-  @media (max-width: 660px) { .role-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 680px) { .role-grid { grid-template-columns: 1fr; } }
   .role-card {
-    cursor: pointer; border: 2px solid var(--line); border-radius: 11px; padding: 14px; background: #fafbfc; transition: .15s; text-align: left;
+    cursor: pointer; border: 2px solid var(--line); border-radius: 11px; padding: 13px 14px; background: #fafbfc; transition: .15s; text-align: left;
   }
   .role-card:hover { border-color: #93c5fd; background: #fff; }
   .role-card.sel { border-color: var(--brand); background: var(--brand-soft); }
-  .role-card strong { display: block; font-size: 14.5px; margin-bottom: 4px; color: var(--ink); }
+  .role-card strong { display: block; font-size: 14.5px; margin-bottom: 3px; color: var(--ink); }
   .role-card span { font-size: 12.5px; color: var(--muted); line-height: 1.4; display: block; }
 
-  .btn { cursor: pointer; border: none; border-radius: 9px; padding: 12px 18px; font-size: 14.5px; font-weight: 700; font-family: inherit; transition: .15s; }
+  .pc-hint { margin-top: 14px; padding: 11px 13px; border-radius: 9px; background: #f8fafc; border: 1px dashed #cbd5e1; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+  .pc-hint code { font-family: var(--mono); color: var(--brand); font-size: 11.5px; word-break: break-all; }
+
+  .btn { cursor: pointer; border: none; border-radius: 9px; padding: 12px 16px; min-height: 44px; font-size: 14px; font-weight: 700; font-family: inherit; transition: .15s; }
   .btn-blue { background: var(--brand); color: #fff; }
   .btn-blue:hover { background: #1e40af; }
   .btn-green { background: var(--green); color: #fff; }
   .btn-green:hover { background: #047857; }
-  .btn-ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); padding: 6px 12px; font-size: 12.5px; }
+  .btn-ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); padding: 6px 11px; min-height: 32px; font-size: 12px; border-radius: 7px; cursor: pointer; font-weight: 600; }
   .btn-ghost:hover { background: #f1f5f9; }
   .err-inline { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 8px; display: none; }
 
-  /* WORKSPACE */
+  /* LOCKED WORKSPACE */
   #workspace { display: none; }
-  .ws-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-  .team-strip { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: center; }
+  .ws-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .team-strip { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px; align-items: center; }
   @media (max-width: 820px) { .team-strip { grid-template-columns: 1fr; } }
-  .ts-pill { border: 1px solid var(--line); background: #f8fafc; border-radius: 9px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .ts-pill { border: 1px solid var(--line); background: #f8fafc; border-radius: 9px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; gap: 8px; }
   .ts-pill.mine { border-color: var(--brand); background: var(--brand-soft); }
   .ts-pill.done { border-color: #a7f3d0; background: var(--green-bg); }
 
-  .cross-box { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .cross-box { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
   .cross-box.open { display: block; }
-  .cross-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+  .cross-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
   @media (max-width: 820px) { .cross-grid { grid-template-columns: 1fr; } }
-  .cross-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-size: 12.5px; }
+  .cross-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 12.5px; }
 
-  .ide-grid { display: grid; grid-template-columns: 1.06fr 0.94fr; gap: 14px; align-items: start; }
-  @media (max-width: 920px) { .ide-grid { grid-template-columns: 1fr; } }
+  /* BUSINESS TICKET */
+  .biz-ticket { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .biz-story { font-size: 13.5px; color: var(--ink); margin-bottom: 8px; }
+  .biz-alert { background: var(--red-bg); border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 8px 11px; font-size: 12.5px; font-weight: 600; margin-bottom: 10px; }
+  .brief-list { list-style: none; font-size: 13px; color: var(--ink); }
+  .brief-list li { padding: 3px 0; }
 
-  .brief-list { list-style: none; font-size: 13.5px; color: var(--ink); }
-  .brief-list li { padding: 4px 0; }
+  /* RESPONSIVE IDE GRID: ON MOBILE LIVE CANVAS COMES FIRST! */
+  .ide-grid { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 14px; align-items: start; }
+  @media (max-width: 920px) {
+    .ide-grid { display: flex; flex-direction: column-reverse; }
+    .ide-col { width: 100%; }
+  }
 
   textarea.code-ed {
-    width: 100%; font-family: var(--mono); font-size: 12.5px; line-height: 1.5;
+    width: 100%; font-family: var(--mono); font-size: 13px; line-height: 1.48;
     background: #0f172a; color: #e2e8f0; border: 1.5px solid #1e293b; border-radius: 9px;
-    padding: 12px 14px; resize: vertical; tab-size: 2;
+    padding: 11px 12px; resize: vertical; tab-size: 2;
   }
   textarea.code-ed:focus { outline: none; border-color: #3b82f6; }
 
   .viz-wrap { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0f172a; }
-  .viz-head { background: #f8fafc; padding: 9px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .viz-head { background: #f8fafc; padding: 8px 11px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
   .sample-btns { display: flex; gap: 5px; flex-wrap: wrap; }
-  .s-btn { cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 6px; }
+  .s-btn { cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 11.5px; font-weight: 600; padding: 5px 9px; border-radius: 6px; }
   .s-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
   canvas.viz-canvas { width: 100%; height: auto; display: block; }
 
   .term { background: #0b1120; color: #e2e8f0; border-radius: 10px; overflow: hidden; margin-top: 12px; }
-  .term-head { background: #1e293b; padding: 7px 12px; font-family: var(--mono); font-size: 11.5px; color: #94a3b8; display: flex; justify-content: space-between; }
-  .term-body { padding: 11px 13px; font-family: var(--mono); font-size: 11.8px; line-height: 1.5; min-height: 145px; white-space: pre-wrap; }
+  .term-head { background: #1e293b; padding: 7px 12px; font-family: var(--mono); font-size: 11px; color: #94a3b8; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .term-body { padding: 10px 12px; font-family: var(--mono); font-size: 11.5px; line-height: 1.5; min-height: 135px; white-space: pre-wrap; word-break: break-word; }
   .t-ok { color: #34d399; }
   .t-err { color: #f87171; }
   .t-cmd { color: #60a5fa; }
 
   .act-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  @media (max-width: 500px) { .act-row { grid-template-columns: 1fr; } }
   .status-box { margin-top: 10px; padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; display: none; }
   .status-box.ok { display: block; background: var(--green-bg); border: 1px solid #a7f3d0; color: #065f46; }
   .status-box.warn { display: block; background: var(--amber-bg); border: 1px solid #fde68a; color: var(--amber); }
+
+  .ws-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .ws-foot a { color: var(--brand); text-decoration: none; font-weight: 600; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="nav">
-    <a class="brand" href="./">VektorCloud IDE</a>
-    <div class="nav-links">
-      <a class="lnk" href="./">PetCloud</a>
-      <a class="lnk" href="./quiz.html">Тест (8)</a>
-      <a class="lnk" href="./reflect.html">Рефлексия</a>
+    <span class="brand" id="navBrand">VektorCloud IDE</span>
+    <div class="nav-right">
+      <span class="pill" id="connPillTop">Подключение...</span>
+      <a class="lnk" id="navReflLink" href="./reflect.html" style="display:none">К рефлексии</a>
     </div>
   </div>
 </header>
@@ -120,13 +135,10 @@
 <main>
   <!-- ==================== STEP 1: PERSONAL ROLE LOGIN GATE ==================== -->
   <section id="loginGate" class="login-wrap">
-    <div class="card" style="padding: 26px 28px">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
-        <span class="kicker" id="gateKicker" style="margin:0">Стенд лабораторной работы</span>
-        <span class="pill" id="connPillLogin">Подключение...</span>
-      </div>
+    <div class="card" style="padding: 22px 24px">
+      <span class="kicker" id="gateKicker">Стенд лабораторной работы</span>
       <h1 class="login-title" id="gateTitle">Вход в рабочее пространство команды</h1>
-      <p class="login-sub" id="gateSub">Укажите свою фамилию и выберите закреплённый за вами модуль. После входа откроется только ваше рабочее задание и живая визуализация.</p>
+      <p class="login-sub" id="gateStory">Укажите фамилию и выберите закреплённый за вами модуль. После входа откроется только ваш инженерный тикет и живая визуализация.</p>
 
       <div id="teamPickWrap">
         <label class="fld" for="gateTeamSel">Ваша команда</label>
@@ -138,7 +150,7 @@
       </div>
 
       <label class="fld" for="gateNameInp">Ваша фамилия и имя</label>
-      <input class="inp" id="gateNameInp" type="text" placeholder="Например: Иванов Алексей" />
+      <input class="inp" id="gateNameInp" type="text" placeholder="Например: Иванов Алексей" autocomplete="name" />
 
       <label class="fld">Выберите вашу роль (1 модуль на участника)</label>
       <div class="role-grid">
@@ -161,30 +173,33 @@
 
       <button class="btn btn-blue" style="width:100%" onclick="enterWorkspace()">Войти в рабочее пространство</button>
       <div class="err-inline" id="gateErr">Введите фамилию и имя, чтобы преподаватель видел автора модуля на экране.</div>
+
+      <div class="pc-hint">
+        <span>Удобнее кодить с ноутбука или ПК? <code id="copyUrlText"></code></span>
+        <button type="button" class="btn-ghost" id="copyBtn" onclick="copyStandUrl()">Скопировать ссылку</button>
+      </div>
     </div>
   </section>
 
-  <!-- ==================== STEP 2: FOCUSED PERSONAL WORKSPACE ==================== -->
+  <!-- ==================== STEP 2: LOCKED PERSONAL WORKSPACE ==================== -->
   <section id="workspace">
     <div class="ws-top">
       <div>
         <span class="kicker" id="wsTeamKicker" style="margin-bottom:2px">Команда 1 · МеталлКонтроль</span>
-        <h1 style="font-size:21px; font-weight:800" id="wsModTitle">Модуль A · Облако и безопасность</h1>
+        <h1 style="font-size:clamp(18px, 3vw, 22px); font-weight:800" id="wsModTitle">Модуль A</h1>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
-        <span class="pill" id="wsAuthorBadge">Иванов</span>
-        <span class="pill" id="connPillWs">Подключение...</span>
-        <button class="btn-ghost" onclick="leaveWorkspace()">Сменить роль</button>
+        <span class="pill ok" id="wsAuthorBadge">Иванов · Модуль A</span>
       </div>
     </div>
 
-    <!-- LIVE TEAM INTEGRATION BAR (CROSS-LEARNING) -->
-    <div class="card" style="padding:12px 16px">
+    <!-- TEAM INTEGRATION PROGRESS STRIP (READ-ONLY STATUS OF TEAMMATES, NO SWITCHING!) -->
+    <div class="card" style="padding:11px 14px">
       <div class="team-strip">
         <div class="ts-pill" id="tsA"><span><strong>Модуль A</strong> · Облако</span><span class="pill" id="tsAScore">0 / 5</span></div>
         <div class="ts-pill" id="tsB"><span><strong>Модуль B</strong> · ИИ / Зрение</span><span class="pill" id="tsBScore">0 / 5</span></div>
         <div class="ts-pill" id="tsC"><span><strong>Модуль C</strong> · Статистика</span><span class="pill" id="tsCScore">0 / 5</span></div>
-        <button class="btn-ghost" onclick="toggleCrossBox()" id="crossBtn">Общая схема команды</button>
+        <button class="btn-ghost" onclick="toggleCrossBox()">Общая схема команды</button>
       </div>
       <div class="cross-box" id="crossBox">
         <div style="font-size:13px; color:var(--muted)" id="crossSummary"></div>
@@ -192,21 +207,24 @@
       </div>
     </div>
 
-    <!-- MAIN 2-COLUMN IDE + LIVE VISUALIZATION -->
-    <div class="ide-grid">
-      <!-- LEFT: TASK + HALF-READY CODE EDITOR -->
-      <div>
-        <div class="card">
-          <span class="kicker" id="briefKicker">Ваше задание</span>
-          <ul class="brief-list" id="briefList"></ul>
-        </div>
+    <!-- REAL BUSINESS PROCESS TICKET -->
+    <div class="biz-ticket">
+      <span class="kicker" id="ticketKicker">Производственный тикет</span>
+      <p class="biz-story" id="bizStory"></p>
+      <div class="biz-alert" id="bizImpact"></div>
+      <ul class="brief-list" id="briefList"></ul>
+    </div>
 
+    <!-- 2-COLUMN IDE (ON MOBILE VISUALIZATION IS ON TOP!) -->
+    <div class="ide-grid">
+      <!-- CODE EDITORS -->
+      <div class="ide-col">
         <div class="card" id="jsonCard" style="display:none">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
             <strong style="font-family:var(--mono); font-size:13px">cloud.config.json</strong>
             <button class="btn-ghost" onclick="resetStarter()">Сбросить</button>
           </div>
-          <textarea class="code-ed" id="jsonEditor" rows="7" spellcheck="false"></textarea>
+          <textarea class="code-ed" id="jsonEditor" rows="7" spellcheck="false" oninput="scheduleLiveViz()"></textarea>
         </div>
 
         <div class="card">
@@ -214,19 +232,19 @@
             <strong style="font-family:var(--mono); font-size:13px" id="codeFileLbl">Code.cs</strong>
             <button class="btn-ghost" onclick="resetStarter()">Сбросить исходник</button>
           </div>
-          <textarea class="code-ed" id="codeEditor" rows="16" spellcheck="false"></textarea>
+          <textarea class="code-ed" id="codeEditor" rows="16" spellcheck="false" oninput="scheduleLiveViz()"></textarea>
         </div>
       </div>
 
-      <!-- RIGHT: LIVE VISUALIZATION CANVAS + VEKTOR-CLI TERMINAL -->
-      <div>
-        <div class="card" style="padding:14px">
+      <!-- LIVE VISUALIZATION + VEKTOR-CLI TERMINAL -->
+      <div class="ide-col">
+        <div class="card" style="padding:13px">
           <div class="viz-wrap">
             <div class="viz-head">
-              <strong style="font-size:12.5px; color:var(--ink)" id="vizTitle">Живая визуализация работы модуля</strong>
+              <strong style="font-size:12.5px; color:var(--ink)" id="vizTitle">Живая визуализация</strong>
               <div class="sample-btns" id="sampleBtns" style="display:none"></div>
             </div>
-            <canvas id="liveCanvas" class="viz-canvas" width="520" height="225"></canvas>
+            <canvas id="liveCanvas" class="viz-canvas" width="520" height="232"></canvas>
           </div>
 
           <div class="term">
@@ -235,8 +253,8 @@
               <span id="termScore">Попыток: 0 · 0 / 5</span>
             </div>
             <div class="term-body" id="termBody"><span class="t-cmd">$ vektor-cli ready</span>
-Внесите правки в код слева по меткам // TODO и нажмите "Проверить тесты".
-Картинка и графики выше обновятся сразу по вашему коду!</div>
+Правьте код по меткам // TODO - картинка и графики выше меняются сразу по каждой вашей правке!
+Нажмите "Проверить тесты", чтобы зафиксировать попытку на экране преподавателя.</div>
           </div>
 
           <div class="act-row">
@@ -245,6 +263,14 @@
           </div>
           <div class="status-box" id="statusBox"></div>
         </div>
+      </div>
+    </div>
+
+    <div class="ws-foot">
+      <span>Ваша роль закреплена за вами для командной сборки.</span>
+      <div style="display:flex; gap:14px; align-items:center">
+        <a href="./reflect.html">Перейти к рефлексии (в конце пары)</a>
+        <button class="btn-ghost" style="font-size:11px; padding:4px 8px; color:var(--muted)" onclick="leaveWorkspace()">Выйти / сменить роль</button>
       </div>
     </div>
   </section>
@@ -256,12 +282,14 @@
 <script>
   const urlParams = new URLSearchParams(location.search);
   const lockedTeam = ['1', '2', '3'].includes(urlParams.get('team')) ? urlParams.get('team') : null;
+  const SESS_KEY = 'vk_lab_session_v8_' + (lockedTeam || 'any');
 
   let curTeam = lockedTeam || '1';
   let curMod = 'A';
   let curAuthor = '';
   let sampleIdx = 0;
   let attempts = 0;
+  let vizTimer = null;
 
   if (lockedTeam) {
     document.getElementById('teamPickWrap').style.display = 'none';
@@ -274,6 +302,16 @@
     const t = VektorEngine.TEAMS[curTeam];
     document.getElementById('gateKicker').textContent = `Команда ${t.id} · ${t.domain}`;
     document.getElementById('gateTitle').textContent = `Стенд команды "${t.name}"`;
+    document.getElementById('gateStory').textContent = t.bizStory;
+    document.getElementById('copyUrlText').textContent = `desudekawaii.github.io/cloudai-portal/lab.html?team=${curTeam}`;
+  }
+
+  function copyStandUrl() {
+    const full = VektorEngine.PORTAL_URL + 'lab.html?team=' + curTeam;
+    if (navigator.clipboard) navigator.clipboard.writeText(full).catch(() => {});
+    const b = document.getElementById('copyBtn');
+    b.textContent = 'Скопировано ✓';
+    setTimeout(() => b.textContent = 'Скопировать ссылку', 1800);
   }
 
   function pickRole(m) {
@@ -283,12 +321,9 @@
 
   VektorEngine.onSyncStatus(st => {
     const ok = st === 'connected';
-    ['connPillLogin', 'connPillWs'].forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = ok ? 'Связь с экраном ●' : 'Подключение...';
-      el.className = 'pill ' + (ok ? 'ok' : '');
-    });
+    const el = document.getElementById('connPillTop');
+    el.textContent = ok ? 'Связь с экраном ●' : 'Подключение...';
+    el.className = 'pill ' + (ok ? 'ok' : '');
   });
 
   function enterWorkspace() {
@@ -301,18 +336,34 @@
     document.getElementById('gateErr').style.display = 'none';
     curAuthor = nm;
     curTeam = lockedTeam || document.getElementById('gateTeamSel').value;
-    attempts = 0;
-    sampleIdx = 0;
+    attempts = 0; sampleIdx = 0;
+    try { sessionStorage.setItem(SESS_KEY, JSON.stringify({ team: curTeam, mod: curMod, author: curAuthor })); } catch (_) {}
+    openLockedWorkspace();
+  }
 
+  function openLockedWorkspace() {
     document.getElementById('loginGate').style.display = 'none';
     document.getElementById('workspace').style.display = 'block';
+    document.getElementById('navReflLink').style.display = 'inline-block';
     loadModuleWorkspace();
   }
 
   function leaveWorkspace() {
+    try { sessionStorage.removeItem(SESS_KEY); } catch (_) {}
     document.getElementById('workspace').style.display = 'none';
     document.getElementById('loginGate').style.display = 'block';
+    document.getElementById('navReflLink').style.display = 'none';
+    document.getElementById('navBrand').textContent = 'VektorCloud IDE';
   }
+
+  // Restore active locked session on reload
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SESS_KEY) || 'null');
+    if (saved && saved.author && saved.mod && (!lockedTeam || saved.team === lockedTeam)) {
+      curTeam = saved.team; curMod = saved.mod; curAuthor = saved.author;
+      openLockedWorkspace();
+    }
+  } catch (_) {}
 
   function getStarterPayload() {
     const t = VektorEngine.TEAMS[curTeam];
@@ -325,12 +376,15 @@
     const t = VektorEngine.TEAMS[curTeam];
     const modObj = curMod === 'A' ? t.modA : curMod === 'B' ? t.modB : t.modC;
 
+    document.getElementById('navBrand').textContent = `Команда ${t.id} · ${t.name} · Модуль ${curMod}`;
     document.getElementById('wsTeamKicker').textContent = `Команда ${t.id} · ${t.name} (${t.domain})`;
     document.getElementById('wsModTitle').textContent = modObj.title;
     document.getElementById('wsAuthorBadge').textContent = `${curAuthor} · Модуль ${curMod}`;
-    document.getElementById('briefKicker').textContent = `ТЗ · ${t.name} · Модуль ${curMod}`;
+    document.getElementById('ticketKicker').textContent = `Бизнес-задача · ${t.name} · Модуль ${curMod}`;
+    document.getElementById('bizStory').textContent = t.bizStory;
+    document.getElementById('bizImpact').textContent = 'Текущая авария в проде: ' + modObj.bizImpact;
     document.getElementById('briefList').innerHTML = modObj.brief.map(b => `<li>${b}</li>`).join('');
-    document.getElementById('crossSummary').textContent = 'Как работает вся система команды целиком: ' + t.summary;
+    document.getElementById('crossSummary').textContent = 'Единый бизнес-контур команды: ' + t.summary;
 
     const st = getStarterPayload();
     document.getElementById('jsonCard').style.display = curMod === 'A' ? 'block' : 'none';
@@ -341,10 +395,9 @@
     document.getElementById('termScore').textContent = 'Попыток: 0 · 0 / 5';
     document.getElementById('statusBox').className = 'status-box';
 
-    // Visualization title & sample switcher for Module B
     const sBtns = document.getElementById('sampleBtns');
     if (curMod === 'A') {
-      document.getElementById('vizTitle').textContent = 'Живая схема облака и инспектор бакета S3';
+      document.getElementById('vizTitle').textContent = 'Живой аудит облака и бакета S3';
       sBtns.style.display = 'none';
     } else if (curMod === 'B') {
       document.getElementById('vizTitle').textContent = 'Живой анализ по вашему коду';
@@ -353,13 +406,18 @@
         `<button type="button" class="s-btn ${idx === sampleIdx ? 'active' : ''}" onclick="switchSample(${idx})">${lbl}</button>`
       ).join('');
     } else {
-      document.getElementById('vizTitle').textContent = 'Живые графики Пуассона и правила 3σ';
+      document.getElementById('vizTitle').textContent = 'Живые графики Пуассона и 3σ';
       sBtns.style.display = 'none';
     }
 
     ['A', 'B', 'C'].forEach(k => document.getElementById('ts' + k).classList.toggle('mine', k === curMod));
     renderTeamStrip(VektorEngine.getTeamCache());
     drawCurrentViz();
+  }
+
+  function scheduleLiveViz() {
+    clearTimeout(vizTimer);
+    vizTimer = setTimeout(() => drawCurrentViz(), 180);
   }
 
   function resetStarter() {
@@ -419,7 +477,6 @@
     document.getElementById('termBody').innerHTML = lines.join('\n');
     document.getElementById('termScore').textContent = `Попытка #${attempts} · ${res.passed} / 5 ${res.allPass ? 'PASS' : 'FAIL'}`;
 
-    // Always broadcast attempt to teacher CI feed & team strip!
     const sent = VektorEngine.sendModuleProgress({
       team: curTeam, mod: curMod, author: curAuthor, attempt: attempts,
       passed: res.passed, total: res.total, firstError: res.firstError,
@@ -433,12 +490,12 @@
       sb.className = 'status-box ' + (res.allPass ? 'ok' : 'warn');
       sb.textContent = res.allPass
         ? `Модуль ${curMod} сдан в сборку Команды ${curTeam} (${sent.updatedAt}, Попытка #${attempts}) · 5 / 5 PASS!`
-        : `Отправлена промежуточная версия (${res.passed} / 5). Исправьте оставшиеся пункты и нажмите "Сдать модуль" ещё раз.`;
+        : `Отправлена промежуточная версия (${res.passed} / 5). Исправьте оставшиеся пункты и сдайте ещё раз.`;
     } else {
       sb.className = 'status-box ' + (res.allPass ? 'ok' : 'warn');
       sb.textContent = res.allPass
-        ? `Попытка #${attempts}: 5 / 5 PASS! Посмотрите обновлённую картинку выше и нажмите "Сдать модуль в сборку".`
-        : `Попытка #${attempts}: ${res.passed} / 5 PASS. Проверьте ошибку в терминале - попытка уже видна на экране преподавателя.`;
+        ? `Попытка #${attempts}: 5 / 5 PASS! Теперь нажмите "Сдать модуль в сборку".`
+        : `Попытка #${attempts}: ${res.passed} / 5 PASS. График обновился под текущее состояние, попытка видна преподавателю.`;
     }
   }
 
@@ -453,17 +510,15 @@
         sc.className = 'pill ' + (m.passed === 5 ? 'ok' : 'warn');
         box.classList.toggle('done', m.passed === 5);
       } else {
-        sc.textContent = '0 / 5';
-        sc.className = 'pill';
-        box.classList.remove('done');
+        sc.textContent = '0 / 5'; sc.className = 'pill'; box.classList.remove('done');
       }
     });
 
     const t = VektorEngine.TEAMS[curTeam];
     const desc = [
-      { k: 'A', name: 'Модуль A · Облако', txt: 'Yandex Cloud Object Storage (Private, 152-ФЗ), секреты в ENV, уникальные ключи и локальный Эмулятор Azure.' },
-      { k: 'B', name: 'Модуль B · Accord.NET', txt: t.modB.title + ' - очистка данных, правильный алгоритм ML/CV и метрика качества.' },
-      { k: 'C', name: 'Модуль C · Статистика', txt: `Распределение Пуассона (λ=${t.modC.peakLambda}), порог 3σ (165 мс), zScore и подбор minServers под SLA < 1%.` }
+      { k: 'A', name: 'Модуль A · Облако', txt: 'Yandex Object Storage (Private, 152-ФЗ), ENV-секреты, уникальные ключи и Эмулятор Azure.' },
+      { k: 'B', name: 'Модуль B · Accord.NET', txt: t.modB.title + ' - предобработка, правильная модель ML/CV и метрика качества.' },
+      { k: 'C', name: 'Модуль C · Статистика', txt: `Распределение Пуассона (λ=${t.modC.peakLambda}), порог 3σ (165 мс), zScore и подбор minServers.` }
     ];
     document.getElementById('crossGrid').innerHTML = desc.map(d => {
       const m = td[d.k];
@@ -472,10 +527,7 @@
     }).join('');
   }
 
-  function toggleCrossBox() {
-    document.getElementById('crossBox').classList.toggle('open');
-  }
-
+  function toggleCrossBox() { document.getElementById('crossBox').classList.toggle('open'); }
   VektorEngine.onTeamUpdate(cache => renderTeamStrip(cache));
 </script>
 </body>

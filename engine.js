@@ -110,14 +110,16 @@
   const TEAMS = {
     '1': {
       id: '1', name: 'МеталлКонтроль', domain: 'Завод · Контроль брака металла',
+      bizStory: 'На сталепрокатном заводе за смену выходит 14 000 листов металла. Пропуск даже одной трещины обходится в 420 000 ₽ штрафа от автозавода. Ваша команда строит автоматический облачный ОТК в Yandex Cloud.',
       summary: 'Камера снимает лист металла -> фото идёт в закрытый Yandex S3 -> Mean Shift + GLCM Харалика + Классификатор ищут трещину -> Пуассон и 3σ держат SLA.',
       modA: {
         title: 'Модуль A · Облако и безопасность',
+        bizImpact: 'Сейчас фото с линии пишутся в локальную БД (диск забит на 98%), бакет открыт всему интернету (PublicRead), а тесты гоняют в платном облаке (+48 200 ₽/день).',
         fileName: 'cloud.config.json + CloudStorageService.cs',
         brief: [
-          '1. В JSON поменяйте "provider" на "YandexCloudObjectStorage" и "acl" на "Private" (закрыть утечку фото завода).',
-          '2. В JSON включите локальный "useAzureEmulator": true (отладка в песочнице без траты боевого облака).',
-          '3. В C# замените зашитый ключ на Environment.GetEnvironmentVariable("YC_SECRET_KEY") и сделайте уникальное имя key (с itemId и timestamp).'
+          '1. Переведите хранение на отечественный "YandexCloudObjectStorage" и закройте доступ на "Private" (утечка заводских фото недопустима).',
+          '2. Включите "useAzureEmulator": true, чтобы разработчики тестировали загрузку локально за 0 ₽.',
+          '3. В C# уберите секретный ключ YCAJ в Environment.GetEnvironmentVariable("YC_SECRET_KEY") и сделайте уникальные имена файлов (с itemId и timestamp), чтобы фото не затирали друг друга.'
         ],
         starterJson: `{
   "provider": "LocalDatabase",
@@ -139,12 +141,13 @@
       },
       modB: {
         title: 'Модуль B · Зрение и Accord.NET',
+        bizImpact: 'Сейчас из-за бликов ламп на металле система орёт "ложный брак", а из-за ошибочной регрессии вместо БРАК/НОРМА печатает бессмысленное число 2.3714.',
         fileName: 'MetalDefectPipeline.cs',
         samples: ['Деталь #1 (Трещина)', 'Деталь #2 (Норма)', 'Деталь #3 (Скрытая царапина)'],
         brief: [
-          '1. Включите сглаживание шума: MeanShift (уберёт блики на металле на картинке справа).',
-          '2. Извлеките признаки текстуры: Haralick (GLCM) - увидите красную тепловую карту трещины!',
-          '3. Замените сломанную OrdinaryLeastSquares на классификатор (KNearestNeighbors или SupportVectorMachine) и добавьте оценку Accuracy.'
+          '1. Подключите фильтр MeanShift - он сразу уберёт блики и шум на кадре справа (исчезнет ложная тревога в углу!).',
+          '2. Извлеките текстурные признаки методом Haralick (GLCM) - на 3-й картинке появится красная тепловая карта трещины.',
+          '3. Замените OrdinaryLeastSquares на классификатор (KNearestNeighbors или SupportVectorMachine), разделите выборку (Split) и посчитайте Accuracy.'
         ],
         starterCode: `public class MetalDefectPipeline {
   public void Run(Bitmap metalPhoto) {
@@ -165,13 +168,13 @@
       },
       modC: {
         title: 'Модуль C · Статистика и SLA',
+        bizImpact: 'Когда конвейер ускоряется до λ = 5 листов/сек, одного сервера не хватает и 73% снимков падают с ошибкой 503. Брак уходит клиенту без проверки!',
         fileName: 'SlaAnalyzer.js',
         peakLambda: 5, capacityPerServer: 3, expectedMinServers: 4,
         brief: [
-          '1. В poissonProb(lambda, k) верните формулу Пуассона: (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k).',
-          '2. В anomalyThreshold3Sigma(mu, sigma) верните порог правила трёх сигм: mu + 3 * sigma.',
-          '3. В zScore и isOutlier верните (x - mu) / sigma и Math.abs(zScore(x, mu, sigma)) > 3.',
-          '4. Подберите minServers (сейчас 1 - красный хвост 503-ошибок!), чтобы отказов на графике стало < 1%.'
+          '1. Запрограммируйте poissonProb(lambda, k) - слева сразу построится живая гистограмма потока снимков с конвейера.',
+          '2. Задайте порог нормального времени обработки anomalyThreshold3Sigma(mu, sigma) = mu + 3 * sigma (165 мс) - посмотрите, как линия на правом графике отделит реальный сбой от нормы.',
+          '3. Реализуйте zScore и isOutlier (> 3), затем увеличивайте minServers (1 сервер = 3 req/s), пока красный хвост 503-ошибок слева не станет < 1%.'
         ],
         starterCode: `function factorial(n) {
   let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
@@ -203,9 +206,11 @@ const minServers = 1;`
     },
     '2': {
       id: '2', name: 'КампусID', domain: 'Университет · Пропуск по лицу (152-ФЗ)',
+      bizStory: 'В 8:55 перед первой парой к турникетам вуза подходит до 8 студентов в секунду. Биометрия ускорит проход в 4 раза, но утечка лиц по закону 152-ФЗ грозит вузу штрафом до 15 млн ₽.',
       summary: 'Камера турникета снимает студентов -> фото закрыто в Yandex S3 (Private, 152-ФЗ) -> Haar Cascade + Классификатор отличают своих от чужих -> Пуассон держит наплыв перед парой.',
       modA: {
         title: 'Модуль A · Облако и 152-ФЗ',
+        bizImpact: 'Сейчас лица студентов лежат в открытом бакете PublicRead, ключ доступа зашит в коде, а каждый новый студент затирает файл face.jpg предыдущего.',
         fileName: 'cloud.config.json + CloudStorageService.cs',
         brief: [
           '1. В JSON укажите "provider": "YandexCloudObjectStorage" и "acl": "Private" (защита биометрии по 152-ФЗ).',
@@ -232,6 +237,7 @@ const minServers = 1;`
       },
       modB: {
         title: 'Модуль B · Распознавание лиц (Haar)',
+        bizImpact: 'В режиме Single камера видит только 1 человека и пропускает постороннего за его спиной, а вместо СВОЙ/ЧУЖОЙ регрессия выдаёт число 1.84.',
         fileName: 'CampusFacePipeline.cs',
         samples: ['Кадр #1 (2 студента)', 'Кадр #2 (Студент + Чужой)', 'Кадр #3 (Толпа: 3 человека)'],
         brief: [
@@ -256,6 +262,7 @@ const minServers = 1;`
       },
       modC: {
         title: 'Модуль C · Статистика наплыва (λ=8)',
+        bizImpact: 'В 8:55 наплыв студентов вырастает до λ = 8 чел/сек. При нехватке серверов турникеты зависают с 503 и собирается давка в холле!',
         fileName: 'SlaAnalyzer.js',
         peakLambda: 8, capacityPerServer: 3, expectedMinServers: 5,
         brief: [
@@ -294,9 +301,11 @@ const minServers = 1;`
     },
     '3': {
       id: '3', name: 'ДомАналитика', domain: 'Недвижимость · Оценка и антифрод',
+      bizStory: 'Портал ежедневно оценивает 35 000 квартир для покупателей и ипотечных банков. Мошенники массово заливают фейки с ценой в 3 раза ниже рынка, чтобы сбить оценку и обмануть людей.',
       summary: 'Объявления грузятся в Yandex S3 -> Регрессия оценивает цену, KMeans(3) делит сегменты, антиспам и zScore отсеивают фейки -> Пуассон держит трафик.',
       modA: {
         title: 'Модуль A · Облако и датасеты',
+        bizImpact: 'Датасеты объявлений лежат на локальном ПК без Yandex S3, доступ PublicRead открывает клиентскую базу, а выгрузки перезаписывают data.csv.',
         fileName: 'cloud.config.json + CloudStorageService.cs',
         brief: [
           '1. В JSON задайте "provider": "YandexCloudObjectStorage" и "acl": "Private".',
@@ -323,6 +332,7 @@ const minServers = 1;`
       },
       modB: {
         title: 'Модуль B · Регрессия + KMeans + Антифрод',
+        bizImpact: 'Сейчас цену считает KMeans (выдаёт номер 1 вместо рублей), а 5 красных фейков обваливают линию прогноза на 38% (R² = 0.51).',
         fileName: 'EstateAnalyticsPipeline.cs',
         samples: ['Квартира 45 м² (Эконом)', 'Квартира 65 м² (Комфорт)', 'Квартира 85 м² (Бизнес)'],
         brief: [
@@ -348,6 +358,7 @@ const minServers = 1;`
       },
       modC: {
         title: 'Модуль C · Статистика и выбросы',
+        bizImpact: 'В вечерний пик на оценку приходит λ = 5 запросов/сек, а аномальные фейки на +6σ просачиваются в обучение и портят цены.',
         fileName: 'SlaAnalyzer.js',
         peakLambda: 5, capacityPerServer: 3, expectedMinServers: 4,
         brief: [
@@ -476,7 +487,7 @@ const minServers = 1;`
         { name: 'Функции zScore и isOutlier', ok: false },
         { name: 'Подбор minServers под SLA < 1%', ok: false }
       ];
-      return summarize(checks, { lambda: lam, minServers: 1, capacityPerServer: capPer, threshold: 120, ok3Sigma: false });
+      return summarize(checks, { lambda: lam, minServers: 1, capacityPerServer: capPer, threshold: 120, ok3Sigma: false, okPois: false, okZ: false });
     }
 
     let p0 = NaN, p2 = NaN;
@@ -510,7 +521,7 @@ const minServers = 1;`
     ];
     return summarize(checks, {
       lambda: lam, minServers: Number.isFinite(srv) ? srv : 1, capacityPerServer: capPer,
-      threshold: Number.isFinite(th) ? th : 120, ok3Sigma: ok3, okPois,
+      threshold: Number.isFinite(th) ? th : 120, ok3Sigma: ok3, okPois, okZ,
       poissonFn: okPois ? fn.poissonProb : null,
       overloadPct: Number((overload * 100).toFixed(2))
     });
@@ -595,10 +606,44 @@ const minServers = 1;`
     return { entry };
   }
 
+  /* ==================== PETCLOUD WARMUP SIMULATOR (FOR INDEX.HTML) ==================== */
+  let petReqCount = 0;
+  const petState = {
+    dbUsedGb: 493.5, dbTotalGb: 500, billingRub: 142850,
+    rps: [18, 22, 26, 44, 78, 92, 65, 31, 86, 95, 58, 29],
+    logs: [
+      '[10:11:02] WARN  PostgreSQL table dog_photos: 98.7% disk full (BLOB write 4820ms)',
+      '[10:11:05] ERROR Accord.OrdinaryLeastSquares returned 2.37148 instead of breed class',
+      '[10:11:08] WARN  Azure Storage Emulator DISABLED - running tests on prod billing (142 850 ₽)',
+      '[10:11:12] ERROR HTTP 503 Service Unavailable - spike 92 req/s exceeded static limit (45 req/s)'
+    ]
+  };
+  function loadState() { return petState; }
+  async function petPredict(photoName) {
+    petReqCount++;
+    await new Promise(r => setTimeout(r, 420));
+    const ts = nowTime();
+    if (petReqCount % 3 === 0) {
+      petState.logs.unshift(`[${ts}] ERROR HTTP 503 - перегрузка потока (сервер рассчитан по среднему)`);
+      petState.logs = petState.logs.slice(0, 12);
+      return { status: 503, data: { error: 'HTTP 503 Service Unavailable: пиковый поток превысил средний лимит сервера!', latencyMs: 4910 } };
+    }
+    petState.dbUsedGb = Math.min(499.8, Number((petState.dbUsedGb + 0.4).toFixed(1)));
+    petState.billingRub += 1250;
+    const num = (2.1 + ((petReqCount * 137) % 89) / 100).toFixed(5);
+    petState.logs.unshift(`[${ts}] WARN  INSERT BLOB ${photoName} -> PostgreSQL (4.4s) | Model OLS -> ${num}`);
+    petState.logs = petState.logs.slice(0, 12);
+    return {
+      status: 200,
+      data: { predictedBreed: num, photoName, latencyMs: 4380, storage: 'PostgreSQL table dog_photos (BLOB, диск 98.8%)' }
+    };
+  }
+
   global.VektorEngine = {
     MQTT_PREFIX, PORTAL_URL, QUIZ_QUESTIONS, TEAMS,
     runModuleA, runModuleB, runModuleC,
     sendQuizProgress, sendModuleProgress, sendReflection,
+    loadState, petPredict,
     onSyncStatus: fn => { statusListeners.push(fn); fn(lastStatus); },
     onTeamUpdate: fn => { teamListeners.push(fn); fn(teamCache); },
     getTeamCache: () => teamCache
