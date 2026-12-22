@@ -127,7 +127,6 @@
     <span class="brand" id="navBrand">VektorCloud IDE</span>
     <div class="nav-right">
       <span class="pill" id="connPillTop">Подключение...</span>
-      <a class="lnk" id="navReflLink" href="./reflect.html" style="display:none">К рефлексии</a>
     </div>
   </div>
 </header>
@@ -268,10 +267,7 @@
 
     <div class="ws-foot">
       <span>Ваша роль закреплена за вами для командной сборки.</span>
-      <div style="display:flex; gap:14px; align-items:center">
-        <a href="./reflect.html">Перейти к рефлексии (в конце пары)</a>
-        <button class="btn-ghost" style="font-size:11px; padding:4px 8px; color:var(--muted)" onclick="leaveWorkspace()">Выйти / сменить роль</button>
-      </div>
+      <button class="btn-ghost" style="font-size:11px; padding:4px 8px; color:var(--muted)" onclick="leaveWorkspace()">Выйти / сменить роль</button>
     </div>
   </section>
 </main>
@@ -344,7 +340,6 @@
   function openLockedWorkspace() {
     document.getElementById('loginGate').style.display = 'none';
     document.getElementById('workspace').style.display = 'block';
-    document.getElementById('navReflLink').style.display = 'inline-block';
     loadModuleWorkspace();
   }
 
@@ -352,7 +347,6 @@
     try { sessionStorage.removeItem(SESS_KEY); } catch (_) {}
     document.getElementById('workspace').style.display = 'none';
     document.getElementById('loginGate').style.display = 'block';
-    document.getElementById('navReflLink').style.display = 'none';
     document.getElementById('navBrand').textContent = 'VektorCloud IDE';
   }
 

@@ -3,244 +3,471 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VektorCloud — Портал лабораторной работы</title>
+<title>PetCloud AI - Умное определение породы собаки по фото</title>
 <style>
   :root {
-    --bg: #f6f8fb; --surface: #ffffff; --ink: #0f172a; --muted: #526071;
-    --line: #e2e8f0; --brand: #1d4ed8; --brand-soft: #eff6ff;
-    --red: #dc2626; --red-bg: #fef2f2; --green: #059669; --green-bg: #ecfdf5;
+    --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #4f46e5; --accent-2: #6366f1; --accent-soft: #eef2ff;
+    --red: #dc2626; --red-bg: #fef2f2; --amber: #d97706; --amber-bg: #fffbeb;
+    --green: #059669; --green-bg: #ecfdf5;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 48px; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 56px; }
 
-  header { background: #0f172a; color: #fff; position: sticky; top: 0; z-index: 40; }
-  .nav { max-width: 980px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .brand { font-weight: 800; font-size: 15.5px; color: #fff; text-decoration: none; }
-  .links { display: flex; gap: 6px; overflow-x: auto; }
-  .lnk { text-decoration: none; font-size: 12.5px; font-weight: 600; color: #cbd5e1; padding: 6px 10px; border-radius: 7px; border: 1px solid #334155; white-space: nowrap; }
-  .lnk.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  /* REAL STARTUP HEADER */
+  header { background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 40; }
+  .nav { max-width: 1080px; margin: 0 auto; padding: 0 18px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: var(--ink); }
+  .logo-mark { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .logo small { font-size: 10.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 99px; font-family: var(--mono); }
 
-  main { max-width: 980px; margin: 22px auto 0; padding: 0 16px; }
-
-  /* Simple 4-step route bar */
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px; }
-  @media (max-width: 720px) { .steps { grid-template-columns: repeat(2, 1fr); } }
-  .step-card {
-    text-decoration: none; color: var(--ink); background: var(--surface);
-    border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px;
-    transition: border-color .15s;
+  .nav-tabs { display: flex; gap: 6px; align-items: center; }
+  .ntab {
+    cursor: pointer; border: 1px solid transparent; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 13.5px; font-weight: 700; padding: 8px 14px; border-radius: 9px;
+    display: inline-flex; align-items: center; gap: 7px; transition: .15s;
   }
-  .step-card:hover { border-color: var(--brand); }
-  .step-card.here { border-color: var(--brand); background: var(--brand-soft); }
-  .step-card span { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--brand); display: block; }
-  .step-card strong { font-size: 14.5px; display: block; margin-top: 2px; }
+  .ntab:hover { background: #f1f5f9; color: var(--ink); }
+  .ntab.active { background: var(--ink); color: #fff; }
+  .ntab.alert-tab { border-color: #fecaca; background: var(--red-bg); color: #991b1b; }
+  .ntab.alert-tab.active { background: #991b1b; color: #fff; border-color: #991b1b; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: inline-block; animation: blink 1.2s infinite; }
+  .ntab.alert-tab.active .pulse { background: #fca5a5; }
+  @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
 
-  /* Mode switcher inside PetCloud */
-  .seg { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 9px; margin-bottom: 16px; }
-  .seg button {
-    cursor: pointer; border: none; background: transparent; padding: 8px 16px;
-    border-radius: 7px; font-size: 13.5px; font-weight: 700; color: var(--muted);
-  }
-  .seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 18px 0; }
   .pane { display: none; }
-  .pane.active { display: block; }
+  .pane.active { display: block; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  /* HERO BANNER */
+  .hero { text-align: center; max-width: 720px; margin: 0 auto 24px; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: 1px solid #c7d2fe; padding: 5px 12px; border-radius: 99px; margin-bottom: 12px; }
+  .hero h1 { font-size: clamp(26px, 4.2vw, 40px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 10px; }
+  .hero p { font-size: 15.5px; color: var(--muted); }
 
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-  h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
-  p.sub { font-size: 14.5px; color: var(--muted); margin-bottom: 16px; }
-  h2 { font-size: 15.5px; font-weight: 700; margin-bottom: 12px; }
+  /* STATUS NOTICE STRIP */
+  .incident-strip {
+    max-width: 920px; margin: 0 auto 20px; background: var(--amber-bg); border: 1px solid #fde68a; color: #92400e;
+    border-radius: 11px; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; font-weight: 600;
+  }
+  .incident-strip button { cursor: pointer; border: 1px solid #f59e0b; background: #fff; color: #92400e; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 7px; }
 
-  .pets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-  .pet { cursor: pointer; border: 2px solid var(--line); border-radius: 10px; padding: 10px 6px; text-align: center; background: #fafbfc; }
-  .pet.sel { border-color: var(--brand); background: var(--brand-soft); }
-  .pet svg { width: 44px; height: 44px; display: block; margin: 0 auto 5px; }
-  .pet span { font-size: 13px; font-weight: 700; }
+  /* MAIN APP CARD */
+  .app-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 18px; max-width: 960px; margin: 0 auto; align-items: start; }
+  @media (max-width: 780px) { .app-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(15,23,42,0.03); }
+  .card h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
 
-  .btn { cursor: pointer; border: none; border-radius: 8px; padding: 11px 18px; font-size: 14.5px; font-weight: 700; background: var(--brand); color: #fff; }
-  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .pet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 14px; }
+  @media (max-width: 520px) { .pet-grid { grid-template-columns: repeat(2, 1fr); } }
+  .pet-tile {
+    cursor: pointer; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; transition: .15s; text-align: center;
+  }
+  .pet-tile:hover { border-color: #a5b4fc; transform: translateY(-1px); }
+  .pet-tile.sel { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,0.14); }
+  .pet-tile canvas { width: 100%; height: 82px; display: block; object-fit: cover; }
+  .pet-tile span { display: block; font-size: 12px; font-weight: 700; padding: 6px 4px; color: var(--ink); }
 
-  .res { border-radius: 10px; padding: 16px; background: #f8fafc; border: 1px solid var(--line); min-height: 110px; }
-  .res.err { background: var(--red-bg); border-color: #fecaca; color: var(--red); }
-  .big-val { font-family: var(--mono); font-size: 30px; font-weight: 800; color: var(--ink); margin: 6px 0; }
-  .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .preview-box {
+    position: relative; border-radius: 12px; overflow: hidden; background: #0f172a; margin-bottom: 14px;
+    border: 1px solid var(--line); height: 196px; display: flex; align-items: center; justify-content: center;
+  }
+  .preview-box canvas, .preview-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .scan-line {
+    display: none; position: absolute; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
+    box-shadow: 0 0 14px #38bdf8; animation: scan 1.1s linear infinite;
+  }
+  .preview-box.scanning .scan-line { display: block; }
+  @keyframes scan { 0% { top: 6%; } 50% { top: 92%; } 100% { top: 6%; } }
+  .preview-tag { position: absolute; bottom: 9px; left: 9px; background: rgba(15,23,42,0.78); color: #fff; font-family: var(--mono); font-size: 11px; padding: 4px 8px; border-radius: 6px; }
 
-  /* Health monitor */
-  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-  @media (max-width: 720px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
-  .kpi { background: var(--surface); border: 1px solid #fecaca; border-radius: 10px; padding: 13px 14px; }
-  .kpi span { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; display: block; }
-  .kpi strong { font-family: var(--mono); font-size: 20px; color: var(--red); display: block; margin-top: 3px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-main {
+    cursor: pointer; flex: 1; border: none; border-radius: 10px; padding: 13px 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff;
+    font-size: 14.5px; font-weight: 700; font-family: inherit; transition: .15s;
+  }
+  .btn-main:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn-main:disabled { opacity: 0.65; cursor: wait; }
+  .btn-upload {
+    cursor: pointer; border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 10px; padding: 12px 14px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-upload:hover { background: #f8fafc; border-color: #cbd5e1; }
 
-  .log { background: #0f172a; color: #e2e8f0; border-radius: 9px; padding: 12px 14px; font-family: var(--mono); font-size: 12px; line-height: 1.6; max-height: 210px; overflow-y: auto; }
-  canvas.ch { width: 100%; height: 155px; display: block; background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; }
+  /* RESULT PANEL */
+  .res-stage { border-radius: 12px; padding: 16px; background: #f8fafc; border: 1px solid var(--line); min-height: 220px; display: flex; flex-direction: column; justify-content: center; }
+  .res-stage.err503 { background: var(--red-bg); border-color: #fecaca; color: #991b1b; }
+  .res-stage.weird { background: #fffbeb; border-color: #fde68a; }
+  .breed-num { font-family: var(--mono); font-size: 38px; font-weight: 800; color: var(--red); letter-spacing: -0.02em; margin: 4px 0 8px; }
+  .kv-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 6px 0; border-top: 1px solid rgba(15,23,42,0.08); font-family: var(--mono); color: var(--muted); }
+  .kv-row strong { color: var(--ink); }
+
+  .metrics-strip { max-width: 960px; margin: 18px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 640px) { .metrics-strip { grid-template-columns: 1fr; } }
+  .m-tile { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .m-tile span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .m-tile strong { font-family: var(--mono); font-size: 15px; }
+
+  /* ==================== TELEMETRY / OPS DASHBOARD (GRAFANA STYLE) ==================== */
+  .ops-shell { background: #0b1120; color: #e2e8f0; border-radius: 18px; padding: 22px; border: 1px solid #1e293b; }
+  .ops-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #1e293b; margin-bottom: 16px; }
+  .ops-head h2 { font-size: 18px; color: #fff; margin: 0; }
+  .ops-badge { font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-card { background: #111827; border: 1px solid #7f1d1d; border-radius: 12px; padding: 14px; }
+  .kpi-lbl { font-family: var(--mono); font-size: 10.5px; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; display: block; }
+  .kpi-val { font-family: var(--mono); font-size: 22px; font-weight: 800; color: #f87171; margin: 5px 0 4px; display: block; }
+  .kpi-sub { font-size: 11.5px; color: #cbd5e1; line-height: 1.38; }
+  .bar-bg { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .bar-fill { height: 100%; background: #ef4444; border-radius: 99px; }
+
+  .ops-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; }
+  @media (max-width: 820px) { .ops-grid { grid-template-columns: 1fr; } }
+  .ops-panel { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
+  .ops-panel h3 { font-size: 13px; font-family: var(--mono); color: #94a3b8; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  canvas.ops-chart { width: 100%; height: 185px; display: block; border-radius: 8px; background: #0f172a; }
+  .ops-logs { background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: 11.5px; line-height: 1.62; height: 185px; overflow-y: auto; }
+  .l-err { color: #f87171; }
+  .l-warn { color: #fbbf24; }
+  .l-info { color: #94a3b8; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="nav">
-    <a class="brand" href="./">VektorCloud</a>
-    <div class="links">
-      <a class="lnk" href="./quiz.html">Тест</a>
-      <a class="lnk primary" href="./lab.html">Лабораторная</a>
-      <a class="lnk" href="./reflect.html">Рефлексия</a>
+    <div class="logo">
+      <div class="logo-mark">🐾</div>
+      <span>PetCloud AI</span>
+      <small>v1.0 Launch</small>
+    </div>
+    <div class="nav-tabs">
+      <button class="ntab active" id="tabApp" onclick="switchView('app')">Определить породу</button>
+      <button class="ntab alert-tab" id="tabOps" onclick="switchView('ops')"><span class="pulse"></span> Трекер здоровья</button>
     </div>
   </div>
 </header>
 
 <main>
-  <div class="steps">
-    <a class="step-card here" href="./"><span>Шаг 1</span><strong>Аудит PetCloud</strong></a>
-    <a class="step-card" href="./quiz.html"><span>Шаг 2</span><strong>Онлайн-тест</strong></a>
-    <a class="step-card" href="./lab.html"><span>Шаг 3</span><strong>Лабораторная</strong></a>
-    <a class="step-card" href="./reflect.html"><span>Шаг 4</span><strong>Рефлексия</strong></a>
-  </div>
+  <!-- ==================== VIEW 1: LIVE COMMERCIAL STARTUP APP ==================== -->
+  <section class="pane active" id="view-app">
+    <div class="hero">
+      <div class="hero-badge">ИИ-классификатор пород собак · Облачный запуск</div>
+      <h1>Определите породу питомца по одной фотографии</h1>
+      <p>Загрузите снимок или выберите тестовое фото - сервис подберёт породу и базовые рекомендации по уходу.</p>
+    </div>
 
-  <h1>Сервис PetCloud (разминка и аудит)</h1>
-  <p class="sub">Проверьте работу сервиса распознавания пород и изучите вкладку "Трекер здоровья", чтобы найти причины сбоя.</p>
+    <div class="incident-strip">
+      <span>⚠ Зафиксирована нестабильная работа API после запуска рекламы (высокая задержка и ошибки 503).</span>
+      <button onclick="switchView('ops')">Открыть трекер здоровья →</button>
+    </div>
 
-  <div class="seg">
-    <button class="active" id="bClient" onclick="setPane('client')">Сайт PetCloud</button>
-    <button id="bHealth" onclick="setPane('health')">Трекер здоровья (Админка)</button>
-  </div>
-
-  <!-- CLIENT PANE -->
-  <div class="pane active" id="pane-client">
-    <div class="grid-2">
+    <div class="app-grid">
       <div class="card">
-        <h2>Выберите фото для распознавания</h2>
-        <div class="pets">
-          <div class="pet sel" onclick="pick('corgi_042.jpg', this)">
-            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#fef3c7"/><path d="M18 24l6-12 6 10h4l6-10 6 12v18a14 14 0 01-28 0V24z" fill="#d97706"/><circle cx="26" cy="34" r="2.5" fill="#111"/><circle cx="38" cy="34" r="2.5" fill="#111"/></svg>
-            <span>Корги</span>
-          </div>
-          <div class="pet" onclick="pick('husky_108.jpg', this)">
-            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#e0f2fe"/><path d="M18 24l6-12 6 10h4l6-10 6 12v18a14 14 0 01-28 0V24z" fill="#475569"/><path d="M22 30c0-4 20-4 20 0v12a10 10 0 01-20 0V30z" fill="#fff"/><circle cx="27" cy="34" r="2.5" fill="#0284c7"/><circle cx="37" cy="34" r="2.5" fill="#0284c7"/></svg>
-            <span>Хаски</span>
-          </div>
-          <div class="pet" onclick="pick('shepherd_019.jpg', this)">
-            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#f3e8ff"/><path d="M18 24l5-13 7 11h4l7-11 5 13v18a14 14 0 01-28 0V24z" fill="#78350f"/><circle cx="26" cy="34" r="2.5" fill="#111"/><circle cx="38" cy="34" r="2.5" fill="#111"/></svg>
-            <span>Овчарка</span>
-          </div>
+        <h2><span>1. Фотография питомца</span><span style="font-size:12px; color:var(--muted); font-weight:600" id="fileTag">corgi_042.jpg</span></h2>
+
+        <div class="preview-box" id="previewBox">
+          <canvas id="mainPreviewCanvas" width="440" height="220"></canvas>
+          <img id="customImg" style="display:none" alt="Загруженное фото" />
+          <div class="scan-line"></div>
+          <div class="preview-tag" id="previewBadge">Вельш-корги · 2.4 МБ (RAW)</div>
         </div>
-        <button class="btn" id="runBtn" onclick="runPet()">Определить породу</button>
-      </div>
 
-      <div class="card">
-        <h2>Ответ сервера</h2>
-        <div class="res" id="petRes">
-          <p style="color:var(--muted); font-size:14px">Нажмите "Определить породу", чтобы отправить фото в сервис.</p>
+        <div class="pet-grid" id="petGrid"></div>
+
+        <div class="btn-row">
+          <button class="btn-main" id="runBtn" onclick="analyzePhoto()">Запустить ИИ-анализ породы</button>
+          <label class="btn-upload">
+            📷 Своё фото
+            <input type="file" accept="image/*" style="display:none" onchange="onUploadPhoto(event)" />
+          </label>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- HEALTH MONITOR PANE -->
-  <div class="pane" id="pane-health">
-    <div class="kpi-row">
-      <div class="kpi"><span>Диск PostgreSQL (dog_photos)</span><strong id="kDisk">98.7%</strong></div>
-      <div class="kpi"><span>Модель Accord.NET</span><strong style="font-size:14px">OrdinaryLeastSquares</strong></div>
-      <div class="kpi"><span>Расход (без эмулятора)</span><strong id="kBill">142 850 ₽</strong></div>
-      <div class="kpi"><span>Трафик / Лимит</span><strong>503 SPIKES</strong></div>
-    </div>
-
-    <div class="grid-2">
       <div class="card">
-        <h2>График нагрузки (req/s) vs Лимит сервера</h2>
-        <canvas class="ch" id="rpsChart"></canvas>
-      </div>
-      <div class="card">
-        <h2>Журнал сервера (Live Logs)</h2>
-        <div class="log" id="healthLogs"></div>
+        <h2><span>2. Результат сервиса</span><span style="font-family:var(--mono); font-size:11.5px; color:var(--muted)">POST /api/v1/predict</span></h2>
+        <div class="res-stage" id="resStage">
+          <div style="text-align:center; color:var(--muted); font-size:14px">
+            <div style="font-size:28px; margin-bottom:6px">🔍</div>
+            Выберите фото слева и нажмите <strong>"Запустить ИИ-анализ породы"</strong>, чтобы проверить работу продакшн-сервера.
+          </div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- QUICK PC ENTRY INTO 3 TEAM STANDS -->
-  <div class="card" style="margin-top:20px">
-    <h2 style="margin-bottom:6px">Стенды команд (удобно открыть с ПК или ноутбука)</h2>
-    <p style="font-size:13.5px; color:var(--muted); margin-bottom:12px">Когда преподаватель разделит группу на команды, нажмите кнопку своей команды:</p>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px">
-      <a class="step-card" href="./lab.html?team=1" style="border-top:3px solid #2563eb">
-        <span>Команда 1 · Завод</span>
-        <strong>МеталлКонтроль</strong>
-      </a>
-      <a class="step-card" href="./lab.html?team=2" style="border-top:3px solid #059669">
-        <span style="color:#059669">Команда 2 · Вуз (152-ФЗ)</span>
-        <strong>КампусID</strong>
-      </a>
-      <a class="step-card" href="./lab.html?team=3" style="border-top:3px solid #7c3aed">
-        <span style="color:#7c3aed">Команда 3 · Недвижимость</span>
-        <strong>ДомАналитика</strong>
-      </a>
+    <div class="metrics-strip">
+      <div class="m-tile"><span>Загружено фото за день</span><strong>12 480 шт.</strong></div>
+      <div class="m-tile"><span>Средний отклик БД</span><strong style="color:var(--red)">4 380 мс ⚠</strong></div>
+      <div class="m-tile"><span>Ошибок HTTP 503 в пик</span><strong style="color:var(--red)">34.2% ⚠</strong></div>
     </div>
-  </div>
+  </section>
+
+  <!-- ==================== VIEW 2: PRODUCTION HEALTH TRACKER (NO SPOILERS!) ==================== -->
+  <section class="pane" id="view-ops">
+    <div class="ops-shell">
+      <div class="ops-head">
+        <div>
+          <h2>PetCloud Production Telemetry · Трекер здоровья</h2>
+          <div style="font-size:12.5px; color:#94a3b8; margin-top:2px">Живые метрики кластера `petcloud-prod-01` · Обновляется каждую секунду</div>
+        </div>
+        <span class="ops-badge">● CRITICAL DEGRADATION</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-lbl">1. Хранилище (PostgreSQL)</span>
+          <span class="kpi-val" id="opsDisk">98.7%</span>
+          <div class="kpi-sub">Таблица `dog_photos` (BLOB-колонка): запись 1 фото блокирует базу на 4.4 сек.</div>
+          <div class="bar-bg"><div class="bar-fill" id="opsDiskBar" style="width:98.7%"></div></div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-lbl">2. Модель ИИ (Accord.NET)</span>
+          <span class="kpi-val" style="font-size:16px; line-height:1.45">OrdinaryLeastSquares</span>
+          <div class="kpi-sub">Возвращает вещественное число (`2.37148`) вместо названия породы.</div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-lbl">3. Облачный биллинг (24ч)</span>
+          <span class="kpi-val" id="opsBill">142 850 ₽</span>
+          <div class="kpi-sub">Автотесты разработки запущены в боевом облаке (`LocalEmulator: OFF`).</div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-lbl">4. Трафик API / Порог</span>
+          <span class="kpi-val" id="opsRps">92 / 45 req/s</span>
+          <div class="kpi-sub">Сервер заложен по среднему за сутки - пиковые всплески дают HTTP 503.</div>
+        </div>
+      </div>
+
+      <div class="ops-grid">
+        <div class="ops-panel">
+          <h3><span>Поток запросов (req/s) vs Статический лимит</span><span style="color:#f87171">● 503 OVERFLOW</span></h3>
+          <canvas class="ops-chart" id="opsChart"></canvas>
+        </div>
+
+        <div class="ops-panel">
+          <h3><span>Живой журнал сервера (production.log)</span><span style="color:#38bdf8">LIVE TAIL</span></h3>
+          <div class="ops-logs" id="opsLogs"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <script src="./engine.js"></script>
 <script>
-  let curFile = 'corgi_042.jpg';
+  const PETS = [
+    { id: 'corgi', file: 'corgi_042.jpg', title: 'Корги', badge: 'Вельш-корги · 2.4 МБ (RAW)', bg1: '#fef3c7', bg2: '#fde68a', fur: '#d97706', fur2: '#fffbeb', ear: '#b45309', eye: '#1e293b' },
+    { id: 'husky', file: 'husky_108.jpg', title: 'Хаски', badge: 'Сибирский хаски · 3.1 МБ (RAW)', bg1: '#e0f2fe', bg2: '#bae6fd', fur: '#475569', fur2: '#f8fafc', ear: '#334155', eye: '#0284c7' },
+    { id: 'shepherd', file: 'shepherd_019.jpg', title: 'Овчарка', badge: 'Немецкая овчарка · 2.8 МБ (RAW)', bg1: '#dcfce7', bg2: '#bbf7d0', fur: '#78350f', fur2: '#d97706', ear: '#451a03', eye: '#1c1917' },
+    { id: 'bulldog', file: 'bulldog_311.jpg', title: 'Бульдог', badge: 'Французский бульдог · 1.9 МБ (RAW)', bg1: '#f3e8ff', bg2: '#e9d5ff', fur: '#64748b', fur2: '#e2e8f0', ear: '#334155', eye: '#0f172a' }
+  ];
 
-  function pick(name, el) {
-    curFile = name;
-    document.querySelectorAll('.pet').forEach(p => p.classList.remove('sel'));
-    el.classList.add('sel');
+  let curPet = PETS[0];
+  let customFile = null;
+
+  function drawDogPortrait(canvas, pet) {
+    const w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, pet.bg1); g.addColorStop(1, pet.bg2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    // Soft studio vignette bokeh circles
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.arc(w * 0.18, h * 0.22, h * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w * 0.84, h * 0.72, h * 0.22, 0, Math.PI * 2); ctx.fill();
+
+    const cx = w / 2, cy = h * 0.56, r = Math.min(w, h) * 0.31;
+    // Neck / shoulders
+    ctx.fillStyle = pet.fur;
+    ctx.beginPath(); ctx.ellipse(cx, cy + r * 1.15, r * 1.1, r * 0.72, 0, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pet.fur2;
+    ctx.beginPath(); ctx.ellipse(cx, cy + r * 1.18, r * 0.52, r * 0.62, 0, Math.PI, Math.PI * 2); ctx.fill();
+
+    // Ears
+    ctx.fillStyle = pet.ear;
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.85, cy - r * 0.25); ctx.lineTo(cx - r * 1.12, cy - r * 1.32); ctx.lineTo(cx - r * 0.18, cy - r * 0.78); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx + r * 0.85, cy - r * 0.25); ctx.lineTo(cx + r * 1.12, cy - r * 1.32); ctx.lineTo(cx + r * 0.18, cy - r * 0.78); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fecdd3';
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.74, cy - r * 0.36); ctx.lineTo(cx - r * 0.96, cy - r * 1.06); ctx.lineTo(cx - r * 0.32, cy - r * 0.72); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx + r * 0.74, cy - r * 0.36); ctx.lineTo(cx + r * 0.96, cy - r * 1.06); ctx.lineTo(cx + r * 0.32, cy - r * 0.72); ctx.closePath(); ctx.fill();
+
+    // Head
+    ctx.fillStyle = pet.fur;
+    ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.96, r * 0.88, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Muzzle / cheeks
+    ctx.fillStyle = pet.fur2;
+    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.26, r * 0.68, r * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Eyes with shine
+    [-0.36, 0.36].forEach(dx => {
+      ctx.fillStyle = pet.eye; ctx.beginPath(); ctx.arc(cx + r * dx, cy - r * 0.12, r * 0.13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + r * dx - r * 0.04, cy - r * 0.16, r * 0.045, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Nose & smile
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.14, r * 0.19, r * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(1.6, r * 0.05);
+    ctx.beginPath(); ctx.moveTo(cx, cy + r * 0.27); ctx.lineTo(cx, cy + r * 0.42); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx - r * 0.12, cy + r * 0.39, r * 0.12, 0.1 * Math.PI, 0.95 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + r * 0.12, cy + r * 0.39, r * 0.12, 0.05 * Math.PI, 0.9 * Math.PI); ctx.stroke();
   }
 
-  function setPane(id) {
-    document.getElementById('pane-client').classList.toggle('active', id === 'client');
-    document.getElementById('pane-health').classList.toggle('active', id === 'health');
-    document.getElementById('bClient').classList.toggle('active', id === 'client');
-    document.getElementById('bHealth').classList.toggle('active', id === 'health');
-    if (id === 'health') renderHealth();
+  // Render thumbnails
+  const grid = document.getElementById('petGrid');
+  PETS.forEach((p, idx) => {
+    const d = document.createElement('div');
+    d.className = 'pet-tile' + (idx === 0 ? ' sel' : '');
+    d.innerHTML = `<canvas width="140" height="90"></canvas><span>${p.title}</span>`;
+    d.onclick = () => selectPet(p, d);
+    grid.appendChild(d);
+    drawDogPortrait(d.querySelector('canvas'), p);
+  });
+
+  function selectPet(pet, el) {
+    curPet = pet; customFile = null;
+    document.querySelectorAll('.pet-tile').forEach(x => x.classList.remove('sel'));
+    if (el) el.classList.add('sel');
+    document.getElementById('customImg').style.display = 'none';
+    const cv = document.getElementById('mainPreviewCanvas');
+    cv.style.display = 'block';
+    drawDogPortrait(cv, pet);
+    document.getElementById('fileTag').textContent = pet.file;
+    document.getElementById('previewBadge').textContent = pet.badge;
+  }
+  selectPet(PETS[0], grid.children[0]);
+
+  function onUploadPhoto(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    customFile = file.name;
+    document.querySelectorAll('.pet-tile').forEach(x => x.classList.remove('sel'));
+    const reader = new FileReader();
+    reader.onload = () => {
+      document.getElementById('mainPreviewCanvas').style.display = 'none';
+      const img = document.getElementById('customImg');
+      img.src = reader.result; img.style.display = 'block';
+      document.getElementById('fileTag').textContent = file.name;
+      document.getElementById('previewBadge').textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} МБ`;
+    };
+    reader.readAsDataURL(file);
   }
 
-  async function runPet() {
-    const btn = document.getElementById('runBtn'), box = document.getElementById('petRes');
-    btn.disabled = true; btn.textContent = 'Отправка в БД...';
-    box.className = 'res';
-    box.innerHTML = '<p style="color:var(--muted)">Запись фото в PostgreSQL и ожидание ответа...</p>';
-    const { status, data } = await VektorEngine.petPredict(curFile);
-    btn.disabled = false; btn.textContent = 'Определить породу';
+  function switchView(v) {
+    document.getElementById('view-app').classList.toggle('active', v === 'app');
+    document.getElementById('view-ops').classList.toggle('active', v === 'ops');
+    document.getElementById('tabApp').classList.toggle('active', v === 'app');
+    document.getElementById('tabOps').classList.toggle('active', v === 'ops');
+    if (v === 'ops') renderOps();
+  }
+
+  async function analyzePhoto() {
+    const btn = document.getElementById('runBtn'), box = document.getElementById('resStage'), pv = document.getElementById('previewBox');
+    btn.disabled = true; btn.textContent = 'Запись BLOB в PostgreSQL...';
+    pv.classList.add('scanning');
+    box.className = 'res-stage';
+    box.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:13.5px"><strong>Ожидание ответа сервера...</strong><br>Сохранение изображения в таблицу `dog_photos` и запуск модели Accord.NET...</div>';
+
+    await new Promise(r => setTimeout(r, 950));
+    const { status, data } = await VektorEngine.petPredict(customFile || curPet.file);
+    btn.disabled = false; btn.textContent = 'Запустить ИИ-анализ породы';
+    pv.classList.remove('scanning');
+
     if (status >= 400) {
-      box.className = 'res err';
-      box.innerHTML = `<strong>Ошибка ${status}</strong><p style="margin-top:6px">${data.error}</p><div class="meta">Ожидание: ${data.latencyMs} мс</div>`;
-    } else {
-      box.className = 'res';
+      box.className = 'res-stage err503';
       box.innerHTML = `
-        <div style="font-size:13px; color:var(--muted)">Определённая порода:</div>
-        <div class="big-val">${data.predictedBreed}</div>
-        <div class="meta">Файл: ${data.photoName} · Отклик: ${data.latencyMs} мс</div>
-        <div class="meta">Сохранено в: ${data.storage}</div>
+        <div style="font-family:var(--mono); font-size:12px; font-weight:700; margin-bottom:4px">HTTP 503 SERVICE UNAVAILABLE</div>
+        <div style="font-size:19px; font-weight:800; margin-bottom:8px">Серверы PetCloud перегружены</div>
+        <p style="font-size:13.5px; margin-bottom:12px">${data.error}</p>
+        <div class="kv-row"><span>Время ожидания:</span><strong>${data.latencyMs} мс</strong></div>
+        <div class="kv-row"><span>Поток / Лимит:</span><strong>92 / 45 req/s</strong></div>
+      `;
+    } else {
+      box.className = 'res-stage weird';
+      box.innerHTML = `
+        <div style="font-size:12px; font-weight:700; color:#92400e; text-transform:uppercase; font-family:var(--mono)">Ответ модели Accord.NET:</div>
+        <div class="breed-num">${data.predictedBreed}</div>
+        <p style="font-size:13px; color:#92400e; margin-bottom:12px">Не удалось сопоставить число с названием породы. Модель вернула непрерывное вещественное значение.</p>
+        <div class="kv-row"><span>Файл:</span><strong>${data.photoName}</strong></div>
+        <div class="kv-row"><span>Запись в хранилище:</span><strong>${data.latencyMs} мс (BLOB)</strong></div>
+        <div class="kv-row"><span>База данных:</span><strong>PostgreSQL (98.8% full)</strong></div>
       `;
     }
+    renderOps();
   }
 
-  function renderHealth() {
+  /* LIVE OPS TELEMETRY */
+  const rpsSeries = [24, 31, 28, 46, 78, 92, 64, 35, 84, 95, 58, 33, 41, 88, 72, 39];
+
+  function renderOps() {
     const s = VektorEngine.loadState();
-    document.getElementById('kDisk').textContent = ((s.dbUsedGb / s.dbTotalGb) * 100).toFixed(1) + '%';
-    document.getElementById('kBill').textContent = s.billingRub.toLocaleString('ru-RU') + ' ₽';
-    document.getElementById('healthLogs').innerHTML = s.logs.map(l => `<div>${l}</div>`).join('');
+    const diskPct = ((s.dbUsedGb / s.dbTotalGb) * 100).toFixed(1);
+    document.getElementById('opsDisk').textContent = diskPct + '%';
+    document.getElementById('opsDiskBar').style.width = diskPct + '%';
+    document.getElementById('opsBill').textContent = s.billingRub.toLocaleString('ru-RU') + ' ₽';
+    const curRps = rpsSeries[rpsSeries.length - 1];
+    document.getElementById('opsRps').textContent = `${curRps} / 45 req/s`;
 
-    const c = document.getElementById('rpsChart');
-    if (c && c.clientWidth > 0) {
-      const w = c.width = c.clientWidth, h = c.height = 155, ctx = c.getContext('2d');
-      const capY = h * 0.56;
-      ctx.strokeStyle = '#1d4ed8'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(10, capY); ctx.lineTo(w - 10, capY); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#1d4ed8'; ctx.font = '11px monospace'; ctx.fillText('Лимит сервера (по среднему)', 12, capY - 6);
-      const step = (w - 24) / (s.rps.length - 1);
-      ctx.beginPath();
-      s.rps.forEach((v, i) => { const x = 12 + i * step, y = h - 16 - (v / 100) * (h - 32); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-      s.rps.forEach((v, i) => { const x = 12 + i * step, y = h - 16 - (v / 100) * (h - 32); if (y < capY) { ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); } });
-    }
+    document.getElementById('opsLogs').innerHTML = s.logs.map(line => {
+      const cls = /ERROR|503/.test(line) ? 'l-err' : /WARN/.test(line) ? 'l-warn' : 'l-info';
+      return `<div class="${cls}">${line}</div>`;
+    }).join('');
+
+    const cv = document.getElementById('opsChart');
+    if (!cv || cv.clientWidth === 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = cv.clientWidth, H = 185;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+
+    // Subtle grid
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1;
+    for (let y = 24; y < H; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    const toY = v => H - 20 - (v / 105) * (H - 36);
+    const limY = toY(45);
+
+    // Red overflow area above limit
+    ctx.fillStyle = 'rgba(239,68,68,0.08)'; ctx.fillRect(0, 0, W, limY);
+    ctx.strokeStyle = '#38bdf8'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(12, limY); ctx.lineTo(W - 12, limY); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#38bdf8'; ctx.font = '700 10.5px monospace';
+    ctx.fillText('Статический лимит: 45 req/s (по среднему за день)', 14, limY - 6);
+
+    const stepX = (W - 28) / (rpsSeries.length - 1);
+    ctx.beginPath();
+    rpsSeries.forEach((v, i) => {
+      const x = 14 + i * stepX, y = toY(v);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    rpsSeries.forEach((v, i) => {
+      const x = 14 + i * stepX, y = toY(v);
+      ctx.fillStyle = v > 45 ? '#ef4444' : '#10b981';
+      ctx.beginPath(); ctx.arc(x, y, v > 45 ? 4.2 : 3, 0, Math.PI * 2); ctx.fill();
+    });
   }
+
+  // Live telemetry tick
+  setInterval(() => {
+    const spike = Math.random() > 0.62 ? (62 + Math.floor(Math.random() * 35)) : (22 + Math.floor(Math.random() * 22));
+    rpsSeries.push(spike); rpsSeries.shift();
+    if (document.getElementById('view-ops').classList.contains('active')) renderOps();
+  }, 1500);
 </script>
 </body>
 </html>
