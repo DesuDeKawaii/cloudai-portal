@@ -384,7 +384,7 @@
     ctx.fillStyle = okAll ? '#064e3b' : '#7f1d1d'; ctx.beginPath(); ctx.roundRect(14, 182, W - 28, 26, 7); ctx.fill();
     ctx.fillStyle = okAll ? '#6ee7b7' : '#fecaca'; ctx.font = '700 11px monospace';
     const area = [45, 65, 85][sample], pr = (5.2 + (area - 30) * 0.25).toFixed(1), seg = ['Эконом', 'Комфорт', 'Бизнес'][sample];
-    ctx.fillText(okAll ? `✓ ЧЕСТНАЯ ЦЕНА (${area} м² · ${seg}): ${pr} млн ₽ · Фейки отсеяны` : '✗ ПРОГНОЗ СЛОМАН: подключите Регрессию, KMeans(3) и фильтр фейков', 22, 199);
+    ctx.fillText(okAll ? `✓ ЧЕСТНАЯ ЦЕНА (${area} м² · ${seg}): ${pr} млн ₽ · Фейки отсеяны` : '✗ ПРОГНОЗ НЕСТАБИЛЕН: выбросы искажают модель оценки', 22, 199);
 
     ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(14, 212, W - 28, 22, 5); ctx.fill();
     ctx.fillStyle = '#cbd5e1'; ctx.font = '600 10.5px -apple-system, sans-serif';
@@ -476,7 +476,7 @@
                      : `✗ В РЕАЛЬНОЙ ЖИЗНИ (ЗАВОД): ${srv} серв. не тянут -> ${(overload*100).toFixed(0)}% листов уходят с браком!`);
     const bizLine2 = o.okZ
       ? 'Зачем Пуассон и 3σ? Чтобы точно рассчитать серверы без переплат и вовремя ловить сбои.'
-      : 'Подсказка: почините poissonProb, порог 3σ (165 мс), zScore и увеличьте minServers.';
+      : 'Статус: модель нагрузки, граница нормы и запас серверов требуют проверки.';
 
     ctx.fillStyle = allOk ? '#065f46' : '#991b1b';
     ctx.font = '700 11px -apple-system, sans-serif';
