@@ -284,10 +284,12 @@
           const isGuest = sample === 2 && idx === 1 && !customSource;
           const col = !p.hasClassifier ? '#f59e0b' : (isGuest ? '#ef4444' : '#10b981');
           ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.strokeRect(bx, by, bw, bh);
-          ctx.fillStyle = col; ctx.fillRect(bx, Math.max(cy, by - 17), Math.max(bw, 96), 17);
-          ctx.fillStyle = '#fff'; ctx.font = '700 9.5px monospace';
-          const tag = !p.hasClassifier ? 'РЕГР: 1.84?' : (isGuest ? 'ЧУЖОЙ!' : `ЧЕЛОВЕК ${b.score}%`);
-          ctx.fillText(tag, bx + 4, Math.max(cy + 12, by - 5));
+          ctx.font = '700 9px monospace';
+          const tag = !p.hasClassifier ? '1.84?' : (isGuest ? 'ЧУЖОЙ!' : `СВОЙ ${Math.round(b.score)}%`);
+          const tw = Math.min(Math.max(bw, ctx.measureText(tag).width + 8), 72);
+          ctx.fillStyle = col; ctx.fillRect(bx, Math.max(cy, by - 16), tw, 16);
+          ctx.fillStyle = '#fff';
+          ctx.fillText(tag, bx + 4, Math.max(cy + 11, by - 4), tw - 6);
         });
       }
     } else {
