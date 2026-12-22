@@ -681,6 +681,7 @@ const minServers = 1;`
       viz: cleanViz,
       submitted: !!payload.submitted,
       accepted: !!payload.accepted,
+      caseAnswer: String(payload.caseAnswer || '').trim(),
       updatedAt: nowTime()
     };
     if (!teamCache[entry.team]) teamCache[entry.team] = {};
