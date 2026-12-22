@@ -118,6 +118,21 @@
 
   .ws-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); }
   .ws-foot a { color: var(--brand); text-decoration: none; font-weight: 600; }
+
+  /* STAGE 2: CUSTOMER ACCEPTANCE SIMULATOR */
+  .acc-card { background: #fff; border: 2px solid var(--line); border-radius: 13px; padding: 18px 20px; margin-top: 14px; }
+  .acc-card.unlocked { border-color: #93c5fd; background: #fbfdff; }
+  .acc-card.done { border-color: #10b981; background: #f8fffb; }
+  .acc-q { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--line); }
+  .acc-q-t { font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
+  .acc-opts { display: flex; flex-wrap: wrap; gap: 7px; }
+  .acc-opt { cursor: pointer; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600; transition: .12s; }
+  .acc-opt:hover { border-color: var(--brand); background: var(--brand-soft); }
+  .acc-opt.sel-ok { border-color: var(--green); background: var(--green-bg); color: #065f46; }
+  .acc-opt.sel-bad { border-color: var(--red); background: var(--red-bg); color: #991b1b; }
+  .sim-bar-row { display: grid; grid-template-columns: 150px 1fr 90px; gap: 10px; align-items: center; margin-top: 8px; font-size: 12.5px; font-weight: 700; }
+  .sim-track { height: 14px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .sim-fill { height: 100%; border-radius: 99px; transition: width .2s ease; }
 </style>
 </head>
 <body>
@@ -265,12 +280,24 @@
           </div>
 
           <div class="act-row">
-            <button class="btn btn-green" id="runTestsBtn" onclick="runTests(false)">▶ Проверить тесты</button>
-            <button class="btn btn-blue" id="pushModBtn" onclick="runTests(true)">Сдать модуль в сборку</button>
+            <button class="btn btn-green" id="runTestsBtn" onclick="runTests(false)">▶ Проверить мой код</button>
+            <button class="btn btn-blue" id="pushModBtn" onclick="runTests(true)">Отправить на экран</button>
           </div>
           <div class="status-box" id="statusBox"></div>
         </div>
       </div>
+    </div>
+
+    <!-- STAGE 2: INTERACTIVE CUSTOMER ACCEPTANCE (EXPANDS LESSON DEPTH!) -->
+    <div class="acc-card" id="accCard">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+        <div>
+          <span class="kicker" id="accKicker" style="margin-bottom:2px">Этап 2 · Приёмка от заказчика</span>
+          <strong style="font-size:16px" id="accTitle">Интерактивная проверка на реальном сценарии</strong>
+        </div>
+        <span class="pill" id="accBadge">Откроется после исправления кода</span>
+      </div>
+      <div id="accBody" style="display:none; margin-top:12px"></div>
     </div>
 
     <div class="ws-foot">
@@ -394,9 +421,11 @@
     document.getElementById('jsonEditor').value = st.json;
     document.getElementById('codeEditor').value = st.code;
     document.getElementById('codeFileLbl').textContent = curMod === 'A' ? 'CloudStorageService.cs' : st.fileName;
-    document.getElementById('termTitle').textContent = `vektor-cli · Команда ${curTeam} · Модуль ${curMod}`;
-    document.getElementById('termScore').textContent = 'Попыток: 0 · 0 / 5';
+    document.getElementById('termTitle').textContent = `Проверка модуля · Команда ${curTeam}`;
+    document.getElementById('termScore').textContent = 'Ещё не проверялось';
     document.getElementById('statusBox').className = 'status-box';
+    accDone = false; accAnswers = {}; lastEvalRes = null;
+    resetAcceptanceUI();
 
     const sBtns = document.getElementById('sampleBtns');
     const faceBar = document.getElementById('faceToolsBar');
@@ -542,38 +571,192 @@
       ? `// cloud.config.json\n${st.json}\n\n// CloudStorageService.cs\n${st.code}`
       : st.code;
 
-    const lines = [`<span class="t-cmd">$ vektor-cli test --team=${curTeam} --mod=${curMod} # попытка ${attempts}</span>`];
+    const lines = [`<span class="t-cmd">Проверка №${attempts} (Команда ${curTeam} · Модуль ${curMod})</span>`];
     res.checks.forEach((c, i) => {
-      lines.push(`<span class="${c.ok ? 't-ok' : 't-err'}">[${i + 1}/5] ${c.name} ... ${c.ok ? 'PASS' : 'FAIL'}</span>`);
+      lines.push(`<span class="${c.ok ? 't-ok' : 't-err'}">${c.ok ? '✓' : '✗'} ${i + 1}. ${c.name}</span>`);
     });
     if (res.allPass) {
-      lines.push(`\n<span class="t-ok">>>> ВСЕ 5/5 ТЕСТОВ ПРОЙДЕНЫ! МОДУЛЬ ГОТОВ К ИНТЕГРАЦИИ В ЕДИНЫЙ СЕРВИС.</span>`);
+      lines.push(`\n<span class="t-ok">>>> Отлично! Все 5 проверок выполнены. Ниже открылся Этап 2: Приёмка от заказчика!</span>`);
     } else {
-      lines.push(`\n<span class="t-err">>>> ПОПЫТКА #${attempts}: ${res.passed}/5 PASS. Главная ошибка: ${res.firstError}</span>`);
+      lines.push(`\n<span class="t-err">>>> Выполнено ${res.passed} из 5. Что исправить сейчас: ${res.firstError}</span>`);
     }
 
     document.getElementById('termBody').innerHTML = lines.join('\n');
-    document.getElementById('termScore').textContent = `Попытка #${attempts} · ${res.passed} / 5 ${res.allPass ? 'PASS' : 'FAIL'}`;
+    document.getElementById('termScore').textContent = res.allPass ? '✓ Все 5 из 5 выполнены' : `Исправлено ${res.passed} из 5`;
+    lastEvalRes = { res, st, fullStarter, fullEdited };
 
     const sent = VektorEngine.sendModuleProgress({
       team: curTeam, mod: curMod, author: curAuthor, attempt: attempts,
       passed: res.passed, total: res.total, firstError: res.firstError,
       checks: res.checks, fileName: st.fileName,
       starterCode: fullStarter, editedCode: fullEdited,
-      viz: res.viz, submitted: isPush
+      viz: res.viz, submitted: isPush, accepted: accDone
     });
 
     const sb = document.getElementById('statusBox');
-    if (isPush) {
-      sb.className = 'status-box ' + (res.allPass ? 'ok' : 'warn');
-      sb.textContent = res.allPass
-        ? `Модуль ${curMod} сдан в сборку Команды ${curTeam} (${sent.updatedAt}, Попытка #${attempts}) · 5 / 5 PASS!`
-        : `Отправлена промежуточная версия (${res.passed} / 5). Исправьте оставшиеся пункты и сдайте ещё раз.`;
+    if (res.allPass) {
+      sb.className = 'status-box ok';
+      sb.textContent = `Код готов (5 из 5, ${sent.updatedAt})! Теперь прокрутите вниз и пройдите Этап 2 - Приёмку от заказчика.`;
+      unlockAcceptance();
     } else {
-      sb.className = 'status-box ' + (res.allPass ? 'ok' : 'warn');
-      sb.textContent = res.allPass
-        ? `Попытка #${attempts}: 5 / 5 PASS! Теперь нажмите "Сдать модуль в сборку".`
-        : `Попытка #${attempts}: ${res.passed} / 5 PASS. График обновился под текущее состояние, попытка видна преподавателю.`;
+      sb.className = 'status-box warn';
+      sb.textContent = `Исправлено ${res.passed} из 5. Главное сейчас: ${res.firstError}. График обновился, состояние видно на проекторе.`;
+    }
+  }
+
+  /* ==================== STAGE 2: CUSTOMER ACCEPTANCE SIMULATOR ==================== */
+  let accDone = false, accAnswers = {}, lastEvalRes = null, simPeakSrv = 2;
+
+  function resetAcceptanceUI() {
+    const card = document.getElementById('accCard');
+    card.className = 'acc-card';
+    document.getElementById('accBadge').textContent = 'Откроется после исправления кода';
+    document.getElementById('accBadge').className = 'pill';
+    document.getElementById('accBody').style.display = 'none';
+    document.getElementById('accBody').innerHTML = '';
+  }
+
+  function unlockAcceptance() {
+    const card = document.getElementById('accCard');
+    if (card.classList.contains('unlocked') || card.classList.contains('done')) return;
+    card.className = 'acc-card unlocked';
+    document.getElementById('accBadge').textContent = 'Доступен сейчас!';
+    document.getElementById('accBadge').className = 'pill warn';
+    const body = document.getElementById('accBody');
+    body.style.display = 'block';
+
+    if (curMod === 'A') {
+      body.innerHTML = `
+        <div style="font-size:13.5px; color:var(--muted); margin-bottom:10px"><strong>1. Калькулятор экономии заказчика:</strong> подвигайте объём базы фотографий и сравните стоимость переполненной SQL-базы против Yandex Object Storage:</div>
+        <label class="fld">Объём фотографий в год: <strong id="calcPhotosLbl" style="color:var(--brand)">500 000 фото (1.0 ТБ)</strong></label>
+        <input type="range" min="1" max="10" value="5" style="width:100%; accent-color:var(--brand)" oninput="updateCloudCalc(this.value)" />
+        <div class="sim-bar-row"><span>PostgreSQL (BLOB)</span><div class="sim-track"><div class="sim-fill" id="barSql" style="width:92%; background:#ef4444"></div></div><span id="costSql" style="color:#dc2626">45 000 ₽/м</span></div>
+        <div class="sim-bar-row"><span>Yandex Object S3</span><div class="sim-track"><div class="sim-fill" id="barS3" style="width:6%; background:#10b981"></div></div><span id="costS3" style="color:#059669">2 300 ₽/м</span></div>
+
+        <div class="acc-q">
+          <div class="acc-q-t">Вопрос заказчика 1: Стажёр случайно залил секретный ключ Yandex Cloud в публичный GitHub. Что делать срочно?</div>
+          <div class="acc-opts">
+            <button type="button" class="acc-opt" onclick="pickAcc(1,false,this)">Ничего, просто удалить строку в новом коммите</button>
+            <button type="button" class="acc-opt" onclick="pickAcc(1,true,this)">Отозвать скомпрометированный ключ и вынести новый в ENV</button>
+            <button type="button" class="acc-opt" onclick="pickAcc(1,false,this)">Открыть бакет в режим PublicRead</button>
+          </div>
+        </div>
+        <div class="acc-q">
+          <div class="acc-q-t">Вопрос заказчика 2: В офисе пропал интернет, но программистам нужно тестировать загрузку файлов. Чем воспользоваться?</div>
+          <div class="acc-opts">
+            <button type="button" class="acc-opt" onclick="pickAcc(2,true,this)">Локальным Эмулятором Azure</button>
+            <button type="button" class="acc-opt" onclick="pickAcc(2,false,this)">Распределением Пуассона</button>
+          </div>
+        </div>
+        <button class="btn btn-green" style="width:100%; margin-top:12px" onclick="finishAcceptance()">Подписать акт приёмки (сдать этап заказчику)</button>
+        <div class="status-box" id="accStatus"></div>
+      `;
+    } else if (curMod === 'B') {
+      const q1 = curTeam === '1'
+        ? { t: 'Вопрос технолога завода 1: В цехе включили яркую лампу - без какого шага годный лист металла попадёт в ложный брак?', opts: [{ t: 'Без сглаживания бликов Mean Shift', ok: true }, { t: 'Без Google Docs', ok: false }] }
+        : curTeam === '2'
+        ? { t: 'Вопрос службы безопасности 1: Проверьте выше кнопку "Тест: Не человек (Пёс)". Если к камере поднести фото собаки на телефоне, пропустит ли система?', opts: [{ t: 'Нет, нейросеть видит 0 лиц человека и блокирует вход', ok: true }, { t: 'Да, откроет турникет автоматически', ok: false }] }
+        : { t: 'Вопрос ипотечного банка 1: Почему для расчёта цены квартиры в рублях нельзя использовать алгоритм KMeans?', opts: [{ t: 'KMeans выдаёт номер группы (0/1/2), а цену считает Регрессия', ok: true }, { t: 'Потому что KMeans работает только с фотографиями', ok: false }] };
+      const q2 = curTeam === '1'
+        ? { t: 'Вопрос технолога завода 2: Какой метод переводит шероховатость и царапины металла в числа для классификатора?', opts: [{ t: 'Haralick textural feature extraction (GLCM)', ok: true }, { t: 'Линейная регрессия OLS', ok: false }] }
+        : curTeam === '2'
+        ? { t: 'Вопрос службы безопасности 2: Почему для прохода толпы перед парой режим Single опасен?', opts: [{ t: 'Находит только 1 лицо и пропускает постороннего за спиной', ok: true }, { t: 'Он слишком медленно считает налоги', ok: false }] }
+        : { t: 'Вопрос ипотечного банка 2: Как защитить прогноз цены от 2000 фейковых объявлений мошенников?', opts: [{ t: 'Отсеять выбросы по правилу 3σ и включить текстовый антиспам', ok: true }, { t: 'Уменьшить число кластеров до 1', ok: false }] };
+
+      body.innerHTML = `
+        <div style="font-size:13.5px; color:var(--muted); margin-bottom:8px">Протестируйте работу своего визуализатора выше на всех тестовых кнопках (или своём фото!) и ответьте на 2 контрольных вопроса заказчика:</div>
+        <div class="acc-q">
+          <div class="acc-q-t">${q1.t}</div>
+          <div class="acc-opts">${q1.opts.map(o => `<button type="button" class="acc-opt" onclick="pickAcc(1,${o.ok},this)">${o.t}</button>`).join('')}</div>
+        </div>
+        <div class="acc-q">
+          <div class="acc-q-t">${q2.t}</div>
+          <div class="acc-opts">${q2.opts.map(o => `<button type="button" class="acc-opt" onclick="pickAcc(2,${o.ok},this)">${o.t}</button>`).join('')}</div>
+        </div>
+        <button class="btn btn-green" style="width:100%; margin-top:12px" onclick="finishAcceptance()">Подписать акт приёмки (сдать этап заказчику)</button>
+        <div class="status-box" id="accStatus"></div>
+      `;
+    } else {
+      simPeakSrv = 2;
+      body.innerHTML = `
+        <div style="font-size:13.5px; color:var(--ink); margin-bottom:10px"><strong>Стресс-задача заказчика ("День открытых дверей / Пиковая смена"):</strong> завтра поток вырастет до <strong>λ = 10 запросов/сек</strong> (1 сервер держит 3 req/s). Подвигайте ползунок ниже и подберите минимальное число серверов, чтобы отказов 503 осталось меньше 1%!</div>
+        <label class="fld">Число серверов под пик λ = 10: <strong id="peakSrvLbl" style="color:var(--brand)">2 сервера (ёмкость 6 req/s)</strong></label>
+        <input type="range" min="1" max="8" value="2" style="width:100%; accent-color:var(--brand)" oninput="updatePeakSim(this.value)" />
+        <div class="sim-bar-row"><span>Доля отказов 503</span><div class="sim-track"><div class="sim-fill" id="barPeak503" style="width:87%; background:#ef4444"></div></div><span id="peak503Pct" style="color:#dc2626">86.99%</span></div>
+        <div id="peakVerdict" style="font-size:13px; font-weight:700; color:#dc2626; margin-top:8px">✗ Серверы не справляются! Увеличьте запас до отказов &lt; 1%.</div>
+        <button class="btn btn-green" style="width:100%; margin-top:12px" onclick="finishAcceptance()">Подтвердить расчёт и сдать этап заказчику</button>
+        <div class="status-box" id="accStatus"></div>
+      `;
+      updatePeakSim(2);
+    }
+  }
+
+  function updateCloudCalc(v) {
+    const n = Number(v);
+    const photos = n * 100;
+    const tb = (n * 0.2).toFixed(1);
+    const sqlRub = n * 9000;
+    const s3Rub = Math.round(n * 460);
+    document.getElementById('calcPhotosLbl').textContent = `${photos} 000 фото (${tb} ТБ)`;
+    document.getElementById('costSql').textContent = sqlRub.toLocaleString('ru-RU') + ' ₽/м';
+    document.getElementById('costS3').textContent = s3Rub.toLocaleString('ru-RU') + ' ₽/м';
+    document.getElementById('barSql').style.width = Math.min(100, n * 10) + '%';
+    document.getElementById('barS3').style.width = Math.max(3, Math.round(n * 0.6)) + '%';
+  }
+
+  function updatePeakSim(v) {
+    simPeakSrv = Number(v);
+    const cap = simPeakSrv * 3, lam = 10;
+    let sumOk = 0;
+    for (let k = 0; k <= cap; k++) {
+      let f = 1; for (let i = 2; i <= k; i++) f *= i;
+      sumOk += (Math.pow(lam, k) * Math.exp(-lam)) / f;
+    }
+    const ov = Math.max(0, 1 - sumOk) * 100;
+    const ok = ov < 1;
+    document.getElementById('peakSrvLbl').textContent = `${simPeakSrv} серв. (ёмкость ${cap} req/s)`;
+    document.getElementById('peak503Pct').textContent = ov.toFixed(2) + '%';
+    document.getElementById('peak503Pct').style.color = ok ? '#059669' : '#dc2626';
+    document.getElementById('barPeak503').style.width = Math.max(2, Math.min(100, ov)) + '%';
+    document.getElementById('barPeak503').style.background = ok ? '#10b981' : '#ef4444';
+    const vd = document.getElementById('peakVerdict');
+    vd.style.color = ok ? '#059669' : '#dc2626';
+    vd.textContent = ok
+      ? (simPeakSrv === 6 ? '✓ Точно в цель! 6 серверов (ёмкость 18 req/s) держат пик λ=10 с 0.72% отказов (< 1%) без переплаты!' : `✓ Отказов < 1%, но попробуйте найти минимальное число (чтобы не переплачивать за лишние серверы!).`)
+      : `✗ Перегрузка! При ${simPeakSrv} серверах падает ${ov.toFixed(1)}% запросов. Двигайте ползунок правее!`;
+  }
+
+  function pickAcc(qNum, isOk, btn) {
+    accAnswers[qNum] = isOk;
+    btn.parentElement.querySelectorAll('.acc-opt').forEach(b => b.classList.remove('sel-ok', 'sel-bad'));
+    btn.classList.add(isOk ? 'sel-ok' : 'sel-bad');
+  }
+
+  function finishAcceptance() {
+    const st = document.getElementById('accStatus');
+    let ok = false;
+    if (curMod === 'C') {
+      ok = simPeakSrv === 6 || simPeakSrv === 7;
+      if (!ok) { st.className = 'status-box warn'; st.textContent = 'Подберите ползунком минимальное число серверов под пик λ=10 (отказов должно стать < 1% - это 6 серверов!).'; return; }
+    } else {
+      ok = accAnswers[1] === true && accAnswers[2] === true;
+      if (!ok) { st.className = 'status-box warn'; st.textContent = 'Ответьте правильно на оба контрольных вопроса заказчика выше (зелёная подсветка).'; return; }
+    }
+    accDone = true;
+    document.getElementById('accCard').className = 'acc-card done';
+    document.getElementById('accBadge').textContent = '✓ Приёмка пройдена!';
+    document.getElementById('accBadge').className = 'pill ok';
+    st.className = 'status-box ok';
+    st.textContent = 'Акт приёмки подписан! Статус "✓ Сдано заказчику" отправлен на экран преподавателя.';
+
+    if (lastEvalRes) {
+      VektorEngine.sendModuleProgress({
+        team: curTeam, mod: curMod, author: curAuthor, attempt: attempts,
+        passed: lastEvalRes.res.passed, total: lastEvalRes.res.total, firstError: '',
+        checks: lastEvalRes.res.checks, fileName: lastEvalRes.st.fileName,
+        starterCode: lastEvalRes.fullStarter, editedCode: lastEvalRes.fullEdited,
+        viz: lastEvalRes.res.viz, submitted: true, accepted: true
+      });
     }
   }
 

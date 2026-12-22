@@ -591,6 +591,7 @@ const minServers = 1;`
       editedCode: payload.editedCode || '',
       viz: cleanViz,
       submitted: !!payload.submitted,
+      accepted: !!payload.accepted,
       updatedAt: nowTime()
     };
     if (!teamCache[entry.team]) teamCache[entry.team] = {};
