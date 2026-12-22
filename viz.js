@@ -215,11 +215,11 @@
                      : '✓ ЛИСТ ГОДНЫЙ: блик убран MeanShift, поверхность ровная (98.1%)';
     }
     ctx.fillStyle = bgCol; ctx.beginPath(); ctx.roundRect(14, 166, W - 28, 30, 7); ctx.fill();
-    ctx.fillStyle = txtCol; ctx.font = '700 11.2px monospace'; ctx.fillText(msg, 22, 185);
+    ctx.fillStyle = txtCol; ctx.font = '700 11px monospace'; ctx.fillText(msg, 22, 185, W - 44);
 
     ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(14, 203, W - 28, 26, 6); ctx.fill();
-    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 11px -apple-system, sans-serif';
-    ctx.fillText('Для бизнеса: камера сама ловит трещину на стали (штраф 420 000 ₽).', 24, 220);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.fillText('Для бизнеса: камера сама ловит трещину на стали (штраф 420 000 ₽).', 24, 220, W - 48);
   }
 
   /* ==================== MODULE B - TEAM 2: REAL CAMPUS PHOTO / LIVE WEBCAM FACE AI ==================== */
@@ -384,11 +384,11 @@
     ctx.fillStyle = okAll ? '#064e3b' : '#7f1d1d'; ctx.beginPath(); ctx.roundRect(14, 182, W - 28, 26, 7); ctx.fill();
     ctx.fillStyle = okAll ? '#6ee7b7' : '#fecaca'; ctx.font = '700 11px monospace';
     const area = [45, 65, 85][sample], pr = (5.2 + (area - 30) * 0.25).toFixed(1), seg = ['Эконом', 'Комфорт', 'Бизнес'][sample];
-    ctx.fillText(okAll ? `✓ ЧЕСТНАЯ ЦЕНА (${area} м² · ${seg}): ${pr} млн ₽ · Фейки отсеяны` : '✗ ПРОГНОЗ НЕСТАБИЛЕН: выбросы искажают модель оценки', 22, 199);
+    ctx.fillText(okAll ? `✓ ЧЕСТНАЯ ЦЕНА (${area} м² · ${seg}): ${pr} млн ₽ · Фейки отсеяны` : '✗ ПРОГНОЗ НЕСТАБИЛЕН: выбросы искажают модель оценки', 22, 199, W - 44);
 
     ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(14, 212, W - 28, 22, 5); ctx.fill();
     ctx.fillStyle = '#cbd5e1'; ctx.font = '600 10.5px -apple-system, sans-serif';
-    ctx.fillText('Для людей: защита покупателей и банков от фейковых цен мошенников на рынке жилья.', 22, 226);
+    ctx.fillText('Для людей: защита покупателей и банков от фейковых цен мошенников.', 22, 226, W - 44);
   }
 
   /* ==================== MODULE C: POISSON + 3-SIGMA + REAL-WORLD BUSINESS EFFECT BAR ==================== */
@@ -475,15 +475,15 @@
        : tId === '3' ? `✗ В РЕАЛЬНОЙ ЖИЗНИ (ЖИЛЬЁ): сайт падает в пик (${(overload*100).toFixed(0)}%), фейки портят цены!`
                      : `✗ В РЕАЛЬНОЙ ЖИЗНИ (ЗАВОД): ${srv} серв. не тянут -> ${(overload*100).toFixed(0)}% листов уходят с браком!`);
     const bizLine2 = o.okZ
-      ? 'Зачем Пуассон и 3σ? Чтобы точно рассчитать серверы без переплат и вовремя ловить сбои.'
-      : 'Статус: модель нагрузки, граница нормы и запас серверов требуют проверки.';
+      ? 'Пуассон задаёт запас серверов без переплат, а правило 3σ ловит сбои.'
+      : 'Статус: проверьте расчёт потока, порог нормы и запас серверов.';
 
     ctx.fillStyle = allOk ? '#065f46' : '#991b1b';
-    ctx.font = '700 11px -apple-system, sans-serif';
-    ctx.fillText(bizLine1, 28, 194);
+    ctx.font = '700 10.8px -apple-system, sans-serif';
+    ctx.fillText(bizLine1, 28, 194, W - 56);
     ctx.fillStyle = '#475569';
-    ctx.font = '600 10.5px -apple-system, sans-serif';
-    ctx.fillText(bizLine2, 28, 212);
+    ctx.font = '600 10.2px -apple-system, sans-serif';
+    ctx.fillText(bizLine2, 28, 212, W - 56);
   }
 
   global.VektorViz = { drawCloudFlow, drawMetalCV, drawCampusCV, drawEstateML, drawStatsDual, getImg };
