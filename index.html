@@ -131,16 +131,25 @@
   .g-big { font-family: var(--mono); font-size: 23px; font-weight: 800; color: #f2495c; margin: 6px 0 4px; }
   .g-big.orange { color: #ff9830; }
   .g-sub { font-size: 11.5px; color: #9fa4ad; line-height: 1.4; }
+  .g-kv { display: flex; justify-content: space-between; gap: 6px; font-family: var(--mono); font-size: 10.5px; padding: 3px 0; border-top: 1px solid rgba(255,255,255,0.06); color: #9fa4ad; }
+  .g-kv strong { color: #d8d9da; font-weight: 700; text-align: right; }
+  .g-kv strong.red { color: #ff7383; }
+  .g-kv strong.amber { color: #ffb357; }
+  .g-kv strong.blue { color: #6eb0ff; }
+  .loki-tabs { display: flex; gap: 4px; }
+  .loki-tab { background: #111217; border: 1px solid #303540; color: #9fa4ad; font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; cursor: pointer; }
+  .loki-tab.on { background: #262c36; color: #fff; border-color: #5794f2; }
 
-  .graf-row-2 { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 12px; }
+  .graf-row-2 { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 12px; }
   @media (max-width: 820px) { .graf-row-2 { grid-template-columns: minmax(0, 1fr); } }
 
-  canvas.graf-chart { width: 100%; height: 205px; display: block; }
-  .loki-logs { background: #111217; border: 1px solid #262930; border-radius: 4px; padding: 8px 10px; font-family: var(--mono); font-size: 11px; line-height: 1.65; height: 205px; overflow-y: auto; }
-  .l-line { display: flex; gap: 7px; padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
-  .l-lvl { font-weight: 800; padding: 0 5px; border-radius: 3px; font-size: 10px; flex-shrink: 0; align-self: flex-start; }
+  canvas.graf-chart { width: 100%; height: 215px; display: block; }
+  .loki-logs { background: #111217; border: 1px solid #262930; border-radius: 4px; padding: 8px 10px; font-family: var(--mono); font-size: 10.5px; line-height: 1.55; height: 215px; overflow-y: auto; }
+  .l-line { display: flex; gap: 7px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .l-lvl { font-weight: 800; padding: 0 5px; border-radius: 3px; font-size: 9.5px; flex-shrink: 0; align-self: flex-start; }
   .lvl-err { background: rgba(242,73,92,0.2); color: #ff7383; border-left: 2px solid #f2495c; }
   .lvl-warn { background: rgba(255,152,48,0.18); color: #ffb357; border-left: 2px solid #ff9830; }
+  .lvl-info { background: rgba(87,148,242,0.16); color: #7cb7ff; border-left: 2px solid #5794f2; }
 </style>
 </head>
 <body>
@@ -240,42 +249,47 @@
         </div>
 
         <div class="graf-row-4">
-          <!-- Panel 1: Grafana Radial Gauge + Storage/Region Telemetry -->
+          <!-- Panel 1: Storage & DC Telemetry -->
           <div class="g-panel crit">
-            <div class="g-ptitle"><span>1. Storage &amp; Access</span><span class="g-tag" style="white-space:nowrap">CRIT</span></div>
-            <div class="gauge-wrap">
-              <svg viewBox="0 0 140 80" width="136" height="72">
+            <div class="g-ptitle"><span>1. Storage &amp; Host</span><span class="g-tag" style="white-space:nowrap">CRIT</span></div>
+            <div class="gauge-wrap" style="height:74px">
+              <svg viewBox="0 0 140 80" width="128" height="68">
                 <path d="M 16 72 A 54 54 0 0 1 124 72" fill="none" stroke="#2c3235" stroke-width="11" stroke-linecap="round"/>
                 <path id="gaugeArc" d="M 16 72 A 54 54 0 0 1 124 72" fill="none" stroke="#f2495c" stroke-width="11" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="3"/>
               </svg>
-              <div class="gauge-num" id="opsDisk">98.7%</div>
+              <div class="gauge-num" id="opsDisk" style="font-size:20px; bottom:5px">98.7%</div>
             </div>
-            <div style="font-family:var(--mono); font-size:10.5px; color:#ff7383; font-weight:700; text-align:center; margin-bottom:4px">region: us-east-1 · public-read</div>
-            <div class="g-sub">table: dog_photos (BLOB) · write_lock: 4.4s · EXIF/URLs: public</div>
+            <div class="g-kv"><span>DC Location</span><strong class="amber">London, UK (eu-west-2)</strong></div>
+            <div class="g-kv"><span>Engine</span><strong>PG BLOB (4.4s)</strong></div>
+            <div class="g-kv"><span>ACL / URL</span><strong class="red">public-read (anon 200)</strong></div>
           </div>
 
           <!-- Panel 2: Inference Model Telemetry -->
           <div class="g-panel crit">
-            <div class="g-ptitle"><span>2. Accord.NET Inference</span><span class="g-tag">ERROR</span></div>
-            <div class="g-big" style="font-size:15.5px; line-height:1.35">OrdinaryLeastSquares</div>
-            <div style="font-family:var(--mono); font-size:12px; color:#ffb357; margin:6px 0">last_output: <strong id="opsLastOut">2.37148</strong></div>
-            <div class="g-sub">output_type: float64 · expected: breed_label (string) · decode_fail: 100%</div>
+            <div class="g-ptitle"><span>2. Accord.NET Model</span><span class="g-tag">ERR</span></div>
+            <div class="g-big" style="font-size:15px; line-height:1.3; margin:2px 0 6px">OrdinaryLeastSquares</div>
+            <div class="g-kv"><span>Function</span><strong class="amber">y = w·x + b (linear)</strong></div>
+            <div class="g-kv"><span>Last output</span><strong class="red" id="opsLastOut">2.37148</strong></div>
+            <div class="g-kv"><span>Type / Cast</span><strong>float64 -> string</strong></div>
+            <div class="g-kv"><span>BreedMapper</span><strong class="red">PARSE_FAILED</strong></div>
           </div>
 
           <!-- Panel 3: Cloud Billing Telemetry -->
           <div class="g-panel warn">
-            <div class="g-ptitle"><span>3. Cloud Billing (24h)</span><span class="g-tag">ALERT</span></div>
-            <div class="g-big orange" id="opsBill">142 850 ₽</div>
-            <div style="font-family:var(--mono); font-size:11px; color:#ff7383; margin-bottom:5px">local_emulator: false · env: prod</div>
-            <div class="g-sub">ci_test_runs: 84 200 / 24h -> billed on prod cluster</div>
+            <div class="g-ptitle"><span>3. Cloud Billing (24h)</span><span class="g-tag">WARN</span></div>
+            <div class="g-big orange" id="opsBill" style="margin:2px 0 6px">142 850 ₽</div>
+            <div class="g-kv"><span>Target env</span><strong class="red">PRODUCTION</strong></div>
+            <div class="g-kv"><span>LocalEmulator</span><strong class="red">false</strong></div>
+            <div class="g-kv"><span>CI/Test calls</span><strong class="amber">84 210 / 24h</strong></div>
           </div>
 
           <!-- Panel 4: Gateway Traffic Telemetry -->
           <div class="g-panel crit">
-            <div class="g-ptitle"><span>4. API Traffic / Limit</span><span class="g-tag">503</span></div>
-            <div class="g-big" id="opsRps">88 req/s</div>
-            <div style="font-family:var(--mono); font-size:11px; color:#5794f2; margin-bottom:5px">pool_limit: 45 req/s (daily_mean)</div>
-            <div class="g-sub">http_503_rate: 34.2% · burst_p99: 95 req/s</div>
+            <div class="g-ptitle"><span>4. API Gateway</span><span class="g-tag">503</span></div>
+            <div class="g-big" id="opsRps" style="margin:2px 0 6px">88 req/s</div>
+            <div class="g-kv"><span>Pool limit</span><strong class="blue">45 req/s (avg_24h)</strong></div>
+            <div class="g-kv"><span>Burst p99</span><strong class="amber">95 req/s</strong></div>
+            <div class="g-kv"><span>HTTP 503</span><strong class="red">34.2% dropped</strong></div>
           </div>
         </div>
 
@@ -286,7 +300,13 @@
           </div>
 
           <div class="g-panel">
-            <div class="g-ptitle"><span>Loki Live Logs (`petcloud-prod-01`)</span><span style="font-family:var(--mono); font-size:10.5px; color:#ff9830">streaming</span></div>
+            <div class="g-ptitle">
+              <span>Loki Live Logs (`petcloud-prod-01`)</span>
+              <div class="loki-tabs">
+                <button class="loki-tab on" id="lokiAll" onclick="setLokiFilter('all')">All</button>
+                <button class="loki-tab" id="lokiErr" onclick="setLokiFilter('err')">WARN / ERR</button>
+              </div>
+            </div>
             <div class="loki-logs" id="opsLogs"></div>
           </div>
         </div>
@@ -383,17 +403,34 @@
       box.innerHTML = `
         <div style="font-size:11.5px; font-weight:700; color:#92400e; text-transform:uppercase; font-family:var(--mono)">Ответ API (Accord.NET):</div>
         <div class="breed-num">${data.predictedBreed}</div>
-        <p style="font-size:13px; color:#92400e; margin-bottom:12px">Не удалось определить породу: ожидалось название класса, получено числовое значение.</p>
+        <p style="font-size:13px; color:#92400e; margin-bottom:12px">BreedMapper.Parse() failed: получено число (float64) от функции y = w·x + b.</p>
         <div class="kv-row"><span>Файл:</span><strong title="${fname}">${shortFileName(fname)}</strong></div>
-        <div class="kv-row"><span>Хранилище:</span><strong>us-east-1 · BLOB (98.8%)</strong></div>
-        <div class="kv-row"><span>Доступ (ACL):</span><strong style="color:#dc2626">public-read (открыт по URL)</strong></div>
+        <div class="kv-row"><span>Дата-центр / БД:</span><strong>London-UK · BLOB (98.8%)</strong></div>
+        <div class="kv-row"><span>Доступ (ACL):</span><strong style="color:#dc2626">public-read (anon 200 OK)</strong></div>
       `;
     }
     renderOps();
   }
 
-  /* GRAFANA LIVE TIME-SERIES */
+  /* GRAFANA LIVE TIME-SERIES + LOKI STREAMING */
   const rpsSeries = [24, 31, 28, 46, 78, 92, 64, 35, 84, 95, 58, 33, 41, 88, 72, 39, 67, 81];
+  let lokiFilter = 'all';
+  function setLokiFilter(mode) {
+    lokiFilter = mode;
+    document.getElementById('lokiAll').classList.toggle('on', mode === 'all');
+    document.getElementById('lokiErr').classList.toggle('on', mode === 'err');
+    renderOps();
+  }
+
+  const NOISE_LOGS = [
+    () => `INFO  health.probe: GET /healthz 200 OK (${8 + Math.floor(Math.random()*9)}ms) host=eu-west-2-node01`,
+    () => `WARN  sec.audit: GET /dog_photos/user_${100+Math.floor(Math.random()*899)}_exif.jpg -> 200 OK (no-auth, ip=185.220.101.${1+Math.floor(Math.random()*90)}, dc=London-UK)`,
+    () => `INFO  nginx.access: GET /assets/corgi_042.jpg 200 OK 14ms`,
+    () => `WARN  waf.rate: bot burst (${240+Math.floor(Math.random()*140)} req/min from 91.203.14.${10+Math.floor(Math.random()*80)}) -> forwarded to prod`,
+    () => `ERROR nginx.gw: HTTP 503 Upstream Queue Full | rate=${72+Math.floor(Math.random()*25)} req/s > worker_pool=45 req/s (avg_24h)`,
+    () => `WARN  billing.meter: CI unit-test batch (+640 req) -> PRODUCTION (local_emulator=false)`
+  ];
+  let noiseIdx = 0;
 
   function renderOps() {
     const s = VektorEngine.loadState();
@@ -405,9 +442,14 @@
     const curRps = rpsSeries[rpsSeries.length - 1];
     document.getElementById('opsRps').textContent = `${curRps} req/s`;
 
-    document.getElementById('opsLogs').innerHTML = s.logs.map(line => {
+    const visibleLogs = lokiFilter === 'err' ? s.logs.filter(l => /ERROR|WARN|503/.test(l)) : s.logs;
+    document.getElementById('opsLogs').innerHTML = visibleLogs.map(line => {
       const isErr = /ERROR|503/.test(line);
-      return `<div class="l-line"><span class="l-lvl ${isErr ? 'lvl-err' : 'lvl-warn'}">${isErr ? 'ERR' : 'WRN'}</span><span style="color:#d8d9da; word-break:break-word">${line}</span></div>`;
+      const isWarn = !isErr && /WARN/.test(line);
+      const cls = isErr ? 'lvl-err' : (isWarn ? 'lvl-warn' : 'lvl-info');
+      const lbl = isErr ? 'ERR' : (isWarn ? 'WRN' : 'INF');
+      const txtColor = isErr ? '#f3c6cc' : (isWarn ? '#f5dbb8' : '#9ca3af');
+      return `<div class="l-line"><span class="l-lvl ${cls}">${lbl}</span><span style="color:${txtColor}; word-break:break-word">${line}</span></div>`;
     }).join('');
 
     const cv = document.getElementById('opsChart');
@@ -467,9 +509,17 @@
     });
   }
 
+  let tick = 0;
   setInterval(() => {
+    tick++;
     const spike = Math.random() > 0.58 ? (60 + Math.floor(Math.random() * 38)) : (22 + Math.floor(Math.random() * 22));
     rpsSeries.push(spike); rpsSeries.shift();
+    if (tick % 2 === 0 && document.getElementById('view-ops').classList.contains('active')) {
+      const s = VektorEngine.loadState();
+      const ts = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      s.logs.unshift(`[${ts}] ` + NOISE_LOGS[noiseIdx++ % NOISE_LOGS.length]());
+      if (s.logs.length > 18) s.logs.length = 18;
+    }
     if (document.getElementById('view-ops').classList.contains('active')) renderOps();
   }, 1500);
 </script>

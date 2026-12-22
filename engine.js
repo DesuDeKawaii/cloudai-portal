@@ -697,10 +697,14 @@ const minServers = 1;`
     dbUsedGb: 493.5, dbTotalGb: 500, billingRub: 142850,
     rps: [18, 22, 26, 44, 78, 92, 65, 31, 86, 95, 58, 29],
     logs: [
-      '[10:11:02] ERROR storage.pg: table dog_photos 98.7% full (4.4s BLOB lock) | region=us-east-1 acl=public-read (EXIF exposed)',
-      '[10:11:05] ERROR ml.inference: OrdinaryLeastSquares returned float 2.37148, cannot map to breed_label',
-      '[10:11:08] WARN  billing.cloud: 84 200 CI/test requests routed to prod (local_emulator=false), cost=142 850 RUB',
-      '[10:11:12] ERROR api.gateway: HTTP 503 - burst 92 req/s > static pool_limit 45 req/s (daily_mean)'
+      '[10:11:01] INFO  health.probe: GET /healthz 200 OK (11ms) host=eu-west-2-node01',
+      '[10:11:02] ERROR pg.storage: INSERT dog_photos (BLOB 3.1MB) lock=4420ms | disk=98.7% | dc=London-UK (eu-west-2) acl=public-read',
+      '[10:11:03] WARN  sec.audit: GET /dog_photos/user_841_exif.jpg -> 200 OK (no-auth, ip=185.220.101.4, dc=London-UK)',
+      '[10:11:05] ERROR ml.accord: OrdinaryLeastSquares y=w*x+b -> 2.37148 (float64) | BreedMapper.Parse failed',
+      '[10:11:07] INFO  nginx.access: GET /assets/corgi_042.jpg 200 OK (13ms)',
+      '[10:11:08] WARN  billing.meter: 84 210 CI/unit-test calls routed to PRODUCTION (local_emulator=false) cost=142 850 RUB',
+      '[10:11:10] WARN  waf.rate: bot burst 310 req/min from 91.203.14.22 -> passed to prod pool',
+      '[10:11:12] ERROR nginx.gw: HTTP 503 Upstream Queue Full | rate=92 req/s > worker_pool=45 req/s (avg_24h)'
     ]
   };
   function loadState() { return petState; }
@@ -716,8 +720,8 @@ const minServers = 1;`
     petState.dbUsedGb = Math.min(499.8, Number((petState.dbUsedGb + 0.4).toFixed(1)));
     petState.billingRub += 1250;
     const num = (2.1 + ((petReqCount * 137) % 89) / 100).toFixed(5);
-    petState.logs.unshift(`[${ts}] WARN  storage.pg: BLOB ${photoName} -> region=us-east-1 (acl=public-read, 4.4s) | model_out=${num}`);
-    petState.logs = petState.logs.slice(0, 12);
+    petState.logs.unshift(`[${ts}] WARN  pg.storage: BLOB ${photoName} -> dc=London-UK (acl=public-read, 4.4s) | y=w*x+b -> ${num}`);
+    petState.logs = petState.logs.slice(0, 18);
     return {
       status: 200,
       data: { predictedBreed: num, photoName, latencyMs: 4380, storage: 'PostgreSQL table dog_photos (BLOB, диск 98.8%)' }
