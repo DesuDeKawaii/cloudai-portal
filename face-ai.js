@@ -27,7 +27,7 @@
     imageDetector = await visionMod.FaceDetector.createFromOptions(fileset, {
       baseOptions: { modelAssetPath: MODEL_URL, delegate: 'CPU' },
       runningMode: 'IMAGE',
-      minDetectionConfidence: 0.65
+      minDetectionConfidence: 0.78
     });
     return imageDetector;
   }
