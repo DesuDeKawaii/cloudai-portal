@@ -3,549 +3,224 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VektorCloud — Корпоративная облачная ИИ-платформа</title>
+<title>VektorCloud — Портал лабораторной работы</title>
 <style>
   :root {
-    --bg: #f5f7fa;
-    --surface: #ffffff;
-    --ink: #0f172a;
-    --muted: #526071;
-    --line: #e2e8f0;
-    --brand: #1d4ed8;
-    --brand-hover: #1e40af;
-    --brand-soft: #eff6ff;
-    --red: #dc2626;
-    --red-bg: #fef2f2;
-    --green: #059669;
-    --green-bg: #ecfdf5;
+    --bg: #f6f8fb; --surface: #ffffff; --ink: #0f172a; --muted: #526071;
+    --line: #e2e8f0; --brand: #1d4ed8; --brand-soft: #eff6ff;
+    --red: #dc2626; --red-bg: #fef2f2; --green: #059669; --green-bg: #ecfdf5;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-    background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 64px;
-    -webkit-font-smoothing: antialiased;
-  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 48px; }
 
-  /* Top Corporate Navbar */
-  header {
-    background: #0f172a; color: #f8fafc; position: sticky; top: 0; z-index: 40;
-    border-bottom: 1px solid #1e293b;
-  }
-  .nav-wrap {
-    max-width: 1140px; margin: 0 auto; padding: 0 16px; height: 60px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  .brand {
-    display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff;
-    font-weight: 800; font-size: 16.5px; letter-spacing: -0.02em;
-  }
-  .brand-region {
-    font-family: var(--mono); font-size: 10.5px; font-weight: 600;
-    padding: 2px 7px; border-radius: 4px; background: rgba(59,130,246,0.2);
-    color: #93c5fd; border: 1px solid rgba(59,130,246,0.35);
-  }
-  .nav-actions { display: flex; gap: 8px; align-items: center; }
-  .nav-btn {
-    text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 12px;
-    border-radius: 7px; white-space: nowrap; transition: all .15s;
-  }
-  .nav-btn-submit { background: #2563eb; color: #fff; }
-  .nav-btn-submit:hover { background: #1d4ed8; }
-  .nav-btn-admin { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.16); }
-  .nav-btn-admin:hover { background: rgba(255,255,255,0.15); }
+  header { background: #0f172a; color: #fff; position: sticky; top: 0; z-index: 40; }
+  .nav { max-width: 980px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand { font-weight: 800; font-size: 15.5px; color: #fff; text-decoration: none; }
+  .links { display: flex; gap: 6px; overflow-x: auto; }
+  .lnk { text-decoration: none; font-size: 12.5px; font-weight: 600; color: #cbd5e1; padding: 6px 10px; border-radius: 7px; border: 1px solid #334155; white-space: nowrap; }
+  .lnk.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
 
-  /* Product Switcher */
-  .subnav {
-    background: var(--surface); border-bottom: 1px solid var(--line);
-    overflow-x: auto; -webkit-overflow-scrolling: touch;
-  }
-  .subnav-in {
-    max-width: 1140px; margin: 0 auto; padding: 0 14px; display: flex; gap: 4px;
-  }
-  .svc-tab {
-    cursor: pointer; border: none; background: transparent;
-    padding: 14px 15px; font-size: 14px; font-weight: 600; color: var(--muted);
-    border-bottom: 2.5px solid transparent; white-space: nowrap;
-    display: inline-flex; align-items: center; gap: 7px;
-  }
-  .svc-tab:hover { color: var(--ink); }
-  .svc-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
-  .dot-st { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
-  .dot-st.down { background: var(--red); box-shadow: 0 0 0 3px rgba(220,38,38,0.25); }
+  main { max-width: 980px; margin: 22px auto 0; padding: 0 16px; }
 
-  main { max-width: 1140px; margin: 22px auto 0; padding: 0 16px; }
-  .view { display: none; }
-  .view.active { display: block; }
+  /* Simple 4-step route bar */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px; }
+  @media (max-width: 720px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  .step-card {
+    text-decoration: none; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px;
+    transition: border-color .15s;
+  }
+  .step-card:hover { border-color: var(--brand); }
+  .step-card.here { border-color: var(--brand); background: var(--brand-soft); }
+  .step-card span { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--brand); display: block; }
+  .step-card strong { font-size: 14.5px; display: block; margin-top: 2px; }
 
-  /* Business Context Bar */
-  .biz-header {
-    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-    gap: 12px; margin-bottom: 18px;
+  /* Mode switcher inside PetCloud */
+  .seg { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 9px; margin-bottom: 16px; }
+  .seg button {
+    cursor: pointer; border: none; background: transparent; padding: 8px 16px;
+    border-radius: 7px; font-size: 13.5px; font-weight: 700; color: var(--muted);
   }
-  .biz-tag {
-    font-family: var(--mono); font-size: 11.5px; font-weight: 700;
-    color: var(--brand); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;
-  }
-  .biz-header h1 { font-size: clamp(22px, 2.9vw, 30px); font-weight: 800; letter-spacing: -0.025em; }
-  .biz-header p { font-size: 14.5px; color: var(--muted); margin-top: 3px; }
-  .sla-chip {
-    font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 6px 11px;
-    border-radius: 7px; background: var(--surface); border: 1px solid var(--line); color: var(--muted);
-  }
+  .seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
-  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+  .pane { display: none; }
+  .pane.active { display: block; }
 
-  .card {
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(15,23,42,0.03);
-  }
-  .card-title {
-    font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 14px;
-    display: flex; justify-content: space-between; align-items: center;
-  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
 
-  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-  input[type="text"], input[type="number"], select, textarea {
-    width: 100%; padding: 10px 12px; font-size: 14.5px; color: var(--ink);
-    border: 1px solid var(--line); border-radius: 8px; background: #fff;
-    margin-bottom: 14px; font-family: inherit;
-  }
-  input[type="range"] { width: 100%; margin: 6px 0 14px; accent-color: var(--brand); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+  p.sub { font-size: 14.5px; color: var(--muted); margin-bottom: 16px; }
+  h2 { font-size: 15.5px; font-weight: 700; margin-bottom: 12px; }
 
-  .btn {
-    cursor: pointer; border: none; border-radius: 8px; padding: 11px 18px;
-    font-size: 14.5px; font-weight: 700; background: var(--brand); color: #fff;
-    transition: background .15s; display: inline-flex; align-items: center; gap: 8px;
-  }
-  .btn:hover { background: var(--brand-hover); }
+  .pets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .pet { cursor: pointer; border: 2px solid var(--line); border-radius: 10px; padding: 10px 6px; text-align: center; background: #fafbfc; }
+  .pet.sel { border-color: var(--brand); background: var(--brand-soft); }
+  .pet svg { width: 44px; height: 44px; display: block; margin: 0 auto 5px; }
+  .pet span { font-size: 13px; font-weight: 700; }
+
+  .btn { cursor: pointer; border: none; border-radius: 8px; padding: 11px 18px; font-size: 14.5px; font-weight: 700; background: var(--brand); color: #fff; }
   .btn:disabled { opacity: 0.6; cursor: wait; }
 
-  /* PetCloud Picker */
-  .sample-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-  .sample-item {
-    cursor: pointer; border: 2px solid var(--line); border-radius: 10px; padding: 10px 8px;
-    text-align: center; background: #fafbfc; transition: all .15s;
-  }
-  .sample-item.selected { border-color: var(--brand); background: var(--brand-soft); }
-  .sample-item svg { width: 46px; height: 46px; display: block; margin: 0 auto 6px; }
-  .sample-item span { font-size: 12.5px; font-weight: 700; color: var(--ink); }
-
-  .upload-zone {
-    border: 1.5px dashed #cbd5e1; border-radius: 10px; padding: 13px;
-    text-align: center; margin-bottom: 14px; background: #fafbfc;
-    font-size: 13px; color: var(--muted);
-  }
-  .upload-zone input { margin-top: 8px; font-size: 12.5px; max-width: 100%; }
-
-  /* Output boxes */
-  .result-box {
-    border-radius: 10px; padding: 16px; background: #f8fafc;
-    border: 1px solid var(--line); min-height: 118px;
-  }
-  .result-box.error { background: var(--red-bg); border-color: #fecaca; color: var(--red); }
-  .result-box.ok { background: var(--green-bg); border-color: #a7f3d0; }
+  .res { border-radius: 10px; padding: 16px; background: #f8fafc; border: 1px solid var(--line); min-height: 110px; }
+  .res.err { background: var(--red-bg); border-color: #fecaca; color: var(--red); }
   .big-val { font-family: var(--mono); font-size: 30px; font-weight: 800; color: var(--ink); margin: 6px 0; }
-  .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-  /* Incident alert banner */
-  .inc-banner {
-    display: none; background: #fef2f2; border: 1px solid #fca5a5; border-left: 4px solid var(--red);
-    color: #991b1b; padding: 13px 16px; border-radius: 8px; font-size: 14px; font-weight: 600;
-    margin-bottom: 16px;
-  }
-  .inc-banner.show { display: block; }
+  /* Health monitor */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 720px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--surface); border: 1px solid #fecaca; border-radius: 10px; padding: 13px 14px; }
+  .kpi span { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; display: block; }
+  .kpi strong { font-family: var(--mono); font-size: 20px; color: var(--red); display: block; margin-top: 3px; }
 
-  canvas.feed {
-    width: 100%; height: 196px; display: block; border-radius: 10px;
-    border: 1px solid var(--line); background: #0f172a; margin-bottom: 12px;
-  }
-
-  .kpi-mini-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-  .kpi-mini { background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-  .kpi-mini span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-  .kpi-mini strong { font-family: var(--mono); font-size: 17px; color: var(--ink); }
-
-  .listing {
-    padding: 12px 0; border-bottom: 1px solid var(--line);
-    display: flex; justify-content: space-between; gap: 12px; align-items: flex-start;
-  }
-  .listing:last-child { border-bottom: none; }
-  .listing.spam { background: #fff5f5; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #fecaca; }
-  .l-price { font-family: var(--mono); font-weight: 800; font-size: 14px; white-space: nowrap; text-align: right; }
-
-  .footer-note {
-    max-width: 1140px; margin: 34px auto 0; padding: 16px;
-    border-top: 1px solid var(--line); display: flex; flex-wrap: wrap;
-    justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted);
-  }
-  @media (max-width: 540px) {
-    .brand-region { display: none; }
-    .nav-btn { font-size: 12px; padding: 6px 9px; }
-  }
+  .log { background: #0f172a; color: #e2e8f0; border-radius: 9px; padding: 12px 14px; font-family: var(--mono); font-size: 12px; line-height: 1.6; max-height: 210px; overflow-y: auto; }
+  canvas.ch { width: 100%; height: 155px; display: block; background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="nav-wrap">
-    <a class="brand" href="./">
-      <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
-        <rect width="28" height="28" rx="7" fill="#2563eb"/>
-        <path d="M7 10l7 11 7-11" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span>VektorCloud</span>
-      <span class="brand-region">RU-CENTRAL1</span>
-    </a>
-    <div class="nav-actions">
-      <a class="nav-btn nav-btn-admin" href="./quiz.html">Тест</a>
-      <a class="nav-btn nav-btn-submit" href="./lab.html">Лабораторная</a>
-      <a class="nav-btn nav-btn-admin" href="./reflect.html">Рефлексия</a>
-      <a class="nav-btn nav-btn-admin" href="./admin.html">Админка</a>
+  <div class="nav">
+    <a class="brand" href="./">VektorCloud</a>
+    <div class="links">
+      <a class="lnk" href="./quiz.html">Тест</a>
+      <a class="lnk primary" href="./lab.html">Лабораторная</a>
+      <a class="lnk" href="./reflect.html">Рефлексия</a>
     </div>
   </div>
 </header>
 
-<div class="subnav">
-  <div class="subnav-in">
-    <button class="svc-tab active" onclick="showView('pet', this)">
-      <span class="dot-st"></span> PetCloud (B2C)
-    </button>
-    <button class="svc-tab" onclick="showView('factory', this)">
-      <span class="dot-st" id="dotFactory"></span> МеталлКонтроль (ОТК)
-    </button>
-    <button class="svc-tab" onclick="showView('campus', this)">
-      <span class="dot-st" id="dotCampus"></span> КампусID (СКУД)
-    </button>
-    <button class="svc-tab" onclick="showView('estate', this)">
-      <span class="dot-st" id="dotEstate"></span> ДомАналитика (PropTech)
-    </button>
-  </div>
-</div>
-
 <main>
+  <div class="steps">
+    <a class="step-card here" href="./"><span>Шаг 1</span><strong>Аудит PetCloud</strong></a>
+    <a class="step-card" href="./quiz.html"><span>Шаг 2</span><strong>Онлайн-тест</strong></a>
+    <a class="step-card" href="./lab.html"><span>Шаг 3</span><strong>Лабораторная</strong></a>
+    <a class="step-card" href="./reflect.html"><span>Шаг 4</span><strong>Рефлексия</strong></a>
+  </div>
 
-  <!-- ==================== 0. PETCLOUD ==================== -->
-  <section class="view active" id="view-pet">
-    <div class="biz-header">
-      <div>
-        <div class="biz-tag">Клиентский сервис · Стартап PetCloud</div>
-        <h1>Распознавание породы собаки по фотографии</h1>
-        <p>Загрузите снимок питомца с телефона или выберите тестовый образец для мгновенного анализа.</p>
-      </div>
-      <div class="sla-chip">API v1.4 · Тариф: Startup</div>
-    </div>
+  <h1>Сервис PetCloud (разминка и аудит)</h1>
+  <p class="sub">Проверьте работу сервиса распознавания пород и изучите вкладку "Трекер здоровья", чтобы найти причины сбоя.</p>
 
+  <div class="seg">
+    <button class="active" id="bClient" onclick="setPane('client')">Сайт PetCloud</button>
+    <button id="bHealth" onclick="setPane('health')">Трекер здоровья (Админка)</button>
+  </div>
+
+  <!-- CLIENT PANE -->
+  <div class="pane active" id="pane-client">
     <div class="grid-2">
       <div class="card">
-        <div class="card-title"><span>Загрузка изображения</span><span style="font-family:var(--mono); font-size:11.5px; color:var(--muted)">JPEG / PNG до 10 МБ</span></div>
-
-        <div class="sample-grid">
-          <div class="sample-item selected" onclick="pickPet('corgi_042.jpg', this)">
-            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#fef3c7"/><path d="M18 24l6-12 6 10h4l6-10 6 12v18a14 14 0 01-28 0V24z" fill="#d97706"/><circle cx="26" cy="34" r="2.5" fill="#111827"/><circle cx="38" cy="34" r="2.5" fill="#111827"/><path d="M29 41h6l-3 3-3-3z" fill="#111827"/></svg>
+        <h2>Выберите фото для распознавания</h2>
+        <div class="pets">
+          <div class="pet sel" onclick="pick('corgi_042.jpg', this)">
+            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#fef3c7"/><path d="M18 24l6-12 6 10h4l6-10 6 12v18a14 14 0 01-28 0V24z" fill="#d97706"/><circle cx="26" cy="34" r="2.5" fill="#111"/><circle cx="38" cy="34" r="2.5" fill="#111"/></svg>
             <span>Корги</span>
           </div>
-          <div class="sample-item" onclick="pickPet('husky_108.jpg', this)">
-            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#e0f2fe"/><path d="M18 24l6-12 6 10h4l6-10 6 12v18a14 14 0 01-28 0V24z" fill="#475569"/><path d="M22 30c0-4 20-4 20 0v12a10 10 0 01-20 0V30z" fill="#f8fafc"/><circle cx="27" cy="34" r="2.5" fill="#0284c7"/><circle cx="37" cy="34" r="2.5" fill="#0284c7"/><path d="M29 41h6l-3 3-3-3z" fill="#111827"/></svg>
+          <div class="pet" onclick="pick('husky_108.jpg', this)">
+            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#e0f2fe"/><path d="M18 24l6-12 6 10h4l6-10 6 12v18a14 14 0 01-28 0V24z" fill="#475569"/><path d="M22 30c0-4 20-4 20 0v12a10 10 0 01-20 0V30z" fill="#fff"/><circle cx="27" cy="34" r="2.5" fill="#0284c7"/><circle cx="37" cy="34" r="2.5" fill="#0284c7"/></svg>
             <span>Хаски</span>
           </div>
-          <div class="sample-item" onclick="pickPet('shepherd_019.jpg', this)">
-            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#f3e8ff"/><path d="M18 24l5-13 7 11h4l7-11 5 13v18a14 14 0 01-28 0V24z" fill="#78350f"/><circle cx="26" cy="34" r="2.5" fill="#111827"/><circle cx="38" cy="34" r="2.5" fill="#111827"/><path d="M29 41h6l-3 3-3-3z" fill="#111827"/></svg>
+          <div class="pet" onclick="pick('shepherd_019.jpg', this)">
+            <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#f3e8ff"/><path d="M18 24l5-13 7 11h4l7-11 5 13v18a14 14 0 01-28 0V24z" fill="#78350f"/><circle cx="26" cy="34" r="2.5" fill="#111"/><circle cx="38" cy="34" r="2.5" fill="#111"/></svg>
             <span>Овчарка</span>
           </div>
         </div>
-
-        <div class="upload-zone">
-          Загрузить собственный снимок с устройства:
-          <input type="file" id="petFileInput" accept="image/*" onchange="onPetFile(this)" />
-        </div>
-
-        <button class="btn" id="petBtn" onclick="runPetPredict()">Определить породу</button>
+        <button class="btn" id="runBtn" onclick="runPet()">Определить породу</button>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Ответ сервиса</span><span style="font-family:var(--mono); font-size:11.5px; color:var(--muted)">POST /v1/petcloud/identify</span></div>
-        <div class="result-box" id="petResult">
-          <p style="color:var(--muted); font-size:14px">Выберите фотографию и нажмите «Определить породу» для отправки запроса на сервер.</p>
+        <h2>Ответ сервера</h2>
+        <div class="res" id="petRes">
+          <p style="color:var(--muted); font-size:14px">Нажмите "Определить породу", чтобы отправить фото в сервис.</p>
         </div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- ==================== 1. METAL CONTROL (FACTORY) ==================== -->
-  <section class="view" id="view-factory">
-    <div class="biz-header">
-      <div>
-        <div class="biz-tag">B2B Промышленность · Завод-Зрение</div>
-        <h1>МеталлКонтроль — пост автоматического ОТК</h1>
-        <p>Конвейерная линия №3. Контроль дефектов поверхности стальных пластин по снимкам с камеры.</p>
-      </div>
-      <div class="sla-chip" id="factChip">Партия #204 · Цех №3</div>
-    </div>
-
-    <div class="inc-banner" id="factoryAlert">
-      Аварийное оповещение цеха №3: вышла из строя часть освещения. На снимках высокий уровень шума и бликов — точность контроля упала до 59.1%.
+  <!-- HEALTH MONITOR PANE -->
+  <div class="pane" id="pane-health">
+    <div class="kpi-row">
+      <div class="kpi"><span>Диск PostgreSQL (dog_photos)</span><strong id="kDisk">98.7%</strong></div>
+      <div class="kpi"><span>Модель Accord.NET</span><strong style="font-size:14px">OrdinaryLeastSquares</strong></div>
+      <div class="kpi"><span>Расход (без эмулятора)</span><strong id="kBill">142 850 ₽</strong></div>
+      <div class="kpi"><span>Трафик / Лимит</span><strong>503 SPIKES</strong></div>
     </div>
 
     <div class="grid-2">
       <div class="card">
-        <div class="card-title"><span>Камера конвейера CAM-03</span><span style="font-family:var(--mono); font-size:11.5px; color:var(--muted)">1920×1080 · 30 FPS</span></div>
-        <canvas class="feed" id="factoryCanvas"></canvas>
-        <div class="kpi-mini-row">
-          <div class="kpi-mini"><span>Проверено</span><strong id="kFactCnt">14 203</strong></div>
-          <div class="kpi-mini"><span>Точность ОТК</span><strong id="kFactAcc">96.4%</strong></div>
-          <div class="kpi-mini"><span>Ср. отклик</span><strong>120 мс</strong></div>
-        </div>
-        <button class="btn" id="factoryBtn" onclick="runFactoryInspect()">Проверить деталь на линии</button>
+        <h2>График нагрузки (req/s) vs Лимит сервера</h2>
+        <canvas class="ch" id="rpsChart"></canvas>
       </div>
-
       <div class="card">
-        <div class="card-title"><span>Протокол проверки ОТК</span><span style="font-family:var(--mono); font-size:11.5px; color:var(--muted)">POST /v1/metal/inspect</span></div>
-        <div class="result-box" id="factoryResult">
-          <p style="color:var(--muted); font-size:14px">Нажмите «Проверить деталь на линии» для фиксации снимка и оценки текстуры.</p>
-        </div>
+        <h2>Журнал сервера (Live Logs)</h2>
+        <div class="log" id="healthLogs"></div>
       </div>
     </div>
-  </section>
-
-  <!-- ==================== 2. CAMPUS ID ==================== -->
-  <section class="view" id="view-campus">
-    <div class="biz-header">
-      <div>
-        <div class="biz-tag">Образование · Умный Кампус</div>
-        <h1>КампусID — биометрический контроль доступа</h1>
-        <p>Главный учебный корпус, входная группа №1. Распознавание студентов и фиксация посещаемости.</p>
-      </div>
-      <div class="sla-chip" id="campChip">Турникет GATE-01 · Онлайн</div>
-    </div>
-
-    <div class="inc-banner" id="campusAlert">
-      Критическая перегрузка проходной: поток вырос в 5 раз (λ = 10 чел/сек) и потеряна связь с облачным сервером проверки. Турникеты заблокированы.
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-title"><span>Терминал КПП · Камера входа</span><span style="font-family:var(--mono); font-size:11.5px; color:var(--muted)">GATE-01</span></div>
-        <canvas class="feed" id="campusCanvas"></canvas>
-        <label for="studentName">ФИО и группа входящего</label>
-        <input type="text" id="studentName" value="Смирнова Е. (гр. ИВТ-31)" />
-        <button class="btn" id="campusBtn" onclick="runCampusPass()">Выполнить проход по лицу</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>Журнал прохода</span><span style="font-family:var(--mono); font-size:11.5px; color:var(--muted)">POST /v1/campus/gate-pass</span></div>
-        <div class="result-box" id="campusResult">
-          <p style="color:var(--muted); font-size:14px">Ожидание прохода через турникет...</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 3. DOM ANALYTICS ==================== -->
-  <section class="view" id="view-estate">
-    <div class="biz-header">
-      <div>
-        <div class="biz-tag">PropTech B2B · Cloud-Недвижимость</div>
-        <h1>ДомАналитика — оценка рыночной стоимости жилья</h1>
-        <p>Онлайн-калькулятор для агентств недвижимости и мониторинг актуальной базы объявлений.</p>
-      </div>
-      <div class="sla-chip" id="estChip">Сегмент: Комфорт</div>
-    </div>
-
-    <div class="inc-banner" id="estateAlert">
-      Зафиксирован массовый вброс подозрительных объявлений (более 2 000 записей за час) с аномально низкой ценой. Среднерыночная оценка резко снизилась.
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-title"><span>Параметры объекта</span><span style="font-family:var(--mono); font-size:11.5px; color:var(--muted)">POST /v1/valuation/estimate</span></div>
-
-        <label for="estArea">Общая площадь: <strong id="areaLbl" style="color:var(--ink)">55 м²</strong></label>
-        <input type="range" id="estArea" min="20" max="120" value="55" oninput="document.getElementById('areaLbl').textContent = this.value + ' м²'" />
-
-        <label for="estRooms">Количество комнат</label>
-        <select id="estRooms">
-          <option value="1">1-комнатная</option>
-          <option value="2" selected>2-комнатная</option>
-          <option value="3">3-комнатная</option>
-        </select>
-
-        <label for="estDesc">Описание из объявления</label>
-        <textarea id="estDesc" rows="2">Светлая квартира с ремонтом, 7 минут пешком до метро, окна во двор</textarea>
-
-        <button class="btn" id="estateBtn" onclick="runEstateEstimate()">Рассчитать стоимость (₽)</button>
-
-        <div class="result-box" id="estateResult" style="margin-top:14px">
-          <p style="color:var(--muted); font-size:14px">Укажите параметры объекта и нажмите «Рассчитать стоимость».</p>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>Лента свежих объявлений</span><span style="font-family:var(--mono); font-size:11.5px; color:var(--muted)">Сегмент «Комфорт»</span></div>
-        <div id="estateFeed"></div>
-      </div>
-    </div>
-  </section>
-
+  </div>
 </main>
-
-<div class="footer-note">
-  <span>© 2026 VektorCloud Technologies · Облачная инфраструктура и прикладной ИИ</span>
-  <span>Регион: ru-central1-a · <a href="./admin.html" style="color:var(--brand); text-decoration:none; font-weight:600">Статус систем и мониторинг</a></span>
-</div>
 
 <script src="./engine.js"></script>
 <script>
-  let selectedPetFile = 'corgi_042.jpg';
-  let liveState = VektorEngine.getPublicStatus();
+  let curFile = 'corgi_042.jpg';
 
-  function showView(id, btn) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.svc-tab').forEach(b => b.classList.remove('active'));
-    document.getElementById('view-' + id).classList.add('active');
-    btn.classList.add('active');
-    drawFeeds();
-  }
-  function pickPet(name, el) {
-    selectedPetFile = name;
-    document.querySelectorAll('.sample-item').forEach(i => i.classList.remove('selected'));
-    el.classList.add('selected');
-  }
-  function onPetFile(input) {
-    if (input.files && input.files[0]) selectedPetFile = input.files[0].name;
+  function pick(name, el) {
+    curFile = name;
+    document.querySelectorAll('.pet').forEach(p => p.classList.remove('sel'));
+    el.classList.add('sel');
   }
 
-  async function runPetPredict() {
-    const btn = document.getElementById('petBtn');
-    const box = document.getElementById('petResult');
-    btn.disabled = true; btn.textContent = 'Обработка на сервере...';
-    box.className = 'result-box';
-    box.innerHTML = '<p style="color:var(--muted)">Сохранение снимка и ожидание ответа сервера...</p>';
-    try {
-      const { status, data: d } = await VektorEngine.petPredict(selectedPetFile);
-      if (status >= 400) {
-        box.className = 'result-box error';
-        box.innerHTML = `<strong>Ошибка сервиса (${status})</strong><p style="margin-top:6px">${d.error}</p><div class="meta">Время ожидания: ${d.latencyMs} мс</div>`;
-      } else {
-        box.className = 'result-box';
-        box.innerHTML = `
-          <div style="font-size:13px; color:var(--muted)">Результат определения породы:</div>
-          <div class="big-val">${d.predictedBreed}</div>
-          <div class="meta">Файл: ${d.photoName} · Отклик: ${d.latencyMs} мс</div>
-          <div class="meta">Запись: ${d.storage}</div>
-        `;
-      }
-    } finally { btn.disabled = false; btn.textContent = 'Определить породу'; }
+  function setPane(id) {
+    document.getElementById('pane-client').classList.toggle('active', id === 'client');
+    document.getElementById('pane-health').classList.toggle('active', id === 'health');
+    document.getElementById('bClient').classList.toggle('active', id === 'client');
+    document.getElementById('bHealth').classList.toggle('active', id === 'health');
+    if (id === 'health') renderHealth();
   }
 
-  function runFactoryInspect() {
-    const box = document.getElementById('factoryResult');
-    const { data: d } = VektorEngine.factoryInspect();
-    box.className = 'result-box' + (d.incidentActive ? ' error' : '');
-    box.innerHTML = `
-      <div style="font-size:13px; color:var(--muted)">Партия ${d.partId} · Выход модели:</div>
-      <div class="big-val">${d.rawScore} <span style="font-size:16px; font-weight:600">(${d.verdict})</span></div>
-      <div class="meta">Обработка: ${d.latencyMs} мс · Точность: ${d.accuracy} · GLCM: ${d.glcmContrast}</div>
-      <div class="meta" style="word-break:break-all">Хранилище: ${d.bucketUrl}</div>
-    `;
-    syncUI();
-  }
-
-  function runCampusPass() {
-    const box = document.getElementById('campusResult');
-    const name = document.getElementById('studentName').value.trim() || 'Студент';
-    const { status, data: d } = VektorEngine.campusPass(name);
+  async function runPet() {
+    const btn = document.getElementById('runBtn'), box = document.getElementById('petRes');
+    btn.disabled = true; btn.textContent = 'Отправка в БД...';
+    box.className = 'res';
+    box.innerHTML = '<p style="color:var(--muted)">Запись фото в PostgreSQL и ожидание ответа...</p>';
+    const { status, data } = await VektorEngine.petPredict(curFile);
+    btn.disabled = false; btn.textContent = 'Определить породу';
     if (status >= 400) {
-      box.className = 'result-box error';
-      box.innerHTML = `<strong>Турникет заблокирован (${status})</strong><p style="margin-top:6px">${d.error}</p><div class="meta">Очередь на входе: ${d.queueLength} чел.</div>`;
+      box.className = 'res err';
+      box.innerHTML = `<strong>Ошибка ${status}</strong><p style="margin-top:6px">${data.error}</p><div class="meta">Ожидание: ${data.latencyMs} мс</div>`;
     } else {
-      box.className = 'result-box ok';
+      box.className = 'res';
       box.innerHTML = `
-        <strong style="color:var(--green)">Проход разрешён</strong>
-        <div style="margin-top:6px; font-size:16px; font-weight:700">${d.studentName}</div>
-        <div class="meta">Сходство: ${d.matchScore} · Файл в облаке: <strong>${d.savedKey}</strong> · ${d.latencyMs} мс</div>
+        <div style="font-size:13px; color:var(--muted)">Определённая порода:</div>
+        <div class="big-val">${data.predictedBreed}</div>
+        <div class="meta">Файл: ${data.photoName} · Отклик: ${data.latencyMs} мс</div>
+        <div class="meta">Сохранено в: ${data.storage}</div>
       `;
     }
-    syncUI();
   }
 
-  function runEstateEstimate() {
-    const box = document.getElementById('estateResult');
-    const area = Number(document.getElementById('estArea').value || 55);
-    const rooms = Number(document.getElementById('estRooms').value || 2);
-    const { data: d } = VektorEngine.estateEstimate(area, rooms);
-    box.className = 'result-box' + (d.incidentActive ? ' error' : '');
-    box.innerHTML = `
-      <div style="font-size:13px; color:var(--muted)">Расчётная рыночная стоимость (${d.area} м², ${d.rooms}-комн.):</div>
-      <div class="big-val">${d.predictedPrice} ₽</div>
-      <div class="meta">Средняя цена в базе: ${d.avgMarketPerM2} / м² · Отклик: ${d.latencyMs} мс</div>
-    `;
-  }
+  function renderHealth() {
+    const s = VektorEngine.loadState();
+    document.getElementById('kDisk').textContent = ((s.dbUsedGb / s.dbTotalGb) * 100).toFixed(1) + '%';
+    document.getElementById('kBill').textContent = s.billingRub.toLocaleString('ru-RU') + ' ₽';
+    document.getElementById('healthLogs').innerHTML = s.logs.map(l => `<div>${l}</div>`).join('');
 
-  function drawFeeds() {
-    const fc = document.getElementById('factoryCanvas');
-    if (fc && fc.clientWidth > 0) {
-      const w = fc.width = fc.clientWidth, h = fc.height = 196;
-      const ctx = fc.getContext('2d');
-      ctx.fillStyle = '#8d99ae';
-      ctx.fillRect(0, 0, w, h);
-      for (let y = 0; y < h; y += 3) {
-        ctx.fillStyle = 'rgba(255,255,255,0.12)';
-        ctx.fillRect(0, y, w, 1);
-      }
-      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(w * 0.28, h * 0.24); ctx.lineTo(w * 0.66, h * 0.74); ctx.stroke();
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px monospace';
-      ctx.fillText('CAM-03 · CONVEYOR LIVE', 12, 20);
-    }
-
-    const cc = document.getElementById('campusCanvas');
-    if (cc && cc.clientWidth > 0) {
-      const w = cc.width = cc.clientWidth, h = cc.height = 196;
-      const ctx = cc.getContext('2d');
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(0, 0, w, h);
-      const cx = w * 0.5, cy = h * 0.5;
-      ctx.fillStyle = '#475569';
-      ctx.beginPath(); ctx.arc(cx, cy - 12, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(cx, cy + 46, 40, Math.PI, 0); ctx.fill();
-      ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.5;
-      ctx.strokeRect(cx - 34, cy - 44, 68, 68);
-      ctx.fillStyle = '#065f46'; ctx.font = 'bold 12px monospace';
-      ctx.fillText('GATE-01 · FACE DETECTOR ONLINE', 12, 22);
+    const c = document.getElementById('rpsChart');
+    if (c && c.clientWidth > 0) {
+      const w = c.width = c.clientWidth, h = c.height = 155, ctx = c.getContext('2d');
+      const capY = h * 0.56;
+      ctx.strokeStyle = '#1d4ed8'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(10, capY); ctx.lineTo(w - 10, capY); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#1d4ed8'; ctx.font = '11px monospace'; ctx.fillText('Лимит сервера (по среднему)', 12, capY - 6);
+      const step = (w - 24) / (s.rps.length - 1);
+      ctx.beginPath();
+      s.rps.forEach((v, i) => { const x = 12 + i * step, y = h - 16 - (v / 100) * (h - 32); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+      s.rps.forEach((v, i) => { const x = 12 + i * step, y = h - 16 - (v / 100) * (h - 32); if (y < capY) { ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); } });
     }
   }
-
-  function syncUI() {
-    liveState = VektorEngine.getPublicStatus();
-    document.getElementById('kFactCnt').textContent = liveState.factoryInspections.toLocaleString('ru-RU');
-    document.getElementById('kFactAcc').textContent = '96.4%';
-    document.getElementById('campChip').textContent = 'Турникет GATE-01 · Онлайн';
-
-    const el = document.getElementById('estateFeed');
-    el.innerHTML = '';
-    liveState.estateListings.forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'listing';
-      div.innerHTML = `
-        <div>
-          <div style="font-weight:700; font-size:14px">#${item.id} · ${item.rooms}-комн., ${item.area} м² · ${item.district}</div>
-          <div style="font-size:13px; color:var(--muted); margin-top:2px">${item.text}</div>
-        </div>
-        <div class="l-price">
-          <div>${item.pricePerM2} тыс. ₽/м²</div>
-          <div style="font-size:11.5px; color:var(--muted); font-weight:500">${item.totalMln} млн ₽</div>
-        </div>
-      `;
-      el.appendChild(div);
-    });
-    drawFeeds();
-  }
-
-  window.addEventListener('storage', syncUI);
-  window.addEventListener('resize', drawFeeds);
-  syncUI();
 </script>
 </body>
 </html>
