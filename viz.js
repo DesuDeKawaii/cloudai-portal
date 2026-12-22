@@ -508,8 +508,8 @@
     ctx.fillStyle = o.okZ ? '#065f46' : '#991b1b';
     ctx.font = '700 10.5px monospace';
     ctx.fillText(o.okZ
-      ? '✓ zScore / isOutlier: аномалия 320 тыс.₽ (z = +6σ > 3σ) автоматически заблокирована!'
-      : '✗ zScore / isOutlier не работает: фейковые выбросы +6σ пропускаются в систему!', 28, 206);
+      ? '✓ zScore / isOutlier: фейковый выброс (+6σ > 3σ) заблокирован!'
+      : '✗ zScore / isOutlier: фейковые выбросы (+6σ) не фильтруются!', 28, 206);
   }
 
   global.VektorViz = { drawCloudFlow, drawMetalCV, drawCampusCV, drawEstateML, drawStatsDual };
