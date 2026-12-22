@@ -1,174 +1,606 @@
-/* VektorCloud v6 - 8-Question Quiz + 3-Module Parallel Team Project Sync (MQTT over WSS) */
-window.VektorEngine = (() => {
-  const STORAGE_KEY = 'vektorcloud_state_v6';
-  const MQTT_PREFIX = 'vkcloud_23dec2026_v6';
+/* VektorCloud Platform Engine v7
+ * Real-time MQTT over WSS + 8-question quiz + 3-module parallel team IDE
+ * + Live CI attempt feed + Shared visualization payloads for Slide 7 unified launch.
+ */
+(function (global) {
+  'use strict';
+
+  const MQTT_PREFIX = 'vkcloud_23dec2026_v7';
+  const PORTAL_URL = 'https://desudekawaii.github.io/cloudai-portal/';
 
   const QUIZ_QUESTIONS = [
     {
-      id: 0, short: 'SaaS',
+      id: 1, short: 'SaaS',
       q: 'Команде нужно совместно вести документацию проекта и подготовить облачную презентацию для заказчика (уровень SaaS). Что из курса подходит?',
-      opts: ['A) Эмулятор Azure + Accord.NET', 'B) Google Docs / Office в облаке + Prezi', 'C) Только локальный WinForms', 'D) Object Storage + Mean Shift'],
-      ans: 1,
-      exp: 'Google Docs, облачный Office и Prezi относятся к модели SaaS и предназначены для совместной работы и презентаций.'
+      opts: [
+        { k: 'A', t: 'Настроить свой SQL-сервер с нуля' },
+        { k: 'B', t: 'Google Docs / Office в облаке + Prezi' },
+        { k: 'C', t: 'Распределение Пуассона' },
+        { k: 'D', t: 'Haralick textural feature extraction' }
+      ],
+      correct: 'B',
+      exp: 'Google Docs, облачный Office и Prezi - это облачные сервисы модели SaaS для совместной работы и презентаций.'
     },
     {
-      id: 1, short: 'Object S3',
+      id: 2, short: 'Object S3',
       q: 'Нужно хранить 500 000 изображений для ИИ-сервиса с разграничением прав доступа (приватный/публичный). Какой сервис выбрать?',
-      opts: ['A) Таблицу PostgreSQL (BYTEA)', 'B) Yandex Cloud Object Storage (S3-бакет)', 'C) Google Презентации', 'D) Распределение Пуассона'],
-      ans: 1,
-      exp: 'Yandex Cloud Object Storage создан для масштабируемого хранения изображений и файлов с гибкими политиками ACL.'
+      opts: [
+        { k: 'A', t: 'Записывать картинки прямо в таблицу SQL' },
+        { k: 'B', t: 'Yandex Cloud Object Storage (S3-бакет)' },
+        { k: 'C', t: 'Хранить в оперативной памяти браузера' },
+        { k: 'D', t: 'Отправлять файлы по почте' }
+      ],
+      correct: 'B',
+      exp: 'Yandex Cloud Object Storage создан для масштабируемого хранения файлов и изображений с политиками доступа (ACL).'
     },
     {
-      id: 2, short: 'Эмулятор',
+      id: 3, short: 'Эмулятор',
       q: 'Разработчик отлаживает загрузку файлов в облако, но интернет нестабилен и нельзя тратить бюджет продакшна. Что использовать?',
-      opts: ['A) Сразу боевой бакет с PublicRead', 'B) Эмулятор Azure (локальная песочница)', 'C) Алгоритм Mean Shift', 'D) Линейную регрессию'],
-      ans: 1,
-      exp: 'Эмулятор Azure полностью имитирует облачное хранилище локально на компьютере без затрат и риска для продакшна.'
+      opts: [
+        { k: 'A', t: 'Тестировать прямо на боевом сервере' },
+        { k: 'B', t: 'Эмулятор Azure (локальная песочница)' },
+        { k: 'C', t: 'Отключить все проверки безопасности' },
+        { k: 'D', t: 'Переписать всё вручную на бумаге' }
+      ],
+      correct: 'B',
+      exp: 'Эмулятор Azure полностью имитирует облачное хранилище локально - отладка бесплатна и не ломает продакшн.'
     },
     {
-      id: 3, short: 'Классы vs Регр.',
+      id: 4, short: 'Регрессия',
       q: 'Нужно предсказать точное вещественное число (рыночную цену квартиры в рублях) по площади и числу комнат. Какой класс задач Accord.NET это?',
-      opts: ['A) Классификация', 'B) Регрессия (OrdinaryLeastSquares / MultipleLinearRegression)', 'C) Кластеризация (KMeans)', 'D) Сегментация Mean Shift'],
-      ans: 1,
-      exp: 'Регрессия предсказывает непрерывное число, а классификация - дискретную метку класса.'
+      opts: [
+        { k: 'A', t: 'Кластеризация (KMeans)' },
+        { k: 'B', t: 'Регрессия (OrdinaryLeastSquares / MultipleLinearRegression)' },
+        { k: 'C', t: 'Распознавание лиц (Haar)' },
+        { k: 'D', t: 'Объектное хранилище' }
+      ],
+      correct: 'B',
+      exp: 'Регрессия предсказывает непрерывное число (цену, температуру), а классификация - дискретную категорию.'
     },
     {
-      id: 4, short: 'KMeans',
-      q: 'Нужно автоматически разбить клиентов на 5 сегментов, при этом заранее размеченных меток классов у нас НЕТ (обучение без учителя). Что применим?',
-      opts: ['A) Дерево решений', 'B) Линейную регрессию', 'C) Кластеризацию (KMeans)', 'D) Haralick GLCM'],
-      ans: 2,
-      exp: 'Кластеризация (обучение без учителя) сама выявляет скрытые группы похожих объектов без меток.'
+      id: 5, short: 'KMeans',
+      q: 'Нужно автоматически разбить клиентов на 5 сегментов, при этом заранее размеченных меток классов НЕТ (обучение без учителя). Что применим?',
+      opts: [
+        { k: 'A', t: 'Линейную регрессию' },
+        { k: 'B', t: 'Распределение Пуассона' },
+        { k: 'C', t: 'Кластеризацию (KMeans)' },
+        { k: 'D', t: 'Эмулятор Azure' }
+      ],
+      correct: 'C',
+      exp: 'Кластеризация (обучение без учителя) сама находит скрытые группы похожих объектов без предварительных меток.'
     },
     {
-      id: 5, short: 'Mean Shift',
+      id: 6, short: 'Mean Shift',
       q: 'На фотографиях с камеры сильный цветовой шум и пёстрый фон. Какой алгоритм обработки образов объединяет похожие пиксели в однородные области?',
-      opts: ['A) Mean Shift (сегментация изображений)', 'B) Распределение Пуассона', 'C) OrdinaryLeastSquares', 'D) Анализ текстов'],
-      ans: 0,
-      exp: 'Алгоритм Mean Shift сглаживает шум и сегментирует изображение на однородные области перед дальнейшим анализом.'
+      opts: [
+        { k: 'A', t: 'Mean Shift (сегментация изображений)' },
+        { k: 'B', t: 'Линейная регрессия' },
+        { k: 'C', t: 'Анализ текстов' },
+        { k: 'D', t: 'Распределение Пуассона' }
+      ],
+      correct: 'A',
+      exp: 'Алгоритм Mean Shift сглаживает шум и сегментирует изображение на однородные цветовые области.'
     },
     {
-      id: 6, short: 'Харалик GLCM',
+      id: 7, short: 'Харалик',
       q: 'Камера контролирует поверхность металла. Какой метод Accord.Imaging вычисляет числовые признаки текстуры (контраст, однородность, шероховатость)?',
-      opts: ['A) Распознавание лиц (HaarObjectDetector)', 'B) KMeans', 'C) Haralick textural feature extraction (GLCM)', 'D) Нормальное распределение'],
-      ans: 2,
-      exp: 'Матрица смежности Харалика (GLCM) переводит текстуру изображения в вектор числовых признаков для классификатора.'
+      opts: [
+        { k: 'A', t: 'Линейная регрессия' },
+        { k: 'B', t: 'KMeans' },
+        { k: 'C', t: 'Haralick textural feature extraction (GLCM)' },
+        { k: 'D', t: 'Google Docs' }
+      ],
+      correct: 'C',
+      exp: 'Метод Харалика (матрица смежности GLCM) извлекает числовые признаки текстуры, по которым классификатор отличает брак.'
     },
     {
-      id: 7, short: 'Пуассон / 3σ',
+      id: 8, short: 'Пуассон',
       q: 'В среднем на API приходит λ = 4 независимых запроса в секунду. Какое распределение описывает вероятность прихода ровно k запросов за секунду?',
-      opts: ['A) Распределение Пуассона', 'B) Нормальное распределение', 'C) Многомерное нормальное', 'D) Равномерное распределение'],
-      ans: 0,
-      exp: 'Распределение Пуассона моделирует поток случайных независимых событий за единицу времени (а правило 3σ нормального распределения - поиск аномалий задержки).'
+      opts: [
+        { k: 'A', t: 'Распределение Пуассона' },
+        { k: 'B', t: 'Алгоритм KMeans' },
+        { k: 'C', t: 'Текстуры Харалика' },
+        { k: 'D', t: 'Mean Shift' }
+      ],
+      correct: 'A',
+      exp: 'Распределение Пуассона моделирует поток случайных независимых событий за единицу времени.'
     }
   ];
 
-  let mqtt = null;
-  let lastQuiz = null;
-  let lastModule = null;
-  let lastRefl = null;
-  const statusFns = [];
-  const moduleListeners = [];
+  const TEAMS = {
+    '1': {
+      id: '1', name: 'МеталлКонтроль', domain: 'Завод · Контроль брака металла',
+      summary: 'Камера снимает лист металла -> фото идёт в закрытый Yandex S3 -> Mean Shift + GLCM Харалика + Классификатор ищут трещину -> Пуассон и 3σ держат SLA.',
+      modA: {
+        title: 'Модуль A · Облако и безопасность',
+        fileName: 'cloud.config.json + CloudStorageService.cs',
+        brief: [
+          '1. В JSON поменяйте "provider" на "YandexCloudObjectStorage" и "acl" на "Private" (закрыть утечку фото завода).',
+          '2. В JSON включите локальный "useAzureEmulator": true (отладка в песочнице без траты боевого облака).',
+          '3. В C# замените зашитый ключ на Environment.GetEnvironmentVariable("YC_SECRET_KEY") и сделайте уникальное имя key (с itemId и timestamp).'
+        ],
+        starterJson: `{
+  "provider": "LocalDatabase",
+  "bucket": "metal-defect-otk",
+  "acl": "PublicRead",
+  "useAzureEmulator": false
+}`,
+        starterCode: `public class CloudStorageService {
+  // TODO 1: уберите ключ в Environment.GetEnvironmentVariable("YC_SECRET_KEY")
+  private string secretKey = "YCAJ_HARDCODED_KEY_991";
 
-  function ensureMqtt() {
-    if (mqtt || typeof window.MqttSync === 'undefined') return mqtt;
-    mqtt = window.MqttSync.createClient({
-      prefix: MQTT_PREFIX,
-      subscribe: MQTT_PREFIX + '/#',
-      onStatus: (st, url) => statusFns.forEach(fn => fn(st, url)),
-      onMessage: (topic, payload) => {
-        try {
-          const m = JSON.parse(payload);
-          if (topic.endsWith('/ctrl/sync_req')) {
-            if (lastQuiz) mqtt.publish('quiz/' + lastQuiz.studentId, lastQuiz, false);
-            if (lastModule) mqtt.publish(`mod/${lastModule.team}/${lastModule.mod}`, lastModule, false);
-            if (lastRefl) mqtt.publish('refl/' + lastRefl.studentId, lastRefl, false);
-          } else if (m.type === 'module_progress') {
-            moduleListeners.forEach(fn => fn(m));
-          }
-        } catch (_) {}
+  public string UploadPhoto(string itemId, byte[] imageBytes) {
+    // TODO 2: добавьте itemId и timestamp, чтобы photo.jpg не перезаписывался
+    string key = "photo.jpg";
+    var acl = S3CannedACL.PublicRead; // TODO 3: поменяйте на Private
+    return s3Client.PutObject("metal-defect-otk", key, imageBytes, acl);
+  }
+}`
+      },
+      modB: {
+        title: 'Модуль B · Зрение и Accord.NET',
+        fileName: 'MetalDefectPipeline.cs',
+        samples: ['Деталь #1 (Трещина)', 'Деталь #2 (Норма)', 'Деталь #3 (Скрытая царапина)'],
+        brief: [
+          '1. Включите сглаживание шума: MeanShift (уберёт блики на металле на картинке справа).',
+          '2. Извлеките признаки текстуры: Haralick (GLCM) - увидите красную тепловую карту трещины!',
+          '3. Замените сломанную OrdinaryLeastSquares на классификатор (KNearestNeighbors или SupportVectorMachine) и добавьте оценку Accuracy.'
+        ],
+        starterCode: `public class MetalDefectPipeline {
+  public void Run(Bitmap metalPhoto) {
+    // TODO 1: включите предобработку MeanShift (сейчас шум мешает детекту!)
+    var cleaned = metalPhoto;
+
+    // TODO 2: извлеките признаки текстуры методом Haralick (GLCM)
+    var features = ExtractRawPixels(cleaned);
+
+    // TODO 3: замените регрессию на классификатор (KNearestNeighbors или SupportVectorMachine)
+    var model = new OrdinaryLeastSquares();
+    model.Learn(trainX, trainY);
+
+    // TODO 4: разделите train/test (Split) и посчитайте точность (Accuracy)
+    Console.WriteLine("Done");
+  }
+}`
+      },
+      modC: {
+        title: 'Модуль C · Статистика и SLA',
+        fileName: 'SlaAnalyzer.js',
+        peakLambda: 5, capacityPerServer: 3, expectedMinServers: 4,
+        brief: [
+          '1. В poissonProb(lambda, k) верните формулу Пуассона: (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k).',
+          '2. В anomalyThreshold3Sigma(mu, sigma) верните порог правила трёх сигм: mu + 3 * sigma.',
+          '3. В zScore и isOutlier верните (x - mu) / sigma и Math.abs(zScore(x, mu, sigma)) > 3.',
+          '4. Подберите minServers (сейчас 1 - красный хвост 503-ошибок!), чтобы отказов на графике стало < 1%.'
+        ],
+        starterCode: `function factorial(n) {
+  let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
+}
+
+function poissonProb(lambda, k) {
+  // TODO 1: формула (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k)
+  return 0;
+}
+
+function anomalyThreshold3Sigma(mu, sigma) {
+  // TODO 2: верхний порог нормы mu + 3 * sigma
+  return mu;
+}
+
+function zScore(x, mu, sigma) {
+  // TODO 3: (x - mu) / sigma
+  return 0;
+}
+
+function isOutlier(x, mu, sigma) {
+  // TODO 4: Math.abs(zScore(x, mu, sigma)) > 3
+  return false;
+}
+
+// TODO 5: увеличьте число серверов (1 сервер = 3 req/s), чтобы отказов 503 при λ=5 было < 1%
+const minServers = 1;`
       }
-    });
-    return mqtt;
+    },
+    '2': {
+      id: '2', name: 'КампусID', domain: 'Университет · Пропуск по лицу (152-ФЗ)',
+      summary: 'Камера турникета снимает студентов -> фото закрыто в Yandex S3 (Private, 152-ФЗ) -> Haar Cascade + Классификатор отличают своих от чужих -> Пуассон держит наплыв перед парой.',
+      modA: {
+        title: 'Модуль A · Облако и 152-ФЗ',
+        fileName: 'cloud.config.json + CloudStorageService.cs',
+        brief: [
+          '1. В JSON укажите "provider": "YandexCloudObjectStorage" и "acl": "Private" (защита биометрии по 152-ФЗ).',
+          '2. В JSON включите "useAzureEmulator": true для локальной отладки турникета.',
+          '3. В C# перенесите ключ в Environment.GetEnvironmentVariable("YC_SECRET_KEY") и сделайте уникальное имя key с studentId и timestamp.'
+        ],
+        starterJson: `{
+  "provider": "PublicShare",
+  "bucket": "campus-faces-152fz",
+  "acl": "PublicRead",
+  "useAzureEmulator": false
+}`,
+        starterCode: `public class CloudStorageService {
+  // TODO 1: вынесите секретный ключ в Environment.GetEnvironmentVariable("YC_SECRET_KEY")
+  private string secretKey = "YCAJ_CAMPUS_SECRET_007";
+
+  public string UploadFace(string studentId, byte[] frame) {
+    // TODO 2: добавьте studentId и timestamp, чтобы face.jpg не перезаписывался
+    string key = "face.jpg";
+    var acl = S3CannedACL.PublicRead; // TODO 3: закройте доступ по 152-ФЗ (Private)
+    return s3Client.PutObject("campus-faces-152fz", key, frame, acl);
+  }
+}`
+      },
+      modB: {
+        title: 'Модуль B · Распознавание лиц (Haar)',
+        fileName: 'CampusFacePipeline.cs',
+        samples: ['Кадр #1 (2 студента)', 'Кадр #2 (Студент + Чужой)', 'Кадр #3 (Толпа: 3 человека)'],
+        brief: [
+          '1. Подключите детектор лиц HaarObjectDetector (Accord.Vision).',
+          '2. Замените SearchMode = Single на Average (иначе на камере справа находит только 1 человека из толпы!).',
+          '3. Подключите классификатор Свой/Чужой (SupportVectorMachine / KNearestNeighbors), флаг Private (152-ФЗ) и Accuracy.'
+        ],
+        starterCode: `public class CampusFacePipeline {
+  public void ProcessTurnstile(Bitmap frame) {
+    // TODO 1: создайте детектор HaarObjectDetector и смените Single на Average (поиск всех лиц!)
+    var searchMode = ObjectDetectorSearchMode.Single;
+    var boxes = FindManual(frame);
+
+    // TODO 2: подключите классификатор SupportVectorMachine или KNearestNeighbors (Свой/Чужой)
+    var classifier = new OrdinaryLeastSquares();
+
+    // TODO 3: защитите биометрию (Private / 152-ФЗ) и выведите Accuracy
+    var privacy = "Public";
+    Console.WriteLine("Processed");
+  }
+}`
+      },
+      modC: {
+        title: 'Модуль C · Статистика наплыва (λ=8)',
+        fileName: 'SlaAnalyzer.js',
+        peakLambda: 8, capacityPerServer: 3, expectedMinServers: 5,
+        brief: [
+          '1. Реализуйте poissonProb(lambda, k) = (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k).',
+          '2. Реализуйте anomalyThreshold3Sigma(mu, sigma) = mu + 3 * sigma.',
+          '3. Реализуйте zScore(x, mu, sigma) и isOutlier(x, mu, sigma).',
+          '4. В 8:55 пиковый поток λ = 8 чел/сек! Подберите minServers (1 сервер = 3 чел/сек), чтобы отказов 503 стало < 1%.'
+        ],
+        starterCode: `function factorial(n) {
+  let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
+}
+
+function poissonProb(lambda, k) {
+  // TODO 1: (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k)
+  return 0;
+}
+
+function anomalyThreshold3Sigma(mu, sigma) {
+  // TODO 2: mu + 3 * sigma
+  return mu;
+}
+
+function zScore(x, mu, sigma) {
+  // TODO 3: (x - mu) / sigma
+  return 0;
+}
+
+function isOutlier(x, mu, sigma) {
+  // TODO 4: Math.abs(zScore(x, mu, sigma)) > 3
+  return false;
+}
+
+// TODO 5: при пике λ=8 подберите minServers (1 сервер = 3 чел/с), чтобы отказов было < 1%
+const minServers = 1;`
+      }
+    },
+    '3': {
+      id: '3', name: 'ДомАналитика', domain: 'Недвижимость · Оценка и антифрод',
+      summary: 'Объявления грузятся в Yandex S3 -> Регрессия оценивает цену, KMeans(3) делит сегменты, антиспам и zScore отсеивают фейки -> Пуассон держит трафик.',
+      modA: {
+        title: 'Модуль A · Облако и датасеты',
+        fileName: 'cloud.config.json + CloudStorageService.cs',
+        brief: [
+          '1. В JSON задайте "provider": "YandexCloudObjectStorage" и "acl": "Private".',
+          '2. В JSON включите "useAzureEmulator": true для локальной проверки выгрузок.',
+          '3. В C# уберите секретный ключ в Environment.GetEnvironmentVariable("YC_SECRET_KEY") и сделайте уникальное имя key с listingId и timestamp.'
+        ],
+        starterJson: `{
+  "provider": "CsvOnDesktop",
+  "bucket": "estate-analytics-ru",
+  "acl": "PublicRead",
+  "useAzureEmulator": false
+}`,
+        starterCode: `public class CloudStorageService {
+  // TODO 1: перенесите ключ в Environment.GetEnvironmentVariable("YC_SECRET_KEY")
+  private string secretKey = "YCAJ_ESTATE_LEAK_555";
+
+  public string UploadDataset(string listingId, byte[] csv) {
+    // TODO 2: добавьте listingId и timestamp, чтобы data.csv не перезаписывался
+    string key = "data.csv";
+    var acl = S3CannedACL.PublicRead; // TODO 3: смените на Private
+    return s3Client.PutObject("estate-analytics-ru", key, csv, acl);
+  }
+}`
+      },
+      modB: {
+        title: 'Модуль B · Регрессия + KMeans + Антифрод',
+        fileName: 'EstateAnalyticsPipeline.cs',
+        samples: ['Квартира 45 м² (Эконом)', 'Квартира 65 м² (Комфорт)', 'Квартира 85 м² (Бизнес)'],
+        brief: [
+          '1. Для прогноза цены замените KMeans на регрессию (MultipleLinearRegression или OrdinaryLeastSquares).',
+          '2. Для сегментации районов сделайте KMeans(3) (Эконом / Комфорт / Бизнес - смотрите раскраску точек справа!).',
+          '3. Включите текстовый антиспам (TFIDF / Tokenize) и фильтр выбросов 3σ (Outlier), чтобы 5 красных фейков не роняли линию цены!'
+        ],
+        starterCode: `public class EstateAnalyticsPipeline {
+  public void PredictAndSegment(double[][] X, double[] prices, string[] texts) {
+    // TODO 1: замените KMeans на регрессию (MultipleLinearRegression или OrdinaryLeastSquares)
+    var priceModel = new KMeans(1);
+
+    // TODO 2: сделайте 3 сегмента рынка через new KMeans(3)
+    var segments = new KMeans(1);
+
+    // TODO 3: добавьте анализ текстов (TFIDF / Tokenize) и фильтр выбросов Outlier (3σ)
+    var cleanTexts = texts;
+
+    // TODO 4: посчитайте метрику качества R2 (RSquared)
+    Console.WriteLine("Ready");
+  }
+}`
+      },
+      modC: {
+        title: 'Модуль C · Статистика и выбросы',
+        fileName: 'SlaAnalyzer.js',
+        peakLambda: 5, capacityPerServer: 3, expectedMinServers: 4,
+        brief: [
+          '1. Реализуйте poissonProb(lambda, k) = (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k).',
+          '2. Реализуйте anomalyThreshold3Sigma(mu, sigma) = mu + 3 * sigma.',
+          '3. Реализуйте zScore(x, mu, sigma) и isOutlier(x, mu, sigma) (защита от фейковых цен > 3σ).',
+          '4. Подберите minServers (1 сервер = 3 req/s), чтобы при пике λ = 5 отказов 503 стало < 1%.'
+        ],
+        starterCode: `function factorial(n) {
+  let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
+}
+
+function poissonProb(lambda, k) {
+  // TODO 1: (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k)
+  return 0;
+}
+
+function anomalyThreshold3Sigma(mu, sigma) {
+  // TODO 2: mu + 3 * sigma
+  return mu;
+}
+
+function zScore(x, mu, sigma) {
+  // TODO 3: (x - mu) / sigma
+  return 0;
+}
+
+function isOutlier(x, mu, sigma) {
+  // TODO 4: Math.abs(zScore(x, mu, sigma)) > 3
+  return false;
+}
+
+// TODO 5: подберите minServers при λ=5 (1 сервер = 3 req/s), чтобы отказов было < 1%
+const minServers = 1;`
+      }
+    }
+  };
+
+  /* ==================== UNIT-TEST RUNNERS (RETURN CHECKS + VIZ PARAMS + FIRST ERROR) ==================== */
+  function runModuleA(teamId, jsonText, csText) {
+    let cfg = null, jsonOk = false;
+    try { cfg = JSON.parse(jsonText); jsonOk = true; } catch (_) {}
+    const isYandex = !!(cfg && /yandex/i.test(String(cfg.provider || '')));
+    const isPrivate = !!(cfg && /^private$/i.test(String(cfg.acl || ''))) && /Private/i.test(csText) && !/PublicRead/i.test(csText);
+    const noHardcode = /GetEnvironmentVariable|Env/i.test(csText) && !/YCAJ_[A-Z0-9_]+/i.test(csText);
+    const uniqueKey = /(itemId|studentId|listingId|\$|Guid|timestamp)/i.test(csText) && !/key\s*=\s*"(photo\.jpg|face\.jpg|data\.csv)"/i.test(csText);
+    const useEmulator = !!(cfg && cfg.useAzureEmulator === true);
+
+    const checks = [
+      { name: 'Валидный JSON + провайдер YandexCloudObjectStorage', ok: jsonOk && isYandex, shortErr: !jsonOk ? 'Синтаксическая ошибка JSON' : 'Неверный провайдер (нужен YandexCloudObjectStorage)' },
+      { name: 'Права доступа Private (запрет PublicRead, 152-ФЗ)', ok: isPrivate, shortErr: 'ACL остался PublicRead - риск утечки данных!' },
+      { name: 'Секретный ключ вынесен в Environment (ENV)', ok: noHardcode, shortErr: 'Секретный ключ YCAJ зашит прямо в коде!' },
+      { name: 'Уникальное имя объекта в бакете (нет перезаписи)', ok: uniqueKey, shortErr: 'Файлы перезаписываются в одно имя (photo/face/data)' },
+      { name: 'Включён локальный Эмулятор Azure (useAzureEmulator: true)', ok: useEmulator, shortErr: 'Эмулятор Azure выключен - тесты идут в боевое облако!' }
+    ];
+    const viz = { jsonOk, isYandex, isPrivate, noHardcode, uniqueKey, useEmulator, team: String(teamId) };
+    return summarize(checks, viz);
   }
 
-  function onSyncStatus(fn) { statusFns.push(fn); ensureMqtt(); }
-  function onTeamModuleUpdate(fn) { moduleListeners.push(fn); ensureMqtt(); }
+  function runModuleB(teamId, code) {
+    const t = String(teamId);
+    const c = String(code || '');
+    let checks = [], viz = {};
+    if (t === '1') {
+      const hasMeanShift = /MeanShift/i.test(c);
+      const hasHaralick = /Haralick|GLCM/i.test(c);
+      const hasClassifier = /(KNearestNeighbors|SupportVectorMachine|MulticlassSupportVectorLearning|DecisionTree)/i.test(c) && !/new\s+OrdinaryLeastSquares/i.test(c);
+      const hasSplit = /(Split|trainX|testX)/i.test(c) && /Split/i.test(c);
+      const hasAccuracy = /(Accuracy|ConfusionMatrix)/i.test(c);
+      checks = [
+        { name: 'Предобработка изображения: сглаживание шума MeanShift', ok: hasMeanShift, shortErr: 'Не подключён MeanShift - блики дают шум!' },
+        { name: 'Извлечение признаков текстуры: Haralick (GLCM)', ok: hasHaralick, shortErr: 'Не подключён метод Haralick (GLCM) для текстур' },
+        { name: 'Выбран классификатор Accord.NET (убрана регрессия OLS)', ok: hasClassifier, shortErr: 'Стоит линейная регрессия вместо классификатора!' },
+        { name: 'Разделение выборки на обучение и тест (Split)', ok: hasSplit, shortErr: 'Нет разделения выборки train/test (Split)' },
+        { name: 'Расчёт метрики качества (Accuracy / ConfusionMatrix)', ok: hasAccuracy, shortErr: 'Не вычисляется точность Accuracy' }
+      ];
+      viz = { hasMeanShift, hasHaralick, hasClassifier, hasSplit, hasAccuracy };
+    } else if (t === '2') {
+      const hasHaar = /HaarObjectDetector/i.test(c);
+      const hasMultiFace = /Average|Default|Overlap/i.test(c) && !/ObjectDetectorSearchMode\.Single/i.test(c);
+      const hasClassifier = /(SupportVectorMachine|KNearestNeighbors|NaiveBayes)/i.test(c) && !/new\s+OrdinaryLeastSquares/i.test(c);
+      const hasPrivacy = /Private|152/i.test(c) && !/privacy\s*=\s*"Public"/i.test(c);
+      const hasMetric = /(Accuracy|ConfusionMatrix)/i.test(c);
+      checks = [
+        { name: 'Подключён каскад Хаара: HaarObjectDetector', ok: hasHaar, shortErr: 'Не подключён HaarObjectDetector' },
+        { name: 'Поиск нескольких лиц в толпе (Average вместо Single)', ok: hasMultiFace, shortErr: 'SearchMode = Single пропускает людей в толпе!' },
+        { name: 'Классификатор Свой/Чужой (убрана регрессия)', ok: hasClassifier, shortErr: 'Стоит регрессия вместо классификатора Свой/Чужой' },
+        { name: 'Соблюдение 152-ФЗ (Private доступ к биометрии)', ok: hasPrivacy, shortErr: 'Биометрия открыта как Public (нарушение 152-ФЗ!)' },
+        { name: 'Расчёт метрики качества (Accuracy)', ok: hasMetric, shortErr: 'Не считается метрика Accuracy' }
+      ];
+      viz = { hasHaar, hasMultiFace, hasClassifier, hasPrivacy, hasMetric };
+    } else {
+      const hasRegression = /(MultipleLinearRegression|OrdinaryLeastSquares)/i.test(c) && !/priceModel\s*=\s*new\s+KMeans/i.test(c);
+      const hasKMeans3 = /new\s+KMeans\s*\(\s*3\s*\)/i.test(c);
+      const hasTextFilter = /(TFIDF|BagOfWords|Tokenize|Spam)/i.test(c);
+      const hasOutlierGuard = /(Outlier|zScore|3\s*\*|sigma)/i.test(c);
+      const hasR2 = /(RSquared|R2|CoefficientOfDetermination)/i.test(c);
+      checks = [
+        { name: 'Прогноз цены через Регрессию (убран KMeans для цены)', ok: hasRegression, shortErr: 'Для цены стоит KMeans вместо линейной регрессии!' },
+        { name: 'Сегментация рынка на 3 кластера: new KMeans(3)', ok: hasKMeans3, shortErr: 'В сегментации KMeans(1) вместо 3 кластеров' },
+        { name: 'Анализ текстов объявлений (антиспам TFIDF / Tokenize)', ok: hasTextFilter, shortErr: 'Не включён текстовый антиспам (TFIDF/Tokenize)' },
+        { name: 'Фильтр ценовых выбросов (Outlier / правило 3σ)', ok: hasOutlierGuard, shortErr: 'Фейковые объявления не отфильтрованы (нет Outlier/3σ)' },
+        { name: 'Расчёт коэффициента детерминации R² (RSquared)', ok: hasR2, shortErr: 'Не вычисляется метрика качества R²' }
+      ];
+      viz = { hasRegression, hasKMeans3, hasTextFilter, hasOutlierGuard, hasR2 };
+    }
+    return summarize(checks, viz);
+  }
 
-  function sendQuizState(studentId, name, answersMap) {
-    ensureMqtt();
-    const payload = { type: 'quiz_state', studentId, name, answers: answersMap, sentAtMs: Date.now() };
-    lastQuiz = payload;
-    return mqtt ? mqtt.publish('quiz/' + studentId, payload, false) : false;
+  function runModuleC(teamId, jsCode) {
+    const t = TEAMS[String(teamId)] || TEAMS['1'];
+    const lam = t.modC.peakLambda, capPer = t.modC.capacityPerServer;
+    let fn = null, err = null;
+    try {
+      const wrapped = new Function(
+        jsCode + '\nreturn { poissonProb: typeof poissonProb==="function"?poissonProb:null, anomalyThreshold3Sigma: typeof anomalyThreshold3Sigma==="function"?anomalyThreshold3Sigma:null, zScore: typeof zScore==="function"?zScore:null, isOutlier: typeof isOutlier==="function"?isOutlier:null, minServers: typeof minServers!=="undefined"?Number(minServers):NaN };'
+      );
+      fn = wrapped();
+    } catch (e) { err = e.message; }
+
+    if (err || !fn) {
+      const checks = [
+        { name: 'Синтаксис SlaAnalyzer.js без ошибок: ' + (err || 'ошибка'), ok: false, shortErr: 'Синтаксическая ошибка JS: ' + (err || '') },
+        { name: 'Функция poissonProb(lambda, k)', ok: false },
+        { name: 'Порог нормального распределения 3σ', ok: false },
+        { name: 'Функции zScore и isOutlier', ok: false },
+        { name: 'Подбор minServers под SLA < 1%', ok: false }
+      ];
+      return summarize(checks, { lambda: lam, minServers: 1, capacityPerServer: capPer, threshold: 120, ok3Sigma: false });
+    }
+
+    let p0 = NaN, p2 = NaN;
+    try { p0 = Number(fn.poissonProb(2, 0)); p2 = Number(fn.poissonProb(2, 2)); } catch (_) {}
+    const okPois = Math.abs(p0 - 0.1353) < 0.004 && Math.abs(p2 - 0.2707) < 0.004;
+
+    let th = NaN;
+    try { th = Number(fn.anomalyThreshold3Sigma(120, 15)); } catch (_) {}
+    const ok3 = Math.abs(th - 165) < 0.01;
+
+    let zVal = NaN, out1 = false, out2 = true;
+    try { zVal = Number(fn.zScore(320, 200, 20)); out1 = Boolean(fn.isOutlier(320, 200, 20)); out2 = Boolean(fn.isOutlier(215, 200, 20)); } catch (_) {}
+    const okZ = Math.abs(zVal - 6) < 0.01 && out1 === true && out2 === false;
+
+    const srv = Number(fn.minServers);
+    let overload = 1;
+    if (okPois && Number.isFinite(srv) && srv >= 1) {
+      let sumOk = 0;
+      const cap = Math.floor(srv) * capPer;
+      for (let k = 0; k <= cap; k++) sumOk += Number(fn.poissonProb(lam, k));
+      overload = Math.max(0, 1 - sumOk);
+    }
+    const okSla = okPois && Number.isInteger(srv) && srv >= t.modC.expectedMinServers && srv <= t.modC.expectedMinServers + 2 && overload < 0.01;
+
+    const checks = [
+      { name: 'Код SlaAnalyzer.js исполняется без ошибок', ok: true },
+      { name: `poissonProb(2,0)=${isNaN(p0)?'?':p0.toFixed(4)}, poissonProb(2,2)=${isNaN(p2)?'?':p2.toFixed(4)}`, ok: okPois, shortErr: 'Неверная формула Пуассона poissonProb(lambda, k)' },
+      { name: `Порог 3σ: anomalyThreshold3Sigma(120,15)=${isNaN(th)?'?':th} мс (ожид. 165)`, ok: ok3, shortErr: 'Неверный порог 3σ (должно быть mu + 3 * sigma)' },
+      { name: `Выбросы: zScore(320,200,20)=${isNaN(zVal)?'?':zVal} и isOutlier корректен`, ok: okZ, shortErr: 'Ошибка в zScore или isOutlier (> 3)' },
+      { name: `SLA при λ=${lam}: minServers=${isNaN(srv)?'?':srv} (отказов ${(overload*100).toFixed(2)}% < 1%)`, ok: okSla, shortErr: `minServers=${isNaN(srv)?'?':srv} не держит нагрузку (503: ${(overload*100).toFixed(1)}% > 1%)!` }
+    ];
+    return summarize(checks, {
+      lambda: lam, minServers: Number.isFinite(srv) ? srv : 1, capacityPerServer: capPer,
+      threshold: Number.isFinite(th) ? th : 120, ok3Sigma: ok3, okPois,
+      poissonFn: okPois ? fn.poissonProb : null,
+      overloadPct: Number((overload * 100).toFixed(2))
+    });
+  }
+
+  function summarize(checks, viz) {
+    const passed = checks.filter(c => c.ok).length;
+    const firstFail = checks.find(c => !c.ok);
+    return { checks, passed, total: checks.length, allPass: passed === checks.length, firstError: firstFail ? (firstFail.shortErr || firstFail.name) : '', viz };
+  }
+
+  /* ==================== MQTT CLIENT ==================== */
+  const statusListeners = [];
+  const teamListeners = [];
+  let lastStatus = 'connecting';
+  let lastPublished = {};
+  const teamCache = { '1': {}, '2': {}, '3': {} };
+
+  const client = global.MqttSync ? global.MqttSync.createClient({
+    prefix: MQTT_PREFIX,
+    subscribe: MQTT_PREFIX + '/#',
+    onStatus: st => { lastStatus = st; statusListeners.forEach(fn => fn(st)); },
+    onMessage: (topic, payload) => {
+      try {
+        const msg = JSON.parse(payload);
+        if (msg.type === 'sync_req') {
+          Object.entries(lastPublished).forEach(([sub, data]) => client.publish(sub, data));
+        } else if (msg.type === 'module_progress' && msg.team && msg.mod) {
+          if (!teamCache[String(msg.team)]) teamCache[String(msg.team)] = {};
+          teamCache[String(msg.team)][msg.mod] = msg;
+          teamListeners.forEach(fn => fn(teamCache));
+        }
+      } catch (_) {}
+    }
+  }) : null;
+
+  function pub(subTopic, obj) {
+    lastPublished[subTopic] = obj;
+    if (client) client.publish(subTopic, obj);
+  }
+
+  function nowTime() {
+    return new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function sendQuizProgress(studentId, name, answers) {
+    const entry = { type: 'quiz_state', studentId, name: String(name || '').trim(), answers, updatedAt: nowTime() };
+    pub('quiz/' + studentId, entry);
+    return entry;
   }
 
   function sendModuleProgress(payload) {
-    ensureMqtt();
+    const cleanViz = Object.assign({}, payload.viz || {});
+    delete cleanViz.poissonFn; // functions are not JSON serializable
     const entry = {
       type: 'module_progress',
-      updatedAt: new Date().toLocaleTimeString('ru-RU', { hour12: false }),
-      sentAtMs: Date.now(),
-      ...payload
+      team: String(payload.team),
+      mod: String(payload.mod),
+      author: String(payload.author || 'Студент').trim(),
+      attempt: Number(payload.attempt || 1),
+      passed: Number(payload.passed || 0),
+      total: Number(payload.total || 5),
+      firstError: String(payload.firstError || ''),
+      checks: (payload.checks || []).map(c => ({ name: c.name, ok: !!c.ok })),
+      fileName: payload.fileName || '',
+      starterCode: payload.starterCode || '',
+      editedCode: payload.editedCode || '',
+      viz: cleanViz,
+      submitted: !!payload.submitted,
+      updatedAt: nowTime()
     };
-    lastModule = entry;
-    return { sentNow: mqtt ? mqtt.publish(`mod/${entry.team}/${entry.mod}`, entry, false) : false, entry };
+    if (!teamCache[entry.team]) teamCache[entry.team] = {};
+    teamCache[entry.team][entry.mod] = entry;
+    teamListeners.forEach(fn => fn(teamCache));
+    pub('mod/' + entry.team + '/' + entry.mod, entry);
+    return entry;
   }
 
-  function sendReflection(payload) {
-    ensureMqtt();
-    const entry = {
-      type: 'reflection',
-      updatedAt: new Date().toLocaleTimeString('ru-RU', { hour12: false }),
-      sentAtMs: Date.now(),
-      ...payload
-    };
-    lastRefl = entry;
-    return { sentNow: mqtt ? mqtt.publish('refl/' + entry.studentId, entry, false) : false, entry };
+  function sendReflection(data) {
+    const entry = Object.assign({ type: 'reflection', updatedAt: nowTime() }, data);
+    pub('refl/' + entry.studentId, entry);
+    return { entry };
   }
 
-  // PetCloud warmup state
-  function loadState() {
-    try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch (_) {}
-    return {
-      dbUsedGb: 412.6, dbTotalGb: 418.0, billingRub: 142850, uploads: 8412,
-      rps: [24, 28, 34, 88, 95, 42, 26, 35, 92, 97, 68, 29, 36, 86, 40, 30, 94, 61, 28, 35],
-      logs: [
-        '[ERROR] PostgreSQL dog_photos (BYTEA): диск заполнен на 98.7%, запись 4820 мс',
-        '[WARN]  PetModel.cs: используется OrdinaryLeastSquares -> выход 2.37148',
-        '[WARN]  deploy.env: ENVIRONMENT=PRODUCTION, USE_AZURE_EMULATOR=false (142 850 ₽)',
-        '[ERROR] Gateway: 503 Service Unavailable - всплеск трафика превысил средний лимит'
-      ]
-    };
-  }
-  function saveState(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (_) {} }
-
-  function petPredict(photoName) {
-    return new Promise(resolve => {
-      const delay = 1300 + Math.floor(Math.random() * 1000);
-      setTimeout(() => {
-        const s = loadState();
-        s.dbUsedGb = Math.min(417.9, +(s.dbUsedGb + 0.09).toFixed(2));
-        s.uploads++; s.billingRub += 130;
-        const ts = new Date().toLocaleTimeString('ru-RU', { hour12: false });
-        if (Math.random() < 0.3) {
-          s.logs.unshift(`[${ts}] [ERROR] 503 Service Unavailable (${photoName}, ${delay} мс)`);
-          if (s.logs.length > 20) s.logs.pop();
-          saveState(s);
-          resolve({ status: 503, data: { error: '503 Service Unavailable - сервер не выдержал всплеск запросов', latencyMs: delay } });
-          return;
-        }
-        const val = +(Math.random() * 4.5 - 0.8).toFixed(5);
-        s.logs.unshift(`[${ts}] [WARN]  INSERT dog_photos (${photoName}) -> OrdinaryLeastSquares => ${val} (${delay} мс)`);
-        if (s.logs.length > 20) s.logs.pop();
-        saveState(s);
-        resolve({ status: 200, data: { photoName, predictedBreed: val, storage: `PostgreSQL :: dog_photos #${s.uploads}`, latencyMs: delay } });
-      }, delay);
-    });
-  }
-
-  return {
-    MQTT_PREFIX, QUIZ_QUESTIONS,
-    onSyncStatus, onTeamModuleUpdate,
-    sendQuizState, sendModuleProgress, sendReflection,
-    loadState, petPredict
+  global.VektorEngine = {
+    MQTT_PREFIX, PORTAL_URL, QUIZ_QUESTIONS, TEAMS,
+    runModuleA, runModuleB, runModuleC,
+    sendQuizProgress, sendModuleProgress, sendReflection,
+    onSyncStatus: fn => { statusListeners.push(fn); fn(lastStatus); },
+    onTeamUpdate: fn => { teamListeners.push(fn); fn(teamCache); },
+    getTeamCache: () => teamCache
   };
-})();
+})(window);

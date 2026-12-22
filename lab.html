@@ -3,103 +3,113 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VektorCloud IDE — 3-модульный командный проект</title>
+<title>VektorCloud IDE - Рабочее место команды</title>
 <style>
   :root {
-    --bg: #f5f7fa; --surface: #ffffff; --ink: #0f172a; --muted: #526071;
+    --bg: #f6f8fb; --surface: #ffffff; --ink: #0f172a; --muted: #526071;
     --line: #e2e8f0; --brand: #1d4ed8; --brand-soft: #eff6ff;
     --green: #059669; --green-bg: #ecfdf5; --red: #dc2626; --red-bg: #fef2f2;
+    --amber: #b45309; --amber-bg: #fffbeb;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 60px; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 56px; }
 
   header { background: #0f172a; color: #fff; position: sticky; top: 0; z-index: 40; }
-  .nav { max-width: 1140px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .brand { font-weight: 800; font-size: 15.5px; color: #fff; text-decoration: none; }
-  .links { display: flex; gap: 6px; }
-  .lnk { text-decoration: none; font-size: 12.5px; font-weight: 600; color: #cbd5e1; padding: 6px 10px; border-radius: 7px; border: 1px solid #334155; white-space: nowrap; }
+  .nav { max-width: 1180px; margin: 0 auto; padding: 0 18px; height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand { font-weight: 800; font-size: 15px; color: #fff; text-decoration: none; }
+  .nav-links { display: flex; gap: 6px; }
+  .lnk { color: #cbd5e1; text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 5px 10px; border: 1px solid #334155; border-radius: 7px; }
+  .lnk:hover { background: #1e293b; color: #fff; }
 
-  main { max-width: 1140px; margin: 20px auto 0; padding: 0 16px; }
+  main { max-width: 1180px; margin: 18px auto 0; padding: 0 18px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
+  .kicker { font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--brand); margin-bottom: 5px; display: block; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #e2e8f0; color: var(--muted); }
+  .pill.ok { background: var(--green-bg); color: #065f46; }
+  .pill.warn { background: var(--amber-bg); color: var(--amber); }
 
-  .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-  h1 { font-size: 22px; font-weight: 800; }
-  .conn { font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #e2e8f0; color: var(--muted); }
-  .conn.ok { background: var(--green-bg); color: #065f46; }
+  /* LOGIN GATE */
+  .login-wrap { max-width: 680px; margin: 28px auto; }
+  .login-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .login-sub { font-size: 14.5px; color: var(--muted); margin-bottom: 18px; }
+  label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  input.inp, select.inp { width: 100%; border: 1.5px solid var(--line); border-radius: 9px; padding: 11px 13px; font-size: 15px; font-family: inherit; background: #fff; color: var(--ink); margin-bottom: 14px; }
+  input.inp:focus, select.inp:focus { outline: none; border-color: var(--brand); }
 
-  /* Selector Bar: Team + Student Name */
-  .setup-strip {
-    display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; margin-bottom: 14px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+  .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 660px) { .role-grid { grid-template-columns: 1fr; } }
+  .role-card {
+    cursor: pointer; border: 2px solid var(--line); border-radius: 11px; padding: 14px; background: #fafbfc; transition: .15s; text-align: left;
   }
-  @media (max-width: 720px) { .setup-strip { grid-template-columns: 1fr; } }
-  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 5px; }
-  select, input[type="text"] {
-    width: 100%; padding: 9px 11px; font-size: 14px; color: var(--ink);
-    border: 1px solid var(--line); border-radius: 8px; background: #fff;
-  }
+  .role-card:hover { border-color: #93c5fd; background: #fff; }
+  .role-card.sel { border-color: var(--brand); background: var(--brand-soft); }
+  .role-card strong { display: block; font-size: 14.5px; margin-bottom: 4px; color: var(--ink); }
+  .role-card span { font-size: 12.5px; color: var(--muted); line-height: 1.4; display: block; }
 
-  /* 3-Module Integration Bar (Team sees each other's live progress!) */
-  .mod-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-  @media (max-width: 720px) { .mod-tabs { grid-template-columns: 1fr; } }
-  .mod-tab {
-    cursor: pointer; border: 1.5px solid var(--line); background: #fff; border-radius: 11px;
-    padding: 13px 15px; text-align: left; transition: all .15s;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }
-  .mod-tab.active { border-color: var(--brand); background: var(--brand-soft); }
-  .mod-tab span.k { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--brand); display: block; }
-  .mod-tab strong { font-size: 14.5px; color: var(--ink); display: block; }
-  .m-pill { font-family: var(--mono); font-size: 11.5px; font-weight: 800; padding: 4px 8px; border-radius: 6px; background: #f1f5f9; color: var(--muted); white-space: nowrap; }
-  .m-pill.ok { background: var(--green-bg); color: #065f46; }
+  .btn { cursor: pointer; border: none; border-radius: 9px; padding: 12px 18px; font-size: 14.5px; font-weight: 700; font-family: inherit; transition: .15s; }
+  .btn-blue { background: var(--brand); color: #fff; }
+  .btn-blue:hover { background: #1e40af; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:hover { background: #047857; }
+  .btn-ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); padding: 6px 12px; font-size: 12.5px; }
+  .btn-ghost:hover { background: #f1f5f9; }
+  .err-inline { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 8px; display: none; }
 
-  .ide-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; align-items: start; }
-  @media (max-width: 880px) { .ide-grid { grid-template-columns: 1fr; } }
+  /* WORKSPACE */
+  #workspace { display: none; }
+  .ws-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .team-strip { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: center; }
+  @media (max-width: 820px) { .team-strip { grid-template-columns: 1fr; } }
+  .ts-pill { border: 1px solid var(--line); background: #f8fafc; border-radius: 9px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .ts-pill.mine { border-color: var(--brand); background: var(--brand-soft); }
+  .ts-pill.done { border-color: #a7f3d0; background: var(--green-bg); }
 
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
-  .kicker { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: .05em; display: block; margin-bottom: 6px; }
-  .task-list { padding-left: 18px; font-size: 13.5px; color: var(--ink); line-height: 1.55; }
-  .task-list li { margin-bottom: 4px; }
+  .cross-box { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .cross-box.open { display: block; }
+  .cross-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+  @media (max-width: 820px) { .cross-grid { grid-template-columns: 1fr; } }
+  .cross-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-size: 12.5px; }
 
-  .ed-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .ed-file { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .ide-grid { display: grid; grid-template-columns: 1.06fr 0.94fr; gap: 14px; align-items: start; }
+  @media (max-width: 920px) { .ide-grid { grid-template-columns: 1fr; } }
+
+  .brief-list { list-style: none; font-size: 13.5px; color: var(--ink); }
+  .brief-list li { padding: 4px 0; }
+
   textarea.code-ed {
-    width: 100%; padding: 13px 14px; border-radius: 9px;
-    background: #0f172a; color: #e2e8f0; border: 1px solid #1e293b;
-    font-family: var(--mono); font-size: 12.8px; line-height: 1.55;
-    resize: vertical; tab-size: 2;
+    width: 100%; font-family: var(--mono); font-size: 12.5px; line-height: 1.5;
+    background: #0f172a; color: #e2e8f0; border: 1.5px solid #1e293b; border-radius: 9px;
+    padding: 12px 14px; resize: vertical; tab-size: 2;
   }
+  textarea.code-ed:focus { outline: none; border-color: #3b82f6; }
 
-  .term-wrap { background: #0f172a; color: #e2e8f0; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; }
-  .term-bar { background: #1e293b; padding: 9px 14px; font-family: var(--mono); font-size: 12px; color: #94a3b8; display: flex; justify-content: space-between; }
-  .term-body { padding: 14px 15px; font-family: var(--mono); font-size: 12px; line-height: 1.65; min-height: 250px; white-space: pre-wrap; }
+  .viz-wrap { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0f172a; }
+  .viz-head { background: #f8fafc; padding: 9px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .sample-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+  .s-btn { cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 6px; }
+  .s-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  canvas.viz-canvas { width: 100%; height: auto; display: block; }
+
+  .term { background: #0b1120; color: #e2e8f0; border-radius: 10px; overflow: hidden; margin-top: 12px; }
+  .term-head { background: #1e293b; padding: 7px 12px; font-family: var(--mono); font-size: 11.5px; color: #94a3b8; display: flex; justify-content: space-between; }
+  .term-body { padding: 11px 13px; font-family: var(--mono); font-size: 11.8px; line-height: 1.5; min-height: 145px; white-space: pre-wrap; }
   .t-ok { color: #34d399; }
   .t-err { color: #f87171; }
-  .t-cmd { color: #93c5fd; font-weight: 700; }
-  .t-dim { color: #94a3b8; }
+  .t-cmd { color: #60a5fa; }
 
-  .btn { cursor: pointer; border: none; border-radius: 8px; padding: 11px 16px; font-size: 14px; font-weight: 700; background: var(--brand); color: #fff; }
-  .btn:hover { background: #1e40af; }
-  .btn-green { background: var(--green); }
-  .btn-green:hover { background: #047857; }
-  .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); padding: 4px 10px; font-size: 12px; }
-  .btn-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-
-  .sim-box { display: none; margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-  .sim-box.show { display: block; }
-  canvas.sim-canvas { width: 100%; height: 150px; display: block; background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; }
-  .sim-stats { font-family: var(--mono); font-size: 12px; color: var(--ink); margin-top: 8px; }
-
-  .done-msg { display: none; margin-top: 10px; padding: 11px 13px; border-radius: 8px; background: var(--green-bg); border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; font-weight: 600; }
-  .done-msg.show { display: block; }
+  .act-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .status-box { margin-top: 10px; padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; display: none; }
+  .status-box.ok { display: block; background: var(--green-bg); border: 1px solid #a7f3d0; color: #065f46; }
+  .status-box.warn { display: block; background: var(--amber-bg); border: 1px solid #fde68a; color: var(--amber); }
 </style>
 </head>
 <body>
 
 <header>
   <div class="nav">
-    <a class="brand" href="./">VektorCloud IDE · Командный проект</a>
-    <div class="links">
+    <a class="brand" href="./">VektorCloud IDE</a>
+    <div class="nav-links">
       <a class="lnk" href="./">PetCloud</a>
       <a class="lnk" href="./quiz.html">Тест (8)</a>
       <a class="lnk" href="./reflect.html">Рефлексия</a>
@@ -108,559 +118,365 @@
 </header>
 
 <main>
-  <div class="top-bar">
-    <h1>Сборка 3-модульного облачного ИИ-сервиса</h1>
-    <span class="conn" id="connPill">Подключение...</span>
-  </div>
+  <!-- ==================== STEP 1: PERSONAL ROLE LOGIN GATE ==================== -->
+  <section id="loginGate" class="login-wrap">
+    <div class="card" style="padding: 26px 28px">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+        <span class="kicker" id="gateKicker" style="margin:0">Стенд лабораторной работы</span>
+        <span class="pill" id="connPillLogin">Подключение...</span>
+      </div>
+      <h1 class="login-title" id="gateTitle">Вход в рабочее пространство команды</h1>
+      <p class="login-sub" id="gateSub">Укажите свою фамилию и выберите закреплённый за вами модуль. После входа откроется только ваше рабочее задание и живая визуализация.</p>
 
-  <div class="setup-strip">
-    <div>
-      <label for="teamSel">Ваша команда (общий проект)</label>
-      <select id="teamSel" onchange="onContextChange()">
-        <option value="1">Команда 1 - МеталлКонтроль (Завод: контроль брака)</option>
-        <option value="2">Команда 2 - КампусID (Университет: пропуск по лицу)</option>
-        <option value="3">Команда 3 - ДомАналитика (Недвижимость: цена и сегменты)</option>
-      </select>
-    </div>
-    <div>
-      <label for="authorIn">Ваша Фамилия и Имя (ответственный за модуль)</label>
-      <input type="text" id="authorIn" placeholder="Например: Иванов Алексей" />
-    </div>
-  </div>
-
-  <!-- 3 Equal Modules Bar -->
-  <div class="mod-tabs">
-    <button class="mod-tab active" id="tabA" onclick="pickMod('A')">
-      <div><span class="k">МОДУЛЬ A · ОБЛАКО</span><strong>JSON-конфиг + C# S3</strong></div>
-      <span class="m-pill" id="pillA">0 / 5</span>
-    </button>
-    <button class="mod-tab" id="tabB" onclick="pickMod('B')">
-      <div><span class="k">МОДУЛЬ B · ACCORD.NET</span><strong>C# ML / CV Пайплайн</strong></div>
-      <span class="m-pill" id="pillB">0 / 5</span>
-    </button>
-    <button class="mod-tab" id="tabC" onclick="pickMod('C')">
-      <div><span class="k">МОДУЛЬ C · СТАТИСТИКА</span><strong>Пуассон, 3σ и симуляция</strong></div>
-      <span class="m-pill" id="pillC">0 / 5</span>
-    </button>
-  </div>
-
-  <div class="ide-grid">
-    <!-- LEFT: TASK BRIEF + CODE EDITORS -->
-    <div>
-      <div class="card">
-        <span class="kicker" id="briefTag">Техническое задание модуля</span>
-        <ol class="task-list" id="briefList"></ol>
+      <div id="teamPickWrap">
+        <label class="fld" for="gateTeamSel">Ваша команда</label>
+        <select class="inp" id="gateTeamSel" onchange="updateGateHeader()">
+          <option value="1">Команда 1 · МеталлКонтроль (Завод · Контроль брака)</option>
+          <option value="2">Команда 2 · КампусID (Вуз · Пропуск по лицу 152-ФЗ)</option>
+          <option value="3">Команда 3 · ДомАналитика (Недвижимость · Оценка и антифрод)</option>
+        </select>
       </div>
 
-      <!-- Primary Editor (JSON for Mod A, hidden for B/C) -->
-      <div class="card" id="jsonCard">
-        <div class="ed-head">
-          <span class="ed-file">cloud.config.json</span>
-          <button class="btn btn-outline" onclick="resetCurrent()">Сбросить исходник</button>
+      <label class="fld" for="gateNameInp">Ваша фамилия и имя</label>
+      <input class="inp" id="gateNameInp" type="text" placeholder="Например: Иванов Алексей" />
+
+      <label class="fld">Выберите вашу роль (1 модуль на участника)</label>
+      <div class="role-grid">
+        <button type="button" class="role-card sel" id="roleA" onclick="pickRole('A')">
+          <span class="kicker" style="margin-bottom:3px">Модуль A</span>
+          <strong>Облако и доступ</strong>
+          <span>Yandex Object Storage, 152-ФЗ, Эмулятор Azure + живая схема облака.</span>
+        </button>
+        <button type="button" class="role-card" id="roleB" onclick="pickRole('B')">
+          <span class="kicker" style="margin-bottom:3px">Модуль B</span>
+          <strong>ИИ и Зрение</strong>
+          <span>Пайплайн Accord.NET + живой анализ фото / кластеров на экране.</span>
+        </button>
+        <button type="button" class="role-card" id="roleC" onclick="pickRole('C')">
+          <span class="kicker" style="margin-bottom:3px">Модуль C</span>
+          <strong>Статистика и SLA</strong>
+          <span>Формула Пуассона, 3σ и живые графики нагрузки серверов.</span>
+        </button>
+      </div>
+
+      <button class="btn btn-blue" style="width:100%" onclick="enterWorkspace()">Войти в рабочее пространство</button>
+      <div class="err-inline" id="gateErr">Введите фамилию и имя, чтобы преподаватель видел автора модуля на экране.</div>
+    </div>
+  </section>
+
+  <!-- ==================== STEP 2: FOCUSED PERSONAL WORKSPACE ==================== -->
+  <section id="workspace">
+    <div class="ws-top">
+      <div>
+        <span class="kicker" id="wsTeamKicker" style="margin-bottom:2px">Команда 1 · МеталлКонтроль</span>
+        <h1 style="font-size:21px; font-weight:800" id="wsModTitle">Модуль A · Облако и безопасность</h1>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+        <span class="pill" id="wsAuthorBadge">Иванов</span>
+        <span class="pill" id="connPillWs">Подключение...</span>
+        <button class="btn-ghost" onclick="leaveWorkspace()">Сменить роль</button>
+      </div>
+    </div>
+
+    <!-- LIVE TEAM INTEGRATION BAR (CROSS-LEARNING) -->
+    <div class="card" style="padding:12px 16px">
+      <div class="team-strip">
+        <div class="ts-pill" id="tsA"><span><strong>Модуль A</strong> · Облако</span><span class="pill" id="tsAScore">0 / 5</span></div>
+        <div class="ts-pill" id="tsB"><span><strong>Модуль B</strong> · ИИ / Зрение</span><span class="pill" id="tsBScore">0 / 5</span></div>
+        <div class="ts-pill" id="tsC"><span><strong>Модуль C</strong> · Статистика</span><span class="pill" id="tsCScore">0 / 5</span></div>
+        <button class="btn-ghost" onclick="toggleCrossBox()" id="crossBtn">Общая схема команды</button>
+      </div>
+      <div class="cross-box" id="crossBox">
+        <div style="font-size:13px; color:var(--muted)" id="crossSummary"></div>
+        <div class="cross-grid" id="crossGrid"></div>
+      </div>
+    </div>
+
+    <!-- MAIN 2-COLUMN IDE + LIVE VISUALIZATION -->
+    <div class="ide-grid">
+      <!-- LEFT: TASK + HALF-READY CODE EDITOR -->
+      <div>
+        <div class="card">
+          <span class="kicker" id="briefKicker">Ваше задание</span>
+          <ul class="brief-list" id="briefList"></ul>
         </div>
-        <textarea class="code-ed" id="jsonEd" rows="10" spellcheck="false"></textarea>
+
+        <div class="card" id="jsonCard" style="display:none">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+            <strong style="font-family:var(--mono); font-size:13px">cloud.config.json</strong>
+            <button class="btn-ghost" onclick="resetStarter()">Сбросить</button>
+          </div>
+          <textarea class="code-ed" id="jsonEditor" rows="7" spellcheck="false"></textarea>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+            <strong style="font-family:var(--mono); font-size:13px" id="codeFileLbl">Code.cs</strong>
+            <button class="btn-ghost" onclick="resetStarter()">Сбросить исходник</button>
+          </div>
+          <textarea class="code-ed" id="codeEditor" rows="16" spellcheck="false"></textarea>
+        </div>
       </div>
 
-      <!-- Main Code Editor -->
-      <div class="card">
-        <div class="ed-head">
-          <span class="ed-file" id="codeFileName">CloudStorageService.cs</span>
-          <button class="btn btn-outline" onclick="resetCurrent()">Сбросить исходник</button>
+      <!-- RIGHT: LIVE VISUALIZATION CANVAS + VEKTOR-CLI TERMINAL -->
+      <div>
+        <div class="card" style="padding:14px">
+          <div class="viz-wrap">
+            <div class="viz-head">
+              <strong style="font-size:12.5px; color:var(--ink)" id="vizTitle">Живая визуализация работы модуля</strong>
+              <div class="sample-btns" id="sampleBtns" style="display:none"></div>
+            </div>
+            <canvas id="liveCanvas" class="viz-canvas" width="520" height="225"></canvas>
+          </div>
+
+          <div class="term">
+            <div class="term-head">
+              <span id="termTitle">vektor-cli · автотесты</span>
+              <span id="termScore">Попыток: 0 · 0 / 5</span>
+            </div>
+            <div class="term-body" id="termBody"><span class="t-cmd">$ vektor-cli ready</span>
+Внесите правки в код слева по меткам // TODO и нажмите "Проверить тесты".
+Картинка и графики выше обновятся сразу по вашему коду!</div>
+          </div>
+
+          <div class="act-row">
+            <button class="btn btn-green" id="runTestsBtn" onclick="runTests(false)">▶ Проверить тесты</button>
+            <button class="btn btn-blue" id="pushModBtn" onclick="runTests(true)">Сдать модуль в сборку</button>
+          </div>
+          <div class="status-box" id="statusBox"></div>
         </div>
-        <textarea class="code-ed" id="codeEd" rows="16" spellcheck="false"></textarea>
       </div>
     </div>
-
-    <!-- RIGHT: LIVE TERMINAL + POISSON SIMULATION (FOR MOD C) -->
-    <div>
-      <div class="term-wrap">
-        <div class="term-bar">
-          <span id="termTitle">vektor-cli · Модуль A</span>
-          <span id="termScore">0 / 5 PASS</span>
-        </div>
-        <div class="term-body" id="termBody"><span class="t-dim">Отредактируйте код слева и нажмите "▶ Запустить юнит-тесты".</span></div>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn btn-green" style="flex:1" onclick="runTests(false)">▶ Запустить юнит-тесты</button>
-        <button class="btn" style="flex:1" onclick="runTests(true)">Сдать модуль в сборку</button>
-      </div>
-      <div class="done-msg" id="doneMsg"></div>
-
-      <!-- Live Histogram for Module C (echoes WinForms labs!) -->
-      <div class="sim-box" id="simBox">
-        <span class="kicker">Симуляция 1000 секунд потока (по вашей функции poissonProb)</span>
-        <canvas class="sim-canvas" id="simCanvas"></canvas>
-        <div class="sim-stats" id="simStats">Запустите тесты Модуля C, чтобы построить распределение и рассчитать долю отказов 503.</div>
-      </div>
-    </div>
-  </div>
+  </section>
 </main>
 
 <script src="./mqtt-sync.js"></script>
+<script src="./viz.js"></script>
 <script src="./engine.js"></script>
 <script>
-  let curTeam = '1';
+  const urlParams = new URLSearchParams(location.search);
+  const lockedTeam = ['1', '2', '3'].includes(urlParams.get('team')) ? urlParams.get('team') : null;
+
+  let curTeam = lockedTeam || '1';
   let curMod = 'A';
-  const teamProgress = {
-    '1': { A: 0, B: 0, C: 0 },
-    '2': { A: 0, B: 0, C: 0 },
-    '3': { A: 0, B: 0, C: 0 }
-  };
+  let curAuthor = '';
+  let sampleIdx = 0;
+  let attempts = 0;
+
+  if (lockedTeam) {
+    document.getElementById('teamPickWrap').style.display = 'none';
+    document.getElementById('gateTeamSel').value = lockedTeam;
+  }
+  updateGateHeader();
+
+  function updateGateHeader() {
+    curTeam = lockedTeam || document.getElementById('gateTeamSel').value;
+    const t = VektorEngine.TEAMS[curTeam];
+    document.getElementById('gateKicker').textContent = `Команда ${t.id} · ${t.domain}`;
+    document.getElementById('gateTitle').textContent = `Стенд команды "${t.name}"`;
+  }
+
+  function pickRole(m) {
+    curMod = m;
+    ['A', 'B', 'C'].forEach(k => document.getElementById('role' + k).classList.toggle('sel', k === m));
+  }
 
   VektorEngine.onSyncStatus(st => {
-    const p = document.getElementById('connPill');
-    if (st === 'connected') { p.textContent = 'Связь с командой и доской ●'; p.className = 'conn ok'; }
-    else { p.textContent = 'Подключение...'; p.className = 'conn'; }
-  });
-
-  // Live peer progress inside the same team!
-  VektorEngine.onTeamModuleUpdate(m => {
-    if (m.team && m.mod && teamProgress[String(m.team)]) {
-      teamProgress[String(m.team)][m.mod] = m.passed;
-      renderPills();
-    }
-  });
-
-  function renderPills() {
-    ['A', 'B', 'C'].forEach(k => {
-      const p = teamProgress[curTeam][k] || 0;
-      const el = document.getElementById('pill' + k);
-      el.textContent = `${p} / 5`;
-      el.className = 'm-pill' + (p === 5 ? ' ok' : '');
+    const ok = st === 'connected';
+    ['connPillLogin', 'connPillWs'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = ok ? 'Связь с экраном ●' : 'Подключение...';
+      el.className = 'pill ' + (ok ? 'ok' : '');
     });
-  }
+  });
 
-  /* ==================== MODULE DEFINITIONS (3 TEAMS x 3 EQUAL MODULES) ==================== */
-  const BUCKETS = { '1': 'factory-defect-photos', '2': 'campus-faces-private', '3': 'estate-listings-media' };
-  const TEAM_TITLES = { '1': 'МеталлКонтроль (Завод)', '2': 'КампусID (Университет)', '3': 'ДомАналитика (Недвижимость)' };
-
-  function getModA(team) {
-    const bucket = BUCKETS[team];
-    return {
-      fileName: 'CloudStorageService.cs',
-      hasJson: true,
-      brief: [
-        'В cloud.config.json переведите хранилище на "YandexObjectStorage", закройте ACL ("private"), включите локальный эмулятор (useLocalEmulator: true), ограничьте maxFileSizeMb <= 10 и укажите SaaS-отчётность ("GoogleDocs+Prezi" или "OfficeCloud+Prezi").',
-        'В CloudStorageService.cs уберите зашитый ключ доступа - читайте его из Environment.GetEnvironmentVariable("YC_SECRET_KEY").',
-        'Исправьте коллизию имён: формируйте уникальный ключ с itemId и временем (DateTime.UtcNow.Ticks или Guid).',
-        'Добавьте валидацию размера (если sizeMb > maxFileSizeMb - выбрасывать ArgumentException) и ветку отладки через AzureStorageEmulator при isDev == true.'
-      ],
-      starterJson: `{
-  "storageProvider": "PostgreSQL_BLOB",
-  "bucketName": "${bucket}",
-  "acl": "public-read",
-  "useLocalEmulator": false,
-  "maxFileSizeMb": 500,
-  "saasReporting": "none"
-}`,
-      starterCode: `public class CloudStorageService
-{
-    private readonly string secretKey = "YCAJE-SUPER-SECRET-12345";
-
-    public string BuildObjectKey(string folder, int itemId)
-    {
-        return "upload.jpg";
-    }
-
-    public string Upload(Stream file, int itemId, double sizeMb, bool isDev)
-    {
-        // TODO: проверить sizeMb > 10 и переключить на AzureStorageEmulator при isDev
-        var req = new PutObjectRequest {
-            BucketName = "${bucket}",
-            Key = BuildObjectKey("data", itemId),
-            CannedACL = S3CannedACL.PublicRead,
-            InputStream = file
-        };
-        s3Client.PutObject(req);
-        return req.Key;
-    }
-}`,
-      run: (jsonText, code) => {
-        let cfg = null, jsonOk = false;
-        try { cfg = JSON.parse(jsonText); jsonOk = true; } catch (_) {}
-        const l = code.toLowerCase();
-        return [
-          {
-            name: 'JSON валиден: YandexObjectStorage + acl="private" + maxFileSizeMb <= 10',
-            ok: jsonOk && /yandex/i.test(cfg.storageProvider || '') && /^private$/i.test(cfg.acl || '') && Number(cfg.maxFileSizeMb) > 0 && Number(cfg.maxFileSizeMb) <= 10,
-            tip: 'Проверьте синтаксис JSON, storageProvider="YandexObjectStorage", acl="private", maxFileSizeMb <= 10'
-          },
-          {
-            name: 'Конфиг отладки и SaaS: useLocalEmulator=true + Google/Office/Prezi',
-            ok: jsonOk && cfg.useLocalEmulator === true && /(google|office|prezi)/i.test(cfg.saasReporting || ''),
-            tip: 'Установите "useLocalEmulator": true и укажите "GoogleDocs+Prezi" или "OfficeCloud+Prezi"'
-          },
-          {
-            name: 'Безопасность C#: ключ вынесен в Environment.GetEnvironmentVariable, ACL Private',
-            ok: !/ycaje-super-secret/i.test(l) && /getenvironmentvariable/i.test(l) && /s3cannedacl\.private/i.test(l) && !/publicread/i.test(l),
-            tip: 'Удалите зашитый ключ, используйте Environment.GetEnvironmentVariable(...) и S3CannedACL.Private'
-          },
-          {
-            name: 'Уникальный ключ объекта в BuildObjectKey (itemId + время/Guid)',
-            ok: !/return\s+"upload\.jpg"/i.test(l) && /itemid/i.test(l) && /(ticks|guid|timestamp|utcnow)/i.test(l),
-            tip: 'Верните, например: $"{folder}/{itemId}_{DateTime.UtcNow.Ticks}.jpg"'
-          },
-          {
-            name: 'Валидация размера файла + переключение на AzureStorageEmulator в dev-режиме',
-            ok: /(sizemb\s*>|throw\s+new\s+argumentexception)/i.test(l) && /isdev/i.test(l) && /(azurestorageemulator|emulator)/i.test(l),
-            tip: 'Добавьте if (sizeMb > 10) throw new ArgumentException(...) и ветку if (isDev) для AzureStorageEmulator'
-          }
-        ];
-      }
-    };
-  }
-
-  function getModB(team) {
-    if (team === '1') {
-      return {
-        fileName: 'MetalDefectPipeline.cs',
-        hasJson: false,
-        brief: [
-          'Этап 1 (Предобработка): добавьте перевод в оттенки серого (Grayscale) и сегментацию MeanShift для подавления бликов/шума металла.',
-          'Этап 2 (Текстуры): извлеките признаки шероховатости через GrayLevelCooccurrenceMatrix (Haralick).',
-          'Этап 3 (Обучение): замените линейную регрессию OrdinaryLeastSquares на классификатор Accord.NET (KNearestNeighbors или MulticlassSupportVectorLearning) с метками int[] labels.',
-          'Этап 4 (Оценка качества): вычислите точность accuracy (доля совпадений model.Decide(x) == y) и проверьте порог >= 0.90.'
-        ],
-        starterCode: `using Accord.Imaging.Filters;
-using Accord.MachineLearning;
-
-public class MetalDefectPipeline
-{
-    public double[] ExtractFeatures(Bitmap rawPlate)
-    {
-        // TODO 1: применить Grayscale и MeanShift против шума/бликов
-        // TODO 2: вычислить матрицу текстур GrayLevelCooccurrenceMatrix (Haralick)
-        return new double[] { 0.0 };
-    }
-
-    public object TrainAndValidate(double[][] xTrain, double[] yTrain, double[][] xTest, int[] yTest)
-    {
-        // TODO 3: заменить регрессию на классификатор Accord.NET (int[] labels)
-        var learner = new OrdinaryLeastSquares();
-        var model = learner.Learn(xTrain, yTrain);
-
-        // TODO 4: посчитать accuracy на xTest / yTest через model.Decide(...)
-        double accuracy = 0.0;
-        return model;
-    }
-}`,
-        run: (_, code) => {
-          const l = code.toLowerCase();
-          return [
-            { name: 'Предобработка Accord.Imaging: Grayscale + MeanShift', ok: /grayscale/i.test(l) && /meanshift/i.test(l), tip: 'Примените Grayscale и MeanShift внутри ExtractFeatures' },
-            { name: 'Извлечение текстурных признаков Haralick (GLCM)', ok: /(graylevelcooccurrencematrix|haralick|glcm)/i.test(l), tip: 'Используйте GrayLevelCooccurrenceMatrix / HaralickDescriptor' },
-            { name: 'Удалена ошибочная регрессия OrdinaryLeastSquares', ok: !/ordinaryleastsquares/i.test(l), tip: 'Уберите OrdinaryLeastSquares - это регрессия, а не классификация' },
-            { name: 'Подключён классификатор Accord.NET с int[] метками', ok: /(knearestneighbors|supportvector|decisiontree|naivebayes)/i.test(l) && /int\[\]\s*ytrain/i.test(l), tip: 'Замените double[] yTrain на int[] yTrain и используйте KNearestNeighbors / SVM' },
-            { name: 'Реализован расчёт accuracy через model.Decide(...) на тесте', ok: /decide\s*\(/i.test(l) && /accuracy/i.test(l) && /ytest/i.test(l), tip: 'Прогоните xTest через model.Decide(...) и сравните с yTest для расчёта accuracy' }
-          ];
-        }
-      };
-    }
-    if (team === '2') {
-      return {
-        fileName: 'CampusFacePipeline.cs',
-        hasJson: false,
-        brief: [
-          'Этап 1 (Детекция лиц): в HaarObjectDetector смените режим поиска Single на NoOverlap / Average, чтобы в час-пик не пропускать людей в кадре.',
-          'Этап 2 (Предобработка): добавьте сглаживание фона MeanShift или выравнивание яркости (HistogramEqualization / Grayscale).',
-          'Этап 3 (Классификация): обучите классификатор Accord.NET (KNearestNeighbors / SVM) на дескрипторах лиц с int[] studentIds.',
-          'Этап 4 (Контроль доступа): в VerifyAccess проверяйте порог уверенности confidence >= 0.85, иначе запрещайте проход.'
-        ],
-        starterCode: `using Accord.Vision.Detection;
-using Accord.MachineLearning;
-
-public class CampusFacePipeline
-{
-    public Rectangle[] DetectFaces(Bitmap frame)
-    {
-        var detector = new HaarObjectDetector(new FaceHaarCascade()) {
-            SearchMode = ObjectDetectorSearchMode.Single
-        };
-        // TODO: добавить предобработку (Grayscale / MeanShift) и сменить SearchMode
-        return detector.ProcessFrame(frame);
-    }
-
-    public bool VerifyAccess(double[][] faceDb, double[] studentIds, double[] probe)
-    {
-        // TODO: заменить регрессию на классификатор (int[] studentIds) и проверить confidence >= 0.85
-        var model = new OrdinaryLeastSquares().Learn(faceDb, studentIds);
-        return true;
-    }
-}`,
-        run: (_, code) => {
-          const l = code.toLowerCase();
-          return [
-            { name: 'HaarObjectDetector: режим NoOverlap / Average (не Single)', ok: /haarobjectdetector/i.test(l) && !/searchmode\.single/i.test(l) && /(nooverlap|average)/i.test(l), tip: 'Замените ObjectDetectorSearchMode.Single на NoOverlap или Average' },
-            { name: 'Предобработка кадра (Grayscale / MeanShift / Equalization)', ok: /(grayscale|meanshift|equalization)/i.test(l), tip: 'Добавьте Grayscale или MeanShift перед ProcessFrame' },
-            { name: 'Удалена ошибочная регрессия OrdinaryLeastSquares', ok: !/ordinaryleastsquares/i.test(l), tip: 'Уберите OrdinaryLeastSquares' },
-            { name: 'Классификатор Accord.NET с int[] studentIds и Decide()', ok: /(knearestneighbors|supportvector|svm)/i.test(l) && /int\[\]\s*studentids/i.test(l) && /decide\s*\(/i.test(l), tip: 'Используйте int[] studentIds, KNearestNeighbors/SVM и model.Decide(probe)' },
-            { name: 'Проверка порога уверенности confidence >= 0.85', ok: /0\.85/.test(l) && /(confidence|score|prob)/i.test(l), tip: 'Добавьте проверку return confidence >= 0.85;' }
-          ];
-        }
-      };
-    }
-    return {
-      fileName: 'EstateAnalyticsPipeline.cs',
-      hasJson: false,
-      brief: [
-        'Этап 1 (Анализ текстов): добавьте векторизацию описаний объявлений (BagOfWords / TFIDF) и фильтр спам-слов.',
-        'Этап 2 (Прогноз цены): замените KMeans в PredictPrice на линейную регрессию OrdinaryLeastSquares / MultipleLinearRegression с передачей массива prices в Learn(inputs, prices) и вызовом Transform().',
-        'Этап 3 (Сегментация без учителя): вынесите KMeans(k: 3) в отдельный метод SegmentDistricts(inputs).',
-        'Этап 4 (Качество): посчитайте среднюю ошибку RMSE / MSE по тестовой выборке.'
-      ],
-      starterCode: `using Accord.MachineLearning;
-using Accord.Statistics.Models.Regression.Linear;
-
-public class EstateAnalyticsPipeline
-{
-    public double[][] ExtractTextFeatures(string[] descriptions)
-    {
-        // TODO 1: подключить анализ текстов (TFIDF / BagOfWords)
-        return null;
-    }
-
-    public double PredictPrice(double[][] inputs, double[] prices, double[] flat)
-    {
-        // TODO 2: заменить KMeans на регрессию с передачей prices и вернуть Transform(flat)
-        var kmeans = new KMeans(k: 3);
-        var model = kmeans.Learn(inputs);
-        return model.Decide(flat);
-    }
-
-    // TODO 3: отдельный метод SegmentDistricts с KMeans(k: 3)
-    // TODO 4: расчёт ошибки RMSE / MSE
-}`,
-      run: (_, code) => {
-        const l = code.toLowerCase();
-        return [
-          { name: 'Модуль анализа текстов (TFIDF / BagOfWords)', ok: /(tfidf|bagofwords|tokenize)/i.test(l), tip: 'Добавьте new TFIDF() или new BagOfWords() в ExtractTextFeatures' },
-          { name: 'Регрессия Accord.NET с передачей массива prices', ok: /(ordinaryleastsquares|multiplelinearregression)/i.test(l) && /learn\s*\([^)]*prices/i.test(l), tip: 'Обучите OrdinaryLeastSquares().Learn(inputs, prices)' },
-          { name: 'Предсказание цены в рублях через Transform(flat)', ok: /transform\s*\(/i.test(l), tip: 'Верните model.Transform(flat) вместо model.Decide(flat)' },
-          { name: 'Отдельная сегментация без учителя (SegmentDistricts + KMeans)', ok: /segmentdistricts/i.test(l) && /new\s+kmeans/i.test(l), tip: 'Реализуйте метод SegmentDistricts с new KMeans(k: 3)' },
-          { name: 'Расчёт метрики качества регрессии (RMSE / MSE / R2)', ok: /(rmse|mse|squareloss|r2)/i.test(l), tip: 'Добавьте расчёт RMSE или MSE (SquareLoss)' }
-        ];
-      }
-    };
-  }
-
-  function getModC(team) {
-    const peakLam = team === '2' ? 6 : 5;
-    return {
-      fileName: 'SlaAnalyzer.js',
-      hasJson: false,
-      brief: [
-        'Реализуйте poissonProb(lambda, k) = (lambda^k * e^-lambda) / k! - точно как в лабораторной по распределению Пуассона.',
-        'Реализуйте anomalyThreshold3Sigma(mu, sigma) = mu + 3 * sigma (порог нормального распределения по правилу 3σ).',
-        'Реализуйте zScore(x, mu, sigma) = (x - mu) / sigma и isOutlier(x, mu, sigma) (true, если |z| > 3 - защита от аномалий/фейков).',
-        `Подберите число облачных серверов minServers (1 сервер держит 3 req/s), чтобы при пиковом потоке λ = ${peakLam} req/s вероятность 503-перегрузки была ниже 1% (график симуляции построится справа автоматически!).`
-      ],
-      starterCode: `// Модуль вероятностно-статистического контроля SLA (выполняется реально!)
-
-function factorial(n) {
-  let r = 1;
-  for (let i = 2; i <= n; i++) r *= i;
-  return r;
-}
-
-// 1. Распределение Пуассона: P(X = k) = (lambda^k * Math.exp(-lambda)) / k!
-function poissonProb(lambda, k) {
-  return 0; // TODO: напишите формулу
-}
-
-// 2. Верхний порог нормального распределения по правилу трёх сигм (mu + 3*sigma)
-function anomalyThreshold3Sigma(mu, sigma) {
-  return 0; // TODO: напишите формулу
-}
-
-// 3. Z-оценка отклонения (x - mu) / sigma и детектор выброса (|z| > 3)
-function zScore(x, mu, sigma) {
-  return 0; // TODO: напишите формулу
-}
-function isOutlier(x, mu, sigma) {
-  return false; // TODO: true если Math.abs(zScore(...)) > 3
-}
-
-// 4. Число серверов в облаке (1 сервер держит 3 запроса/сек; пик λ = ${peakLam} req/s)
-// Подберите minServers так, чтобы доля 503-отказов была < 1% (SLA 99%+)
-const minServers = 1;`,
-      run: (_, code) => {
-        let fns = null, errMsg = '';
-        try {
-          fns = new Function(code + '\nreturn { poissonProb, anomalyThreshold3Sigma, zScore, isOutlier, minServers };')();
-        } catch (e) { errMsg = e.message; }
-
-        if (!fns) {
-          return [
-            { name: 'Синтаксис и выполнение SlaAnalyzer.js', ok: false, tip: 'Ошибка JS: ' + errMsg },
-            { name: 'Функция poissonProb(2, 0) ≈ 0.1353 и poissonProb(2, 2) ≈ 0.2707', ok: false, tip: 'Исправьте синтаксис' },
-            { name: 'Правило трёх сигм anomalyThreshold3Sigma(120, 15) === 165', ok: false, tip: 'Исправьте синтаксис' },
-            { name: 'Z-оценка zScore(320, 200, 20) === 6 и isOutlier === true', ok: false, tip: 'Исправьте синтаксис' },
-            { name: `Масштабирование minServers под SLA < 1% при пике λ = ${peakLam}`, ok: false, tip: 'Исправьте синтаксис' }
-          ];
-        }
-
-        const p0 = Number(fns.poissonProb(2, 0));
-        const p2 = Number(fns.poissonProb(2, 2));
-        const pOk = Math.abs(p0 - 0.135335) < 0.002 && Math.abs(p2 - 0.27067) < 0.002;
-
-        const t165 = Number(fns.anomalyThreshold3Sigma(120, 15));
-        const tOk = Math.abs(t165 - 165) < 0.01;
-
-        const z6 = Number(fns.zScore(320, 200, 20));
-        const outTrue = fns.isOutlier(320, 200, 20) === true && fns.isOutlier(210, 200, 20) === false;
-
-        // Compute true overload probability P(X > minServers * 3) under peakLam
-        const cap = Number(fns.minServers) * 3;
-        let cumOk = 0;
-        if (pOk) {
-          for (let k = 0; k <= Math.min(40, cap); k++) cumOk += Number(fns.poissonProb(peakLam, k));
-        }
-        const failPct = pOk ? Math.max(0, (1 - cumOk) * 100) : 100;
-        const slaOk = pOk && Number(fns.minServers) >= 1 && Number(fns.minServers) <= 10 && failPct < 1.0;
-
-        // Draw live distribution histogram right below terminal!
-        drawSimCanvas(fns.poissonProb, peakLam, cap, failPct, pOk);
-
-        return [
-          { name: 'Код SlaAnalyzer.js компилируется и исполняется без ошибок', ok: true, tip: '' },
-          { name: `poissonProb(2,0)=${p0.toFixed(4)} (ожид. 0.1353), poissonProb(2,2)=${p2.toFixed(4)} (0.2707)`, ok: pOk, tip: 'return (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);' },
-          { name: `anomalyThreshold3Sigma(120,15)=${t165} (ожид. 165 мс)`, ok: tOk, tip: 'return mu + 3 * sigma;' },
-          { name: `zScore(320,200,20)=${z6} (ожид. 6) и isOutlier корректен`, ok: Math.abs(z6 - 6) < 0.01 && outTrue, tip: 'zScore: (x - mu) / sigma; isOutlier: Math.abs(zScore(x, mu, sigma)) > 3' },
-          { name: `SLA при пике λ=${peakLam}: minServers=${fns.minServers} (ёмкость ${cap} req/s, отказов ${failPct.toFixed(2)}% < 1%)`, ok: slaOk, tip: `Увеличьте minServers (например, до ${peakLam === 6 ? 5 : 4}), чтобы ёмкость (minServers*3) покрыла пик с отказом < 1%` }
-        ];
-      }
-    };
-  }
-
-  function drawSimCanvas(poissonFn, lam, cap, failPct, valid) {
-    const box = document.getElementById('simBox');
-    box.classList.add('show');
-    const c = document.getElementById('simCanvas');
-    const w = c.width = Math.max(300, c.clientWidth || 360), h = c.height = 150;
-    const ctx = c.getContext('2d');
-    ctx.clearRect(0, 0, w, h);
-    if (!valid) {
-      ctx.fillStyle = '#dc2626'; ctx.font = '12px monospace';
-      ctx.fillText('Исправьте poissonProb(), чтобы построить график', 16, 75);
+  function enterWorkspace() {
+    const nm = document.getElementById('gateNameInp').value.trim();
+    if (!nm) {
+      document.getElementById('gateErr').style.display = 'block';
+      document.getElementById('gateNameInp').focus();
       return;
     }
-    const maxK = 18, bw = (w - 36) / (maxK + 1);
-    const vals = []; let mx = 0;
-    for (let k = 0; k <= maxK; k++) { const p = Number(poissonFn(lam, k)) || 0; vals.push(p); if (p > mx) mx = p; }
-    vals.forEach((p, k) => {
-      const bh = (p / (mx || 1)) * (h - 38), x = 18 + k * bw, y = h - 20 - bh;
-      ctx.fillStyle = k > cap ? '#dc2626' : '#2563eb';
-      ctx.fillRect(x + 2, y, Math.max(4, bw - 4), bh);
-      ctx.fillStyle = '#475569'; ctx.font = '10px monospace';
-      ctx.fillText(k, x + bw / 2 - 4, h - 6);
-    });
-    document.getElementById('simStats').innerHTML =
-      `Пик λ = <strong>${lam}</strong> req/s · Ёмкость: <strong>${cap}</strong> req/s · Доля отказов 503: <strong style="color:${failPct < 1 ? '#059669' : '#dc2626'}">${failPct.toFixed(2)}%</strong> (цель &lt; 1%)`;
+    document.getElementById('gateErr').style.display = 'none';
+    curAuthor = nm;
+    curTeam = lockedTeam || document.getElementById('gateTeamSel').value;
+    attempts = 0;
+    sampleIdx = 0;
+
+    document.getElementById('loginGate').style.display = 'none';
+    document.getElementById('workspace').style.display = 'block';
+    loadModuleWorkspace();
   }
 
-  function getSpec() {
-    if (curMod === 'A') return getModA(curTeam);
-    if (curMod === 'B') return getModB(curTeam);
-    return getModC(curTeam);
+  function leaveWorkspace() {
+    document.getElementById('workspace').style.display = 'none';
+    document.getElementById('loginGate').style.display = 'block';
   }
 
-  function draftKey() { return `vk6_draft_t${curTeam}_m${curMod}`; }
-
-  function saveDraft() {
-    try {
-      localStorage.setItem(draftKey(), JSON.stringify({
-        author: document.getElementById('authorIn').value,
-        json: document.getElementById('jsonEd').value,
-        code: document.getElementById('codeEd').value
-      }));
-    } catch (_) {}
+  function getStarterPayload() {
+    const t = VektorEngine.TEAMS[curTeam];
+    if (curMod === 'A') return { json: t.modA.starterJson, code: t.modA.starterCode, fileName: t.modA.fileName };
+    if (curMod === 'B') return { json: '', code: t.modB.starterCode, fileName: t.modB.fileName };
+    return { json: '', code: t.modC.starterCode, fileName: t.modC.fileName };
   }
 
-  function loadEditor() {
-    const spec = getSpec();
-    document.getElementById('briefTag').textContent = `ТЗ · ${TEAM_TITLES[curTeam]} · Модуль ${curMod}`;
-    document.getElementById('briefList').innerHTML = spec.brief.map(b => `<li>${b}</li>`).join('');
-    document.getElementById('jsonCard').style.display = spec.hasJson ? 'block' : 'none';
-    document.getElementById('codeFileName').textContent = spec.fileName;
+  function loadModuleWorkspace() {
+    const t = VektorEngine.TEAMS[curTeam];
+    const modObj = curMod === 'A' ? t.modA : curMod === 'B' ? t.modB : t.modC;
+
+    document.getElementById('wsTeamKicker').textContent = `Команда ${t.id} · ${t.name} (${t.domain})`;
+    document.getElementById('wsModTitle').textContent = modObj.title;
+    document.getElementById('wsAuthorBadge').textContent = `${curAuthor} · Модуль ${curMod}`;
+    document.getElementById('briefKicker').textContent = `ТЗ · ${t.name} · Модуль ${curMod}`;
+    document.getElementById('briefList').innerHTML = modObj.brief.map(b => `<li>${b}</li>`).join('');
+    document.getElementById('crossSummary').textContent = 'Как работает вся система команды целиком: ' + t.summary;
+
+    const st = getStarterPayload();
+    document.getElementById('jsonCard').style.display = curMod === 'A' ? 'block' : 'none';
+    document.getElementById('jsonEditor').value = st.json;
+    document.getElementById('codeEditor').value = st.code;
+    document.getElementById('codeFileLbl').textContent = curMod === 'A' ? 'CloudStorageService.cs' : st.fileName;
     document.getElementById('termTitle').textContent = `vektor-cli · Команда ${curTeam} · Модуль ${curMod}`;
-    document.getElementById('simBox').classList.toggle('show', curMod === 'C');
-    document.getElementById('doneMsg').className = 'done-msg';
+    document.getElementById('termScore').textContent = 'Попыток: 0 · 0 / 5';
+    document.getElementById('statusBox').className = 'status-box';
 
-    let d = null;
-    try { d = JSON.parse(localStorage.getItem(draftKey()) || 'null'); } catch (_) {}
-    if (d && d.author) document.getElementById('authorIn').value = d.author;
-    document.getElementById('jsonEd').value = (d && d.json) || spec.starterJson || '';
-    document.getElementById('codeEd').value = (d && d.code) || spec.starterCode;
-    document.getElementById('termScore').textContent = `${teamProgress[curTeam][curMod] || 0} / 5 PASS`;
-    document.getElementById('termBody').innerHTML = `<span class="t-dim">Загружен ${spec.fileName}. Внесите правки и нажмите "▶ Запустить юнит-тесты".</span>`;
-    renderPills();
-  }
-
-  function pickMod(m) {
-    saveDraft();
-    curMod = m;
-    ['A', 'B', 'C'].forEach(k => document.getElementById('tab' + k).classList.toggle('active', k === m));
-    loadEditor();
-  }
-  function onContextChange() {
-    saveDraft();
-    curTeam = document.getElementById('teamSel').value;
-    loadEditor();
-  }
-  function resetCurrent() {
-    const spec = getSpec();
-    if (spec.hasJson) document.getElementById('jsonEd').value = spec.starterJson;
-    document.getElementById('codeEd').value = spec.starterCode;
-    saveDraft();
-  }
-
-  function runTests(isSubmit) {
-    saveDraft();
-    const spec = getSpec();
-    const jsonText = document.getElementById('jsonEd').value;
-    const code = document.getElementById('codeEd').value;
-    const res = spec.run(jsonText, code);
-    const passed = res.filter(x => x.ok).length;
-
-    teamProgress[curTeam][curMod] = passed;
-    renderPills();
-    document.getElementById('termScore').textContent = `${passed} / ${res.length} PASS`;
-
-    const lines = [`<span class="t-cmd">$ vektor-cli test --team=${curTeam} --module=${curMod}${isSubmit ? ' --push' : ''}</span>`];
-    res.forEach((r, i) => {
-      if (r.ok) lines.push(`<span class="t-ok">[${i + 1}/5] ${r.name} ... PASS</span>`);
-      else lines.push(`<span class="t-err">[${i + 1}/5] ${r.name} ... FAIL\n      -> ${r.tip}</span>`);
-    });
-    if (passed === res.length) {
-      lines.push(`\n<span class="t-ok">>>> МОДУЛЬ ${curMod} СОБРАН (5/5 PASS)! ГОТОВ К ИНТЕГРАЦИИ.</span>`);
+    // Visualization title & sample switcher for Module B
+    const sBtns = document.getElementById('sampleBtns');
+    if (curMod === 'A') {
+      document.getElementById('vizTitle').textContent = 'Живая схема облака и инспектор бакета S3';
+      sBtns.style.display = 'none';
+    } else if (curMod === 'B') {
+      document.getElementById('vizTitle').textContent = 'Живой анализ по вашему коду';
+      sBtns.style.display = 'flex';
+      sBtns.innerHTML = (t.modB.samples || []).map((lbl, idx) =>
+        `<button type="button" class="s-btn ${idx === sampleIdx ? 'active' : ''}" onclick="switchSample(${idx})">${lbl}</button>`
+      ).join('');
     } else {
-      lines.push(`\n<span class="t-err">>>> Пройдено ${passed} из 5. Исправьте красные тесты и запустите снова.</span>`);
+      document.getElementById('vizTitle').textContent = 'Живые графики Пуассона и правила 3σ';
+      sBtns.style.display = 'none';
     }
-    document.getElementById('termBody').innerHTML = lines.join('\n');
 
+    ['A', 'B', 'C'].forEach(k => document.getElementById('ts' + k).classList.toggle('mine', k === curMod));
+    renderTeamStrip(VektorEngine.getTeamCache());
+    drawCurrentViz();
+  }
+
+  function resetStarter() {
+    const st = getStarterPayload();
+    if (curMod === 'A') document.getElementById('jsonEditor').value = st.json;
+    document.getElementById('codeEditor').value = st.code;
+    drawCurrentViz();
+  }
+
+  function switchSample(idx) {
+    sampleIdx = idx;
+    document.querySelectorAll('#sampleBtns .s-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    drawCurrentViz();
+  }
+
+  function evaluateCurrent() {
+    if (curMod === 'A') return VektorEngine.runModuleA(curTeam, document.getElementById('jsonEditor').value, document.getElementById('codeEditor').value);
+    if (curMod === 'B') return VektorEngine.runModuleB(curTeam, document.getElementById('codeEditor').value);
+    return VektorEngine.runModuleC(curTeam, document.getElementById('codeEditor').value);
+  }
+
+  function drawCurrentViz(resOverride) {
+    const res = resOverride || evaluateCurrent();
+    const cv = document.getElementById('liveCanvas');
+    if (curMod === 'A') VektorViz.drawCloudFlow(cv, res.viz);
+    else if (curMod === 'B') {
+      if (curTeam === '1') VektorViz.drawMetalCV(cv, res.viz, sampleIdx);
+      else if (curTeam === '2') VektorViz.drawCampusCV(cv, res.viz, sampleIdx);
+      else VektorViz.drawEstateML(cv, res.viz, sampleIdx);
+    } else {
+      VektorViz.drawStatsDual(cv, res.viz);
+    }
+    return res;
+  }
+
+  function runTests(isPush) {
+    attempts++;
+    const res = drawCurrentViz();
+    const st = getStarterPayload();
+    const fullEdited = curMod === 'A'
+      ? `// cloud.config.json\n${document.getElementById('jsonEditor').value}\n\n// CloudStorageService.cs\n${document.getElementById('codeEditor').value}`
+      : document.getElementById('codeEditor').value;
+    const fullStarter = curMod === 'A'
+      ? `// cloud.config.json\n${st.json}\n\n// CloudStorageService.cs\n${st.code}`
+      : st.code;
+
+    const lines = [`<span class="t-cmd">$ vektor-cli test --team=${curTeam} --mod=${curMod} # попытка ${attempts}</span>`];
+    res.checks.forEach((c, i) => {
+      lines.push(`<span class="${c.ok ? 't-ok' : 't-err'}">[${i + 1}/5] ${c.name} ... ${c.ok ? 'PASS' : 'FAIL'}</span>`);
+    });
+    if (res.allPass) {
+      lines.push(`\n<span class="t-ok">>>> ВСЕ 5/5 ТЕСТОВ ПРОЙДЕНЫ! МОДУЛЬ ГОТОВ К ИНТЕГРАЦИИ В ЕДИНЫЙ СЕРВИС.</span>`);
+    } else {
+      lines.push(`\n<span class="t-err">>>> ПОПЫТКА #${attempts}: ${res.passed}/5 PASS. Главная ошибка: ${res.firstError}</span>`);
+    }
+
+    document.getElementById('termBody').innerHTML = lines.join('\n');
+    document.getElementById('termScore').textContent = `Попытка #${attempts} · ${res.passed} / 5 ${res.allPass ? 'PASS' : 'FAIL'}`;
+
+    // Always broadcast attempt to teacher CI feed & team strip!
     const sent = VektorEngine.sendModuleProgress({
-      team: curTeam,
-      teamTitle: TEAM_TITLES[curTeam],
-      mod: curMod,
-      fileName: spec.fileName,
-      author: document.getElementById('authorIn').value.trim() || `Инженер ${curMod}`,
-      passed,
-      total: res.length,
-      checks: res.map(x => ({ name: x.name, ok: x.ok })),
-      submitted: Boolean(isSubmit),
-      starterCode: spec.hasJson ? (spec.starterJson + '\n\n' + spec.starterCode) : spec.starterCode,
-      editedCode: spec.hasJson ? (jsonText + '\n\n' + code) : code
+      team: curTeam, mod: curMod, author: curAuthor, attempt: attempts,
+      passed: res.passed, total: res.total, firstError: res.firstError,
+      checks: res.checks, fileName: st.fileName,
+      starterCode: fullStarter, editedCode: fullEdited,
+      viz: res.viz, submitted: isPush
     });
 
-    if (isSubmit) {
-      const m = document.getElementById('doneMsg');
-      m.className = 'done-msg show';
-      m.textContent = `Модуль ${curMod} отправлен в общую сборку Команды ${curTeam} (${sent.entry.updatedAt}) · Тесты: ${passed}/5 PASS.`;
+    const sb = document.getElementById('statusBox');
+    if (isPush) {
+      sb.className = 'status-box ' + (res.allPass ? 'ok' : 'warn');
+      sb.textContent = res.allPass
+        ? `Модуль ${curMod} сдан в сборку Команды ${curTeam} (${sent.updatedAt}, Попытка #${attempts}) · 5 / 5 PASS!`
+        : `Отправлена промежуточная версия (${res.passed} / 5). Исправьте оставшиеся пункты и нажмите "Сдать модуль" ещё раз.`;
+    } else {
+      sb.className = 'status-box ' + (res.allPass ? 'ok' : 'warn');
+      sb.textContent = res.allPass
+        ? `Попытка #${attempts}: 5 / 5 PASS! Посмотрите обновлённую картинку выше и нажмите "Сдать модуль в сборку".`
+        : `Попытка #${attempts}: ${res.passed} / 5 PASS. Проверьте ошибку в терминале - попытка уже видна на экране преподавателя.`;
     }
   }
 
-  loadEditor();
+  function renderTeamStrip(cache) {
+    const td = cache[curTeam] || {};
+    ['A', 'B', 'C'].forEach(k => {
+      const m = td[k];
+      const sc = document.getElementById('ts' + k + 'Score');
+      const box = document.getElementById('ts' + k);
+      if (m) {
+        sc.textContent = `${m.passed} / 5${m.passed === 5 ? ' ✓' : ''}`;
+        sc.className = 'pill ' + (m.passed === 5 ? 'ok' : 'warn');
+        box.classList.toggle('done', m.passed === 5);
+      } else {
+        sc.textContent = '0 / 5';
+        sc.className = 'pill';
+        box.classList.remove('done');
+      }
+    });
+
+    const t = VektorEngine.TEAMS[curTeam];
+    const desc = [
+      { k: 'A', name: 'Модуль A · Облако', txt: 'Yandex Cloud Object Storage (Private, 152-ФЗ), секреты в ENV, уникальные ключи и локальный Эмулятор Azure.' },
+      { k: 'B', name: 'Модуль B · Accord.NET', txt: t.modB.title + ' - очистка данных, правильный алгоритм ML/CV и метрика качества.' },
+      { k: 'C', name: 'Модуль C · Статистика', txt: `Распределение Пуассона (λ=${t.modC.peakLambda}), порог 3σ (165 мс), zScore и подбор minServers под SLA < 1%.` }
+    ];
+    document.getElementById('crossGrid').innerHTML = desc.map(d => {
+      const m = td[d.k];
+      const stTxt = m ? `${m.author}: ${m.passed}/5 (попытка #${m.attempt})` : 'ещё в работе';
+      return `<div class="cross-card"><strong>${d.name}</strong><div style="color:var(--brand);font-size:11.5px;margin:2px 0 4px">${stTxt}</div><div style="color:var(--muted)">${d.txt}</div></div>`;
+    }).join('');
+  }
+
+  function toggleCrossBox() {
+    document.getElementById('crossBox').classList.toggle('open');
+  }
+
+  VektorEngine.onTeamUpdate(cache => renderTeamStrip(cache));
 </script>
 </body>
 </html>
