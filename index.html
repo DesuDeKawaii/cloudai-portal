@@ -242,7 +242,7 @@
         <div class="graf-row-4">
           <!-- Panel 1: Grafana Radial Gauge + 152-FZ Privacy Alert -->
           <div class="g-panel crit">
-            <div class="g-ptitle"><span>1. Хранилище и 152-ФЗ</span><span class="g-tag">CRIT · 152-ФЗ</span></div>
+            <div class="g-ptitle"><span>1. Хранилище и БД</span><span class="g-tag" style="white-space:nowrap">152-ФЗ</span></div>
             <div class="gauge-wrap">
               <svg viewBox="0 0 140 80" width="136" height="72">
                 <path d="M 16 72 A 54 54 0 0 1 124 72" fill="none" stroke="#2c3235" stroke-width="11" stroke-linecap="round"/>
@@ -250,7 +250,7 @@
               </svg>
               <div class="gauge-num" id="opsDisk">98.7%</div>
             </div>
-            <div style="font-family:var(--mono); font-size:11px; color:#ff7383; font-weight:700; text-align:center; margin-bottom:4px">🔓 ACL: PublicRead · не РФ (152-ФЗ!)</div>
+            <div style="font-family:var(--mono); font-size:10.5px; color:#ff7383; font-weight:700; text-align:center; margin-bottom:4px; white-space:nowrap">🔓 PublicRead · не РФ (152-ФЗ)</div>
             <div class="g-sub">Фото и данные клиентов забивают зарубежную БД и открыты публично - нужен приватный Yandex Cloud S3.</div>
           </div>
 
@@ -386,7 +386,7 @@
         <p style="font-size:13px; color:#92400e; margin-bottom:12px">Сбой классификации! Вместо породы (или ответа "на фото нет собаки") линейная регрессия выдала случайное число.</p>
         <div class="kv-row"><span>Файл:</span><strong title="${fname}">${shortFileName(fname)}</strong></div>
         <div class="kv-row"><span>Запись в БД:</span><strong>${data.latencyMs} мс (диск 98.8%)</strong></div>
-        <div class="kv-row"><span>Доступ к фото:</span><strong style="color:#dc2626">🔓 PublicRead · не РФ (риск 152-ФЗ!)</strong></div>
+        <div class="kv-row"><span>Доступ к фото:</span><strong style="color:#dc2626">🔓 PublicRead (риск 152-ФЗ!)</strong></div>
       `;
     }
     renderOps();
