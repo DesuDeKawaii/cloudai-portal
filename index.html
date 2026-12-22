@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PetCloud AI - Умное определение породы собаки по фото</title>
+<title>PetCloud AI - Определение породы по фото</title>
 <style>
   :root {
     --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --muted: #64748b;
@@ -16,10 +16,9 @@
   html, body { max-width: 100%; overflow-x: hidden; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 56px; }
 
-  /* REAL STARTUP HEADER */
-  header { background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 40; }
-  .nav { max-width: 1080px; margin: 0 auto; padding: 0 18px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: var(--ink); }
+  header { background: rgba(255,255,255,0.96); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 40; }
+  .nav { max-width: 1120px; margin: 0 auto; padding: 0 18px; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17.5px; letter-spacing: -0.02em; color: var(--ink); }
   .logo-mark { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; }
   .logo small { font-size: 10.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 99px; font-family: var(--mono); }
 
@@ -31,113 +30,117 @@
   }
   .ntab:hover { background: #f1f5f9; color: var(--ink); }
   .ntab.active { background: var(--ink); color: #fff; }
-  .ntab.alert-tab { border-color: #fecaca; background: var(--red-bg); color: #991b1b; }
-  .ntab.alert-tab.active { background: #991b1b; color: #fff; border-color: #991b1b; }
-  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: inline-block; animation: blink 1.2s infinite; }
-  .ntab.alert-tab.active .pulse { background: #fca5a5; }
-  @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
+  .ntab.graf-tab { border-color: #fdba74; background: #fff7ed; color: #c2410c; }
+  .ntab.graf-tab.active { background: #181b1f; color: #ff9830; border-color: #ff9830; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; display: inline-block; animation: blink 1.2s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 
-  main { max-width: 1080px; margin: 0 auto; padding: 24px 18px 0; }
+  main { max-width: 1120px; margin: 0 auto; padding: 22px 18px 0; }
   .pane { display: none; }
-  .pane.active { display: block; animation: fadeIn .25s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .pane.active { display: block; animation: fadeIn .22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
-  /* HERO BANNER */
-  .hero { text-align: center; max-width: 720px; margin: 0 auto 24px; }
-  .hero-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: 1px solid #c7d2fe; padding: 5px 12px; border-radius: 99px; margin-bottom: 12px; }
-  .hero h1 { font-size: clamp(26px, 4.2vw, 40px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 10px; }
-  .hero p { font-size: 15.5px; color: var(--muted); }
+  /* HERO */
+  .hero { text-align: center; max-width: 720px; margin: 0 auto 20px; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: 1px solid #c7d2fe; padding: 4px 12px; border-radius: 99px; margin-bottom: 10px; }
+  .hero h1 { font-size: clamp(25px, 4vw, 38px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 8px; }
+  .hero p { font-size: 15px; color: var(--muted); }
 
-  /* STATUS NOTICE STRIP */
   .incident-strip {
-    max-width: 920px; margin: 0 auto 20px; background: var(--amber-bg); border: 1px solid #fde68a; color: #92400e;
+    max-width: 960px; margin: 0 auto 18px; background: var(--amber-bg); border: 1px solid #fde68a; color: #92400e;
     border-radius: 11px; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; font-weight: 600;
   }
-  .incident-strip button { cursor: pointer; border: 1px solid #f59e0b; background: #fff; color: #92400e; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 7px; }
+  .incident-strip button { cursor: pointer; border: 1px solid #ea580c; background: #fff; color: #c2410c; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 7px; }
 
-  /* MAIN APP CARD */
-  .app-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 18px; max-width: 960px; margin: 0 auto; align-items: start; }
-  @media (max-width: 780px) { .app-grid { grid-template-columns: 1fr; } }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(15,23,42,0.03); }
-  .card h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  /* MAIN APP GRID (STRICT min-width:0 TO PREVENT LONG FILENAME OVERFLOW!) */
+  .app-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 18px; max-width: 960px; margin: 0 auto; align-items: start; }
+  @media (max-width: 780px) { .app-grid { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(15,23,42,0.03); min-width: 0; overflow: hidden; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; min-width: 0; }
+  .card-head h2 { font-size: 16px; font-weight: 800; margin: 0; white-space: nowrap; }
+  .file-chip { font-family: var(--mono); font-size: 11.5px; color: var(--muted); font-weight: 600; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  .pet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 14px; }
-  @media (max-width: 520px) { .pet-grid { grid-template-columns: repeat(2, 1fr); } }
-  .pet-tile {
-    cursor: pointer; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; transition: .15s; text-align: center;
-  }
-  .pet-tile:hover { border-color: #a5b4fc; transform: translateY(-1px); }
+  .pet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 14px; }
+  .pet-tile { cursor: pointer; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; transition: .15s; text-align: center; }
+  .pet-tile:hover { border-color: #a5b4fc; }
   .pet-tile.sel { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,0.14); }
   .pet-tile img { width: 100%; height: 78px; display: block; object-fit: cover; }
   .pet-tile span { display: block; font-size: 12px; font-weight: 700; padding: 6px 4px; color: var(--ink); }
 
   .preview-box {
     position: relative; border-radius: 12px; overflow: hidden; background: #0f172a; margin-bottom: 14px;
-    border: 1px solid var(--line); height: 224px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--line); height: 220px; display: flex; align-items: center; justify-content: center;
   }
   .preview-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .scan-line {
-    display: none; position: absolute; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
-    box-shadow: 0 0 14px #38bdf8; animation: scan 1.1s linear infinite;
-  }
+  .scan-line { display: none; position: absolute; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent); box-shadow: 0 0 14px #38bdf8; animation: scan 1.1s linear infinite; }
   .preview-box.scanning .scan-line { display: block; }
   @keyframes scan { 0% { top: 6%; } 50% { top: 92%; } 100% { top: 6%; } }
-  .preview-tag { position: absolute; bottom: 9px; left: 9px; background: rgba(15,23,42,0.78); color: #fff; font-family: var(--mono); font-size: 11px; padding: 4px 8px; border-radius: 6px; }
+  .preview-tag {
+    position: absolute; bottom: 9px; left: 9px; right: 9px; max-width: calc(100% - 18px); width: fit-content;
+    background: rgba(15,23,42,0.82); color: #fff; font-family: var(--mono); font-size: 11px; padding: 4px 9px; border-radius: 6px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
 
   .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btn-main {
-    cursor: pointer; flex: 1; border: none; border-radius: 10px; padding: 13px 18px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff;
-    font-size: 14.5px; font-weight: 700; font-family: inherit; transition: .15s;
-  }
-  .btn-main:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn-main { cursor: pointer; flex: 1; border: none; border-radius: 10px; padding: 13px 18px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; font-size: 14.5px; font-weight: 700; font-family: inherit; }
   .btn-main:disabled { opacity: 0.65; cursor: wait; }
-  .btn-upload {
-    cursor: pointer; border: 1.5px solid var(--line); background: #fff; color: var(--ink);
-    border-radius: 10px; padding: 12px 14px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
-  }
-  .btn-upload:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-upload { cursor: pointer; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 10px; padding: 12px 14px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
 
-  /* RESULT PANEL */
-  .res-stage { border-radius: 12px; padding: 16px; background: #f8fafc; border: 1px solid var(--line); min-height: 220px; display: flex; flex-direction: column; justify-content: center; }
+  .res-stage { border-radius: 12px; padding: 16px; background: #f8fafc; border: 1px solid var(--line); min-height: 224px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
   .res-stage.err503 { background: var(--red-bg); border-color: #fecaca; color: #991b1b; }
   .res-stage.weird { background: #fffbeb; border-color: #fde68a; }
-  .breed-num { font-family: var(--mono); font-size: 38px; font-weight: 800; color: var(--red); letter-spacing: -0.02em; margin: 4px 0 8px; }
-  .kv-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 6px 0; border-top: 1px solid rgba(15,23,42,0.08); font-family: var(--mono); color: var(--muted); }
-  .kv-row strong { color: var(--ink); }
+  .breed-num { font-family: var(--mono); font-size: 38px; font-weight: 800; color: var(--red); margin: 4px 0 8px; }
+  .kv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; padding: 6px 0; border-top: 1px solid rgba(15,23,42,0.08); font-family: var(--mono); color: var(--muted); min-width: 0; }
+  .kv-row strong { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 62%; text-align: right; }
 
-  .metrics-strip { max-width: 960px; margin: 18px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .metrics-strip { max-width: 960px; margin: 16px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   @media (max-width: 640px) { .metrics-strip { grid-template-columns: 1fr; } }
-  .m-tile { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .m-tile { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
   .m-tile span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
   .m-tile strong { font-family: var(--mono); font-size: 15px; }
 
-  /* ==================== TELEMETRY / OPS DASHBOARD (GRAFANA STYLE) ==================== */
-  .ops-shell { background: #0b1120; color: #e2e8f0; border-radius: 18px; padding: 22px; border: 1px solid #1e293b; }
-  .ops-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #1e293b; margin-bottom: 16px; }
-  .ops-head h2 { font-size: 18px; color: #fff; margin: 0; }
-  .ops-badge { font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+  /* ==================== AUTHENTIC GRAFANA MONITORING UI ==================== */
+  .graf-shell { background: #111217; color: #ccccdc; border-radius: 14px; overflow: hidden; border: 1px solid #2c3235; box-shadow: 0 18px 48px rgba(0,0,0,0.28); display: grid; grid-template-columns: 52px minmax(0, 1fr); }
+  @media (max-width: 680px) { .graf-shell { grid-template-columns: minmax(0, 1fr); } .graf-side { display: none; } }
 
-  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-  @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
-  .kpi-card { background: #111827; border: 1px solid #7f1d1d; border-radius: 12px; padding: 14px; }
-  .kpi-lbl { font-family: var(--mono); font-size: 10.5px; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; display: block; }
-  .kpi-val { font-family: var(--mono); font-size: 22px; font-weight: 800; color: #f87171; margin: 5px 0 4px; display: block; }
-  .kpi-sub { font-size: 11.5px; color: #cbd5e1; line-height: 1.38; }
-  .bar-bg { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 8px; }
-  .bar-fill { height: 100%; background: #ef4444; border-radius: 99px; }
+  .graf-side { background: #181b1f; border-right: 1px solid #2c3235; padding: 14px 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .graf-logo { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #f05a28, #fbb03b); color: #111217; font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  .graf-ico { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #8e9299; }
+  .graf-ico.on { background: rgba(255,152,48,0.14); color: #ff9830; border-left: 2px solid #ff9830; }
 
-  .ops-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; }
-  @media (max-width: 820px) { .ops-grid { grid-template-columns: 1fr; } }
-  .ops-panel { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
-  .ops-panel h3 { font-size: 13px; font-family: var(--mono); color: #94a3b8; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; }
-  canvas.ops-chart { width: 100%; height: 185px; display: block; border-radius: 8px; background: #0f172a; }
-  .ops-logs { background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: 11.5px; line-height: 1.62; height: 185px; overflow-y: auto; }
-  .l-err { color: #f87171; }
-  .l-warn { color: #fbbf24; }
-  .l-info { color: #94a3b8; }
+  .graf-main { padding: 14px 18px 18px; min-width: 0; }
+  .graf-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #262930; margin-bottom: 14px; }
+  .graf-crumb { font-size: 13.5px; font-weight: 600; color: #8e9299; }
+  .graf-crumb strong { color: #f4f5f5; }
+  .graf-tools { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  .g-pill { background: #181b1f; border: 1px solid #303540; color: #d8d9da; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 4px; }
+  .g-pill.alert { background: rgba(242,73,92,0.15); border-color: #f2495c; color: #ff7383; }
+
+  .graf-row-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-bottom: 12px; }
+  @media (max-width: 860px) { .graf-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 500px) { .graf-row-4 { grid-template-columns: minmax(0, 1fr); } }
+
+  .g-panel { background: #181b1f; border: 1px solid #2c3235; border-radius: 4px; padding: 12px 13px; display: flex; flex-direction: column; min-width: 0; }
+  .g-panel.crit { border-top: 2px solid #f2495c; }
+  .g-panel.warn { border-top: 2px solid #ff9830; }
+  .g-ptitle { font-size: 12px; font-weight: 700; color: #d8d9da; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .g-tag { font-family: var(--mono); font-size: 9.5px; padding: 2px 6px; border-radius: 3px; background: rgba(242,73,92,0.18); color: #ff7383; font-weight: 700; }
+
+  .gauge-wrap { display: flex; align-items: center; justify-content: center; position: relative; height: 84px; }
+  .gauge-num { position: absolute; bottom: 8px; font-family: var(--mono); font-size: 22px; font-weight: 800; color: #f2495c; }
+  .g-big { font-family: var(--mono); font-size: 23px; font-weight: 800; color: #f2495c; margin: 6px 0 4px; }
+  .g-big.orange { color: #ff9830; }
+  .g-sub { font-size: 11.5px; color: #9fa4ad; line-height: 1.4; }
+
+  .graf-row-2 { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 12px; }
+  @media (max-width: 820px) { .graf-row-2 { grid-template-columns: minmax(0, 1fr); } }
+
+  canvas.graf-chart { width: 100%; height: 205px; display: block; }
+  .loki-logs { background: #111217; border: 1px solid #262930; border-radius: 4px; padding: 8px 10px; font-family: var(--mono); font-size: 11px; line-height: 1.65; height: 205px; overflow-y: auto; }
+  .l-line { display: flex; gap: 7px; padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .l-lvl { font-weight: 800; padding: 0 5px; border-radius: 3px; font-size: 10px; flex-shrink: 0; align-self: flex-start; }
+  .lvl-err { background: rgba(242,73,92,0.2); color: #ff7383; border-left: 2px solid #f2495c; }
+  .lvl-warn { background: rgba(255,152,48,0.18); color: #ffb357; border-left: 2px solid #ff9830; }
 </style>
 </head>
 <body>
@@ -151,7 +154,7 @@
     </div>
     <div class="nav-tabs">
       <button class="ntab active" id="tabApp" onclick="switchView('app')">Определить породу</button>
-      <button class="ntab alert-tab" id="tabOps" onclick="switchView('ops')"><span class="pulse"></span> Трекер здоровья</button>
+      <button class="ntab graf-tab" id="tabOps" onclick="switchView('ops')"><span class="pulse"></span> Grafana · Мониторинг</button>
     </div>
   </div>
 </header>
@@ -162,17 +165,20 @@
     <div class="hero">
       <div class="hero-badge">ИИ-классификатор пород собак · Облачный запуск</div>
       <h1>Определите породу питомца по одной фотографии</h1>
-      <p>Загрузите снимок или выберите тестовое фото - сервис подберёт породу и базовые рекомендации по уходу.</p>
+      <p>Выберите тестовое фото или загрузите свою картинку - посмотрите, как сейчас отвечает продакшн-сервер.</p>
     </div>
 
     <div class="incident-strip">
-      <span>⚠ Зафиксирована нестабильная работа API после запуска рекламы (высокая задержка и ошибки 503).</span>
-      <button onclick="switchView('ops')">Открыть трекер здоровья →</button>
+      <span>⚠ После запуска рекламы API PetCloud начал массово сбоить (задержки 4+ сек, странные ответы, ошибки 503).</span>
+      <button onclick="switchView('ops')">Открыть Grafana · Мониторинг →</button>
     </div>
 
     <div class="app-grid">
       <div class="card">
-        <h2><span>1. Фотография питомца</span><span style="font-size:12px; color:var(--muted); font-weight:600" id="fileTag">corgi_042.jpg</span></h2>
+        <div class="card-head">
+          <h2>1. Фотография питомца</h2>
+          <span class="file-chip" id="fileTag" title="corgi_042.jpg">corgi_042.jpg</span>
+        </div>
 
         <div class="preview-box" id="previewBox">
           <img id="mainPreviewImg" src="./assets/dog_corgi.jpg" alt="Фото питомца" />
@@ -180,7 +186,7 @@
           <div class="preview-tag" id="previewBadge">Вельш-корги · 2.4 МБ (RAW)</div>
         </div>
 
-        <div class="pet-grid" id="petGrid" style="grid-template-columns:repeat(3, 1fr)"></div>
+        <div class="pet-grid" id="petGrid"></div>
 
         <div class="btn-row">
           <button class="btn-main" id="runBtn" onclick="analyzePhoto()">Запустить ИИ-анализ породы</button>
@@ -192,11 +198,14 @@
       </div>
 
       <div class="card">
-        <h2><span>2. Результат сервиса</span><span style="font-family:var(--mono); font-size:11.5px; color:var(--muted)">POST /api/v1/predict</span></h2>
+        <div class="card-head">
+          <h2>2. Результат сервиса</h2>
+          <span class="file-chip">POST /api/v1/predict</span>
+        </div>
         <div class="res-stage" id="resStage">
           <div style="text-align:center; color:var(--muted); font-size:14px">
             <div style="font-size:28px; margin-bottom:6px">🔍</div>
-            Выберите фото слева и нажмите <strong>"Запустить ИИ-анализ породы"</strong>, чтобы проверить работу продакшн-сервера.
+            Выберите фото слева (или загрузите своё) и нажмите <strong>"Запустить ИИ-анализ породы"</strong>.
           </div>
         </div>
       </div>
@@ -209,53 +218,76 @@
     </div>
   </section>
 
-  <!-- ==================== VIEW 2: PRODUCTION HEALTH TRACKER (NO SPOILERS!) ==================== -->
+  <!-- ==================== VIEW 2: AUTHENTIC GRAFANA MONITORING DASHBOARD ==================== -->
   <section class="pane" id="view-ops">
-    <div class="ops-shell">
-      <div class="ops-head">
-        <div>
-          <h2>PetCloud Production Telemetry · Трекер здоровья</h2>
-          <div style="font-size:12.5px; color:#94a3b8; margin-top:2px">Живые метрики кластера `petcloud-prod-01` · Обновляется каждую секунду</div>
-        </div>
-        <span class="ops-badge">● CRITICAL DEGRADATION</span>
-      </div>
+    <div class="graf-shell">
+      <aside class="graf-side">
+        <div class="graf-logo">G</div>
+        <div class="graf-ico on" title="Dashboards">📊</div>
+        <div class="graf-ico" title="Explore / Loki">🔍</div>
+        <div class="graf-ico" title="Alerting">🔔</div>
+        <div class="graf-ico" title="Billing">💳</div>
+      </aside>
 
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-lbl">1. Хранилище (PostgreSQL)</span>
-          <span class="kpi-val" id="opsDisk">98.7%</span>
-          <div class="kpi-sub">Таблица `dog_photos` (BLOB-колонка): запись 1 фото блокирует базу на 4.4 сек.</div>
-          <div class="bar-bg"><div class="bar-fill" id="opsDiskBar" style="width:98.7%"></div></div>
-        </div>
-
-        <div class="kpi-card">
-          <span class="kpi-lbl">2. Модель ИИ (Accord.NET)</span>
-          <span class="kpi-val" style="font-size:16px; line-height:1.45">OrdinaryLeastSquares</span>
-          <div class="kpi-sub">Возвращает вещественное число (`2.37148`) вместо названия породы.</div>
+      <div class="graf-main">
+        <div class="graf-top">
+          <div class="graf-crumb">Dashboards / PetCloud / <strong>Production Health Overview</strong></div>
+          <div class="graf-tools">
+            <span class="g-pill">🕒 Last 15 minutes</span>
+            <span class="g-pill">↻ Auto: 1.5s</span>
+            <span class="g-pill alert">● 4 FIRING ALERTS</span>
+          </div>
         </div>
 
-        <div class="kpi-card">
-          <span class="kpi-lbl">3. Облачный биллинг (24ч)</span>
-          <span class="kpi-val" id="opsBill">142 850 ₽</span>
-          <div class="kpi-sub">Автотесты разработки запущены в боевом облаке (`LocalEmulator: OFF`).</div>
+        <div class="graf-row-4">
+          <!-- Panel 1: Grafana Radial Gauge -->
+          <div class="g-panel crit">
+            <div class="g-ptitle"><span>1. PostgreSQL Disk (dog_photos)</span><span class="g-tag">CRIT</span></div>
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 140 80" width="136" height="78">
+                <path d="M 16 72 A 54 54 0 0 1 124 72" fill="none" stroke="#2c3235" stroke-width="11" stroke-linecap="round"/>
+                <path id="gaugeArc" d="M 16 72 A 54 54 0 0 1 124 72" fill="none" stroke="#f2495c" stroke-width="11" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="3"/>
+              </svg>
+              <div class="gauge-num" id="opsDisk">98.7%</div>
+            </div>
+            <div class="g-sub">Фото пишутся прямо в BLOB-таблицу БД (блокировка записи 4.4 сек).</div>
+          </div>
+
+          <!-- Panel 2: Inference Model Error -->
+          <div class="g-panel crit">
+            <div class="g-ptitle"><span>2. Accord.NET Model</span><span class="g-tag">ERROR</span></div>
+            <div class="g-big" style="font-size:15.5px; line-height:1.35">OrdinaryLeastSquares</div>
+            <div style="font-family:var(--mono); font-size:12px; color:#ffb357; margin:6px 0">Last output: <strong id="opsLastOut">2.37148</strong></div>
+            <div class="g-sub">Вместо класса породы (или проверки "не собака") модель выдаёт вещественное число.</div>
+          </div>
+
+          <!-- Panel 3: Cloud Billing Stat -->
+          <div class="g-panel warn">
+            <div class="g-ptitle"><span>3. Cloud Billing (24h)</span><span class="g-tag">ALERT</span></div>
+            <div class="g-big orange" id="opsBill">142 850 ₽</div>
+            <div style="font-family:var(--mono); font-size:11px; color:#ff7383; margin-bottom:5px">LocalEmulator: DISABLED</div>
+            <div class="g-sub">Разработчики гоняют автотесты прямо в боевом платном облаке.</div>
+          </div>
+
+          <!-- Panel 4: Gateway Traffic -->
+          <div class="g-panel crit">
+            <div class="g-ptitle"><span>4. API Traffic / Limit</span><span class="g-tag">503</span></div>
+            <div class="g-big" id="opsRps">88 req/s</div>
+            <div style="font-family:var(--mono); font-size:11px; color:#5794f2; margin-bottom:5px">Static avg limit: 45 req/s</div>
+            <div class="g-sub">Сервер рассчитан по среднему за сутки - пиковые всплески роняют сервис.</div>
+          </div>
         </div>
 
-        <div class="kpi-card">
-          <span class="kpi-lbl">4. Трафик API / Порог</span>
-          <span class="kpi-val" id="opsRps">92 / 45 req/s</span>
-          <div class="kpi-sub">Сервер заложен по среднему за сутки - пиковые всплески дают HTTP 503.</div>
-        </div>
-      </div>
+        <div class="graf-row-2">
+          <div class="g-panel">
+            <div class="g-ptitle"><span>API Request Rate (req/s) &amp; HTTP 503 Overflow</span><span style="font-family:var(--mono); font-size:10.5px; color:#73bf69">Prometheus · live</span></div>
+            <canvas class="graf-chart" id="opsChart"></canvas>
+          </div>
 
-      <div class="ops-grid">
-        <div class="ops-panel">
-          <h3><span>Поток запросов (req/s) vs Статический лимит</span><span style="color:#f87171">● 503 OVERFLOW</span></h3>
-          <canvas class="ops-chart" id="opsChart"></canvas>
-        </div>
-
-        <div class="ops-panel">
-          <h3><span>Живой журнал сервера (production.log)</span><span style="color:#38bdf8">LIVE TAIL</span></h3>
-          <div class="ops-logs" id="opsLogs"></div>
+          <div class="g-panel">
+            <div class="g-ptitle"><span>Loki Live Logs (`petcloud-prod-01`)</span><span style="font-family:var(--mono); font-size:10.5px; color:#ff9830">streaming</span></div>
+            <div class="loki-logs" id="opsLogs"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -273,6 +305,11 @@
   let curPet = PETS[0];
   let customFile = null;
 
+  function shortFileName(name) {
+    if (!name || name.length <= 24) return name || '';
+    return name.slice(0, 12) + '...' + name.slice(-9);
+  }
+
   const grid = document.getElementById('petGrid');
   PETS.forEach((p, idx) => {
     const d = document.createElement('div');
@@ -288,6 +325,7 @@
     if (el) el.classList.add('sel');
     document.getElementById('mainPreviewImg').src = pet.src;
     document.getElementById('fileTag').textContent = pet.file;
+    document.getElementById('fileTag').title = pet.file;
     document.getElementById('previewBadge').textContent = pet.badge;
   }
   selectPet(PETS[0], grid.children[0]);
@@ -300,8 +338,10 @@
     const reader = new FileReader();
     reader.onload = () => {
       document.getElementById('mainPreviewImg').src = reader.result;
-      document.getElementById('fileTag').textContent = file.name;
-      document.getElementById('previewBadge').textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} МБ`;
+      const sh = shortFileName(file.name);
+      document.getElementById('fileTag').textContent = sh;
+      document.getElementById('fileTag').title = file.name;
+      document.getElementById('previewBadge').textContent = `${sh} · ${(file.size / 1024 / 1024).toFixed(2)} МБ`;
     };
     reader.readAsDataURL(file);
   }
@@ -316,13 +356,14 @@
 
   async function analyzePhoto() {
     const btn = document.getElementById('runBtn'), box = document.getElementById('resStage'), pv = document.getElementById('previewBox');
+    const fname = customFile || curPet.file;
     btn.disabled = true; btn.textContent = 'Запись BLOB в PostgreSQL...';
     pv.classList.add('scanning');
     box.className = 'res-stage';
     box.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:13.5px"><strong>Ожидание ответа сервера...</strong><br>Сохранение изображения в таблицу `dog_photos` и запуск модели Accord.NET...</div>';
 
-    await new Promise(r => setTimeout(r, 950));
-    const { status, data } = await VektorEngine.petPredict(customFile || curPet.file);
+    await new Promise(r => setTimeout(r, 850));
+    const { status, data } = await VektorEngine.petPredict(shortFileName(fname));
     btn.disabled = false; btn.textContent = 'Запустить ИИ-анализ породы';
     pv.classList.remove('scanning');
 
@@ -330,83 +371,103 @@
       box.className = 'res-stage err503';
       box.innerHTML = `
         <div style="font-family:var(--mono); font-size:12px; font-weight:700; margin-bottom:4px">HTTP 503 SERVICE UNAVAILABLE</div>
-        <div style="font-size:19px; font-weight:800; margin-bottom:8px">Серверы PetCloud перегружены</div>
+        <div style="font-size:18px; font-weight:800; margin-bottom:8px">Серверы PetCloud перегружены</div>
         <p style="font-size:13.5px; margin-bottom:12px">${data.error}</p>
         <div class="kv-row"><span>Время ожидания:</span><strong>${data.latencyMs} мс</strong></div>
         <div class="kv-row"><span>Поток / Лимит:</span><strong>92 / 45 req/s</strong></div>
       `;
     } else {
+      document.getElementById('opsLastOut').textContent = data.predictedBreed;
       box.className = 'res-stage weird';
       box.innerHTML = `
-        <div style="font-size:12px; font-weight:700; color:#92400e; text-transform:uppercase; font-family:var(--mono)">Ответ модели Accord.NET:</div>
+        <div style="font-size:11.5px; font-weight:700; color:#92400e; text-transform:uppercase; font-family:var(--mono)">Ответ модели (OrdinaryLeastSquares):</div>
         <div class="breed-num">${data.predictedBreed}</div>
-        <p style="font-size:13px; color:#92400e; margin-bottom:12px">Не удалось сопоставить число с названием породы. Модель вернула непрерывное вещественное значение.</p>
-        <div class="kv-row"><span>Файл:</span><strong>${data.photoName}</strong></div>
-        <div class="kv-row"><span>Запись в хранилище:</span><strong>${data.latencyMs} мс (BLOB)</strong></div>
-        <div class="kv-row"><span>База данных:</span><strong>PostgreSQL (98.8% full)</strong></div>
+        <p style="font-size:13px; color:#92400e; margin-bottom:12px">Сбой классификации! Вместо породы (или ответа "на фото нет собаки") линейная регрессия выдала случайное число.</p>
+        <div class="kv-row"><span>Файл:</span><strong title="${fname}">${shortFileName(fname)}</strong></div>
+        <div class="kv-row"><span>Запись в БД:</span><strong>${data.latencyMs} мс (BLOB)</strong></div>
+        <div class="kv-row"><span>Диск PostgreSQL:</span><strong>98.8% заполнен</strong></div>
       `;
     }
     renderOps();
   }
 
-  /* LIVE OPS TELEMETRY */
-  const rpsSeries = [24, 31, 28, 46, 78, 92, 64, 35, 84, 95, 58, 33, 41, 88, 72, 39];
+  /* GRAFANA LIVE TIME-SERIES */
+  const rpsSeries = [24, 31, 28, 46, 78, 92, 64, 35, 84, 95, 58, 33, 41, 88, 72, 39, 67, 81];
 
   function renderOps() {
     const s = VektorEngine.loadState();
     const diskPct = ((s.dbUsedGb / s.dbTotalGb) * 100).toFixed(1);
     document.getElementById('opsDisk').textContent = diskPct + '%';
-    document.getElementById('opsDiskBar').style.width = diskPct + '%';
+    const dashOff = Math.max(0, 170 * (1 - Number(diskPct) / 100));
+    document.getElementById('gaugeArc').setAttribute('stroke-dashoffset', dashOff.toFixed(1));
     document.getElementById('opsBill').textContent = s.billingRub.toLocaleString('ru-RU') + ' ₽';
     const curRps = rpsSeries[rpsSeries.length - 1];
-    document.getElementById('opsRps').textContent = `${curRps} / 45 req/s`;
+    document.getElementById('opsRps').textContent = `${curRps} req/s`;
 
     document.getElementById('opsLogs').innerHTML = s.logs.map(line => {
-      const cls = /ERROR|503/.test(line) ? 'l-err' : /WARN/.test(line) ? 'l-warn' : 'l-info';
-      return `<div class="${cls}">${line}</div>`;
+      const isErr = /ERROR|503/.test(line);
+      return `<div class="l-line"><span class="l-lvl ${isErr ? 'lvl-err' : 'lvl-warn'}">${isErr ? 'ERR' : 'WRN'}</span><span style="color:#d8d9da; word-break:break-word">${line}</span></div>`;
     }).join('');
 
     const cv = document.getElementById('opsChart');
     if (!cv || cv.clientWidth === 0) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const W = cv.clientWidth, H = 185;
+    const W = cv.clientWidth, H = 205;
     cv.width = W * dpr; cv.height = H * dpr;
     const ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#111217'; ctx.fillRect(0, 0, W, H);
 
-    // Subtle grid
-    ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1;
-    for (let y = 24; y < H; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    const padL = 36, padR = 12, padT = 14, padB = 22, gw = W - padL - padR, gh = H - padT - padB;
+    const toY = v => padT + gh - (v / 105) * gh;
 
-    const toY = v => H - 20 - (v / 105) * (H - 36);
+    // Grafana horizontal grid + Y ticks
+    ctx.font = '600 10px monospace';
+    [0, 25, 50, 75, 100].forEach(val => {
+      const y = toY(val);
+      ctx.strokeStyle = 'rgba(204,204,220,0.08)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillStyle = '#8e9299'; ctx.fillText(String(val), 6, y + 3);
+    });
+
+    // Red overflow threshold zone above 45 req/s
     const limY = toY(45);
+    ctx.fillStyle = 'rgba(242,73,92,0.09)'; ctx.fillRect(padL, padT, gw, limY - padT);
+    ctx.strokeStyle = '#5794f2'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padL, limY); ctx.lineTo(W - padR, limY); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#5794f2'; ctx.font = '700 10px monospace';
+    ctx.fillText('Лимит сервера: 45 req/s (по среднему)', padL + 6, limY - 5);
 
-    // Red overflow area above limit
-    ctx.fillStyle = 'rgba(239,68,68,0.08)'; ctx.fillRect(0, 0, W, limY);
-    ctx.strokeStyle = '#38bdf8'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(12, limY); ctx.lineTo(W - 12, limY); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#38bdf8'; ctx.font = '700 10.5px monospace';
-    ctx.fillText('Статический лимит: 45 req/s (по среднему за день)', 14, limY - 6);
+    const stepX = gw / (rpsSeries.length - 1);
+    // Gradient area fill (classic Grafana green/orange)
+    ctx.beginPath();
+    ctx.moveTo(padL, padT + gh);
+    rpsSeries.forEach((v, i) => ctx.lineTo(padL + i * stepX, toY(v)));
+    ctx.lineTo(padL + gw, padT + gh);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + gh);
+    grad.addColorStop(0, 'rgba(242,73,92,0.38)');
+    grad.addColorStop(0.55, 'rgba(255,152,48,0.18)');
+    grad.addColorStop(1, 'rgba(115,191,105,0.03)');
+    ctx.fillStyle = grad; ctx.fill();
 
-    const stepX = (W - 28) / (rpsSeries.length - 1);
+    // Main bright line
     ctx.beginPath();
     rpsSeries.forEach((v, i) => {
-      const x = 14 + i * stepX, y = toY(v);
+      const x = padL + i * stepX, y = toY(v);
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
-    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.strokeStyle = '#ff9830'; ctx.lineWidth = 2.2; ctx.stroke();
 
     rpsSeries.forEach((v, i) => {
-      const x = 14 + i * stepX, y = toY(v);
-      ctx.fillStyle = v > 45 ? '#ef4444' : '#10b981';
-      ctx.beginPath(); ctx.arc(x, y, v > 45 ? 4.2 : 3, 0, Math.PI * 2); ctx.fill();
+      const x = padL + i * stepX, y = toY(v);
+      ctx.fillStyle = v > 45 ? '#f2495c' : '#73bf69';
+      ctx.beginPath(); ctx.arc(x, y, v > 45 ? 3.8 : 2.6, 0, Math.PI * 2); ctx.fill();
     });
   }
 
-  // Live telemetry tick
   setInterval(() => {
-    const spike = Math.random() > 0.62 ? (62 + Math.floor(Math.random() * 35)) : (22 + Math.floor(Math.random() * 22));
+    const spike = Math.random() > 0.58 ? (60 + Math.floor(Math.random() * 38)) : (22 + Math.floor(Math.random() * 22));
     rpsSeries.push(spike); rpsSeries.shift();
     if (document.getElementById('view-ops').classList.contains('active')) renderOps();
   }, 1500);
