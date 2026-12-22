@@ -240,9 +240,9 @@
         </div>
 
         <div class="graf-row-4">
-          <!-- Panel 1: Grafana Radial Gauge + 152-FZ Privacy Alert -->
+          <!-- Panel 1: Grafana Radial Gauge + Storage/Region Telemetry -->
           <div class="g-panel crit">
-            <div class="g-ptitle"><span>1. Хранилище и БД</span><span class="g-tag" style="white-space:nowrap">152-ФЗ</span></div>
+            <div class="g-ptitle"><span>1. Storage &amp; Access</span><span class="g-tag" style="white-space:nowrap">CRIT</span></div>
             <div class="gauge-wrap">
               <svg viewBox="0 0 140 80" width="136" height="72">
                 <path d="M 16 72 A 54 54 0 0 1 124 72" fill="none" stroke="#2c3235" stroke-width="11" stroke-linecap="round"/>
@@ -250,32 +250,32 @@
               </svg>
               <div class="gauge-num" id="opsDisk">98.7%</div>
             </div>
-            <div style="font-family:var(--mono); font-size:10.5px; color:#ff7383; font-weight:700; text-align:center; margin-bottom:4px; white-space:nowrap">🔓 PublicRead · не РФ (152-ФЗ)</div>
-            <div class="g-sub">Фото и данные клиентов забивают зарубежную БД и открыты публично - нужен приватный Yandex Cloud S3.</div>
+            <div style="font-family:var(--mono); font-size:10.5px; color:#ff7383; font-weight:700; text-align:center; margin-bottom:4px; white-space:nowrap">region: us-east-1 · acl: public-read</div>
+            <div class="g-sub">table: dog_photos (BLOB) · write_lock: 4.4s · EXIF/URLs: public</div>
           </div>
 
-          <!-- Panel 2: Inference Model Error -->
+          <!-- Panel 2: Inference Model Telemetry -->
           <div class="g-panel crit">
-            <div class="g-ptitle"><span>2. Accord.NET Model</span><span class="g-tag">ERROR</span></div>
+            <div class="g-ptitle"><span>2. Accord.NET Inference</span><span class="g-tag">ERROR</span></div>
             <div class="g-big" style="font-size:15.5px; line-height:1.35">OrdinaryLeastSquares</div>
-            <div style="font-family:var(--mono); font-size:12px; color:#ffb357; margin:6px 0">Last output: <strong id="opsLastOut">2.37148</strong></div>
-            <div class="g-sub">Вместо класса породы (или проверки "не собака") модель выдаёт вещественное число.</div>
+            <div style="font-family:var(--mono); font-size:12px; color:#ffb357; margin:6px 0">last_output: <strong id="opsLastOut">2.37148</strong></div>
+            <div class="g-sub">output_type: float64 · expected: breed_label (string) · decode_fail: 100%</div>
           </div>
 
-          <!-- Panel 3: Cloud Billing Stat -->
+          <!-- Panel 3: Cloud Billing Telemetry -->
           <div class="g-panel warn">
             <div class="g-ptitle"><span>3. Cloud Billing (24h)</span><span class="g-tag">ALERT</span></div>
             <div class="g-big orange" id="opsBill">142 850 ₽</div>
-            <div style="font-family:var(--mono); font-size:11px; color:#ff7383; margin-bottom:5px">LocalEmulator: DISABLED</div>
-            <div class="g-sub">Разработчики гоняют автотесты прямо в боевом платном облаке.</div>
+            <div style="font-family:var(--mono); font-size:11px; color:#ff7383; margin-bottom:5px">local_emulator: false · env: prod</div>
+            <div class="g-sub">ci_test_runs: 84 200 / 24h -> billed on prod cluster</div>
           </div>
 
-          <!-- Panel 4: Gateway Traffic -->
+          <!-- Panel 4: Gateway Traffic Telemetry -->
           <div class="g-panel crit">
             <div class="g-ptitle"><span>4. API Traffic / Limit</span><span class="g-tag">503</span></div>
             <div class="g-big" id="opsRps">88 req/s</div>
-            <div style="font-family:var(--mono); font-size:11px; color:#5794f2; margin-bottom:5px">Static avg limit: 45 req/s</div>
-            <div class="g-sub">Сервер рассчитан по среднему за сутки - пиковые всплески роняют сервис.</div>
+            <div style="font-family:var(--mono); font-size:11px; color:#5794f2; margin-bottom:5px">pool_limit: 45 req/s (daily_mean)</div>
+            <div class="g-sub">http_503_rate: 34.2% · burst_p99: 95 req/s</div>
           </div>
         </div>
 
@@ -381,12 +381,12 @@
       document.getElementById('opsLastOut').textContent = data.predictedBreed;
       box.className = 'res-stage weird';
       box.innerHTML = `
-        <div style="font-size:11.5px; font-weight:700; color:#92400e; text-transform:uppercase; font-family:var(--mono)">Ответ модели (OrdinaryLeastSquares):</div>
+        <div style="font-size:11.5px; font-weight:700; color:#92400e; text-transform:uppercase; font-family:var(--mono)">Ответ API (Accord.NET):</div>
         <div class="breed-num">${data.predictedBreed}</div>
-        <p style="font-size:13px; color:#92400e; margin-bottom:12px">Сбой классификации! Вместо породы (или ответа "на фото нет собаки") линейная регрессия выдала случайное число.</p>
+        <p style="font-size:13px; color:#92400e; margin-bottom:12px">Не удалось определить породу: ожидалось название класса, получено числовое значение.</p>
         <div class="kv-row"><span>Файл:</span><strong title="${fname}">${shortFileName(fname)}</strong></div>
-        <div class="kv-row"><span>Запись в БД:</span><strong>${data.latencyMs} мс (диск 98.8%)</strong></div>
-        <div class="kv-row"><span>Доступ к фото:</span><strong style="color:#dc2626">🔓 PublicRead (риск 152-ФЗ!)</strong></div>
+        <div class="kv-row"><span>Хранилище:</span><strong>us-east-1 · BLOB (98.8%)</strong></div>
+        <div class="kv-row"><span>Доступ (ACL):</span><strong style="color:#dc2626">public-read (открыт по URL)</strong></div>
       `;
     }
     renderOps();
