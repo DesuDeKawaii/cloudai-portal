@@ -239,7 +239,7 @@ const minServers = 1;`
         title: 'Модуль B · Распознавание лиц (Haar)',
         bizImpact: 'В режиме Single камера видит только 1 человека и пропускает постороннего за его спиной, а вместо СВОЙ/ЧУЖОЙ регрессия выдаёт число 1.84.',
         fileName: 'CampusFacePipeline.cs',
-        samples: ['Кадр #1 (2 студента)', 'Кадр #2 (Студент + Чужой)', 'Кадр #3 (Толпа: 3 человека)'],
+        samples: ['Студенты (2 чел.)', 'Тест: Не человек (Пёс)', 'Свой + Чужой'],
         brief: [
           '1. Подключите детектор лиц HaarObjectDetector (Accord.Vision).',
           '2. Замените SearchMode = Single на Average (иначе на камере справа находит только 1 человека из толпы!).',
@@ -487,7 +487,7 @@ const minServers = 1;`
         { name: 'Функции zScore и isOutlier', ok: false },
         { name: 'Подбор minServers под SLA < 1%', ok: false }
       ];
-      return summarize(checks, { lambda: lam, minServers: 1, capacityPerServer: capPer, threshold: 120, ok3Sigma: false, okPois: false, okZ: false });
+      return summarize(checks, { team: String(teamId), lambda: lam, minServers: 1, capacityPerServer: capPer, threshold: 120, ok3Sigma: false, okPois: false, okZ: false });
     }
 
     let p0 = NaN, p2 = NaN;
@@ -520,7 +520,7 @@ const minServers = 1;`
       { name: `SLA при λ=${lam}: minServers=${isNaN(srv)?'?':srv} (отказов ${(overload*100).toFixed(2)}% < 1%)`, ok: okSla, shortErr: `minServers=${isNaN(srv)?'?':srv} не держит нагрузку (503: ${(overload*100).toFixed(1)}% > 1%)!` }
     ];
     return summarize(checks, {
-      lambda: lam, minServers: Number.isFinite(srv) ? srv : 1, capacityPerServer: capPer,
+      team: String(teamId), lambda: lam, minServers: Number.isFinite(srv) ? srv : 1, capacityPerServer: capPer,
       threshold: Number.isFinite(th) ? th : 120, ok3Sigma: ok3, okPois, okZ,
       poissonFn: okPois ? fn.poissonProb : null,
       overloadPct: Number((overload * 100).toFixed(2))

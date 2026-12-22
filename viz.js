@@ -1,9 +1,26 @@
-/* VektorViz v8 — Granular error-reactive HTML5 Canvas visualizations.
- * Every individual bug in Module A, B, or C produces a distinct, real-world visual failure
- * that visibly heals step-by-step as students fix each TODO!
+/* VektorViz v10 — Real photographic assets + Pixel-level GLCM texture analysis
+ * + Real MediaPipe neural face detection boxes + Plain-language business impact for inspectors.
  */
 (function (global) {
   'use strict';
+
+  const IMG_CACHE = {};
+  const ASSET_BASE = (() => {
+    try {
+      if (location.protocol === 'file:') return 'https://desudekawaii.github.io/cloudai-portal/assets/';
+      return './assets/';
+    } catch (_) { return './assets/'; }
+  })();
+
+  function getImg(name, onLoadCb) {
+    if (IMG_CACHE[name]) return IMG_CACHE[name];
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = ASSET_BASE + name;
+    img.onload = () => { if (onLoadCb) onLoadCb(); };
+    IMG_CACHE[name] = img;
+    return img;
+  }
 
   function fitCanvas(canvas, w, h) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -17,7 +34,7 @@
     return ctx;
   }
 
-  /* ==================== MODULE A: LIVE CLOUD SECURITY & COST FLOW ==================== */
+  /* ==================== MODULE A: CLOUD SECURITY & BUSINESS COST ==================== */
   function drawCloudFlow(canvas, state) {
     const W = 520, H = 205;
     const ctx = fitCanvas(canvas, W, H);
@@ -32,485 +49,435 @@
       ctx.strokeStyle = ok ? '#10b981' : '#ef4444';
       ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.roundRect(x, y, w, h, 9); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = ok ? '#065f46' : '#991b1b';
-      ctx.font = '700 11.5px -apple-system, sans-serif';
-      ctx.fillText(title, x + 9, y + 20);
-
-      ctx.fillStyle = '#334155';
-      ctx.font = '500 10.5px monospace';
-      ctx.fillText(sub, x + 9, y + 38);
-
-      ctx.fillStyle = ok ? '#059669' : '#dc2626';
-      ctx.font = '700 10px monospace';
-      ctx.fillText(badge, x + 9, y + 57);
+      ctx.fillStyle = ok ? '#065f46' : '#991b1b'; ctx.font = '700 11.5px -apple-system, sans-serif'; ctx.fillText(title, x + 9, y + 20);
+      ctx.fillStyle = '#334155'; ctx.font = '500 10.5px monospace'; ctx.fillText(sub, x + 9, y + 38);
+      ctx.fillStyle = ok ? '#059669' : '#dc2626'; ctx.font = '700 10px monospace'; ctx.fillText(badge, x + 9, y + 57);
     }
-
     function arrow(x1, y1, x2, y2, ok) {
-      ctx.strokeStyle = ok ? '#059669' : '#dc2626';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = ok ? '#059669' : '#dc2626'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       ctx.fillStyle = ok ? '#059669' : '#dc2626';
       ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 7, y2 - 4); ctx.lineTo(x2 - 7, y2 + 4); ctx.closePath(); ctx.fill();
     }
 
-    // 1. Sandbox / Billing indicator
     box(12, 14, 150, 68, '1. Среда отладки', s.useEmulator ? 'Azure Emulator (0 ₽)' : 'Прод: +48 200 ₽/д!', s.useEmulator, s.useEmulator ? '✓ ПЕСОЧНИЦА ON' : '✗ СЛИВ БЮДЖЕТА');
     arrow(162, 48, 184, 48, s.useEmulator && s.noHardcode);
-
-    // 2. Auth & Unique Object Keys
     const authOk = s.noHardcode && s.uniqueKey;
-    const keySub = s.uniqueKey ? 'id_timestamp.jpg' : 'photo.jpg (затирает!)';
-    const keyBadge = !s.noHardcode ? '✗ КЛЮЧ YCAJ В КОДЕ' : (!s.uniqueKey ? '✗ ПЕРЕЗАПИСЬ ФАЙЛА' : '✓ ENV + УНИКАЛЬНЫЙ ID');
-    box(185, 14, 152, 68, '2. Доступ и ключи', keySub, authOk, keyBadge);
+    box(185, 14, 152, 68, '2. Доступ и ключи', s.uniqueKey ? 'id_timestamp.jpg' : 'photo.jpg (затирает!)', authOk, !s.noHardcode ? '✗ КЛЮЧ YCAJ В КОДЕ' : (!s.uniqueKey ? '✗ ПЕРЕЗАПИСЬ ФАЙЛА' : '✓ ENV + УНИКАЛЬНЫЙ ID'));
     arrow(337, 48, 359, 48, s.isYandex && s.isPrivate);
-
-    // 3. Yandex Object Storage & ACL
     const s3Ok = s.isYandex && s.isPrivate && s.jsonOk;
-    const s3Sub = !s.jsonOk ? 'Ошибка JSON!' : (s.isYandex ? 'Yandex Cloud S3' : 'Локальная БД (98%!)');
-    const s3Badge = s.isPrivate ? '🔒 ACL: PRIVATE' : '🔓 PUBLIC LEAK!';
-    box(360, 14, 148, 68, '3. Хранилище S3', s3Sub, s3Ok, s3Badge);
+    box(360, 14, 148, 68, '3. Хранилище S3', !s.jsonOk ? 'Ошибка JSON!' : (s.isYandex ? 'Yandex Cloud S3' : 'Локальная БД (98%!)'), s3Ok, s.isPrivate ? '🔒 ACL: PRIVATE' : '🔓 PUBLIC LEAK!');
 
-    // Bottom live audit console
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.roundRect(12, 94, W - 24, 98, 9); ctx.fill();
-
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(12, 94, W - 24, 98, 9); ctx.fill();
     const buckets = { '1': 's3://metal-defect-otk/', '2': 's3://campus-faces-152fz/', '3': 's3://estate-analytics-ru/' };
-    ctx.fillStyle = s.isPrivate ? '#6ee7b7' : '#fca5a5';
-    ctx.font = '700 10.5px monospace';
+    ctx.fillStyle = s.isPrivate ? '#6ee7b7' : '#fca5a5'; ctx.font = '700 10.5px monospace';
     ctx.fillText('АУДИТ БАКЕТА: ' + (buckets[s.team] || 's3://vektor/') + (s.isPrivate ? '  [ЗАКРЫТ · 152-ФЗ OK]' : '  [ОТКРЫТ ВСЕМУ ИНТЕРНЕТУ!]'), 24, 114);
-
-    // Show each individual remaining issue visually!
-    const diag = [
-      { ok: s.isYandex && s.jsonOk, tOk: '✓ Хранилище: Yandex Cloud Object Storage подключён', tBad: '✗ Хранилище: БД переполнена, нет YandexCloudObjectStorage' },
-      { ok: s.noHardcode, tOk: '✓ Секреты: ключ читается из Environment (безопасно)', tBad: '✗ Уязвимость: ключ YCAJ зашит открытым текстом в коде!' },
-      { ok: s.uniqueKey, tOk: '✓ Архив: cam01_001_101502.jpg -> cam01_002_101505.jpg', tBad: '✗ Потеря данных: каждый файл затирает photo.jpg!' },
-      { ok: s.useEmulator, tOk: '✓ Затраты: локальный Эмулятор Azure экономит 100% бюджета', tBad: '✗ Убыток: отладка идёт на платном боевом сервере!' }
-    ];
-    diag.forEach((d, i) => {
-      ctx.fillStyle = d.ok ? '#34d399' : '#f87171';
-      ctx.font = '500 10.5px monospace';
+    [
+      { ok: s.isYandex && s.jsonOk, tOk: '✓ Отечественное облако Yandex Cloud Object Storage подключено', tBad: '✗ Риск остановки: фото переполняют базу данных (нужен Yandex S3)' },
+      { ok: s.noHardcode, tOk: '✓ Ключ безопасности скрыт в ENV (взломать код невозможно)', tBad: '✗ Уязвимость: секретный ключ YCAJ открыт прямо в коде!' },
+      { ok: s.uniqueKey, tOk: '✓ Каждый файл сохранён отдельно (cam01_001 -> cam01_002)', tBad: '✗ Потеря архива: каждый новый кадр затирает photo.jpg!' },
+      { ok: s.useEmulator, tOk: '✓ Экономия: тесты идут в локальном Эмуляторе Azure (0 ₽)', tBad: '✗ Перерасход: отладка съедает 48 200 ₽/день в боевом облаке!' }
+    ].forEach((d, i) => {
+      ctx.fillStyle = d.ok ? '#34d399' : '#f87171'; ctx.font = '500 10.5px monospace';
       ctx.fillText(d.ok ? d.tOk : d.tBad, 24, 134 + i * 15);
     });
   }
 
-  /* ==================== MODULE B - TEAM 1: METAL DEFECT CV (EVERY BUG CHANGES IMAGE!) ==================== */
-  function drawMetalCV(canvas, params, sampleIdx) {
-    const W = 520, H = 232;
+  /* ==================== MODULE B - TEAM 1: REAL STEEL PHOTO + PIXEL HARALICK HEATMAP ==================== */
+  function drawMetalCV(canvas, params, sampleIdx, redrawCb) {
+    const W = 520, H = 240;
     const ctx = fitCanvas(canvas, W, H);
     const p = Object.assign({ hasMeanShift: false, hasHaralick: false, hasClassifier: false, hasSplit: false, hasAccuracy: false }, params || {});
     const sample = Number(sampleIdx || 0) % 3;
     const isDefect = sample !== 1;
-    const seed = 42 + sample * 17;
 
     ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
-
     const pw = 154, ph = 128, py = 28, xs = [14, 183, 352];
-    const rand = n => { const x = Math.sin(seed + n * 12.9898) * 43758.5453; return x - Math.floor(x); };
 
-    function drawMetalBase(x0, y0, smooth) {
-      const grad = ctx.createLinearGradient(x0, y0, x0 + pw, y0 + ph);
-      grad.addColorStop(0, '#64748b'); grad.addColorStop(0.5, '#94a3b8'); grad.addColorStop(1, '#475569');
-      ctx.fillStyle = grad; ctx.fillRect(x0, y0, pw, ph);
-
-      ctx.strokeStyle = smooth ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.18)';
-      ctx.lineWidth = 1;
-      for (let y = 4; y < ph; y += 5) { ctx.beginPath(); ctx.moveTo(x0, y0 + y); ctx.lineTo(x0 + pw, y0 + y); ctx.stroke(); }
-
-      const noiseCount = smooth ? 14 : 230;
-      for (let i = 0; i < noiseCount; i++) {
-        ctx.fillStyle = rand(i * 3 + 2) > 0.5 ? 'rgba(255,255,255,0.52)' : 'rgba(15,23,42,0.48)';
-        ctx.fillRect(x0 + rand(i * 3) * pw, y0 + rand(i * 3 + 1) * ph, smooth ? 1.4 : 2.6, smooth ? 1.4 : 2.6);
-      }
-      if (!smooth) {
-        const g2 = ctx.createRadialGradient(x0 + 34, y0 + 30, 4, x0 + 34, y0 + 30, 44);
-        g2.addColorStop(0, 'rgba(255,255,255,0.72)'); g2.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = g2; ctx.fillRect(x0, y0, pw, ph);
-      }
-      if (isDefect) {
-        ctx.strokeStyle = sample === 0 ? '#0f172a' : '#334155';
-        ctx.lineWidth = sample === 0 ? 2.6 : 1.8;
-        ctx.beginPath();
-        if (sample === 0) { ctx.moveTo(x0 + 48, y0 + 40); ctx.lineTo(x0 + 74, y0 + 60); ctx.lineTo(x0 + 96, y0 + 56); ctx.lineTo(x0 + 122, y0 + 86); }
-        else { ctx.moveTo(x0 + 38, y0 + 84); ctx.lineTo(x0 + 76, y0 + 74); ctx.lineTo(x0 + 114, y0 + 80); }
-        ctx.stroke();
-      }
-    }
+    const imgName = isDefect ? 'metal_crack.jpg' : 'metal_clean.jpg';
+    const photo = getImg(imgName, redrawCb);
+    const imgReady = photo && photo.complete && photo.naturalWidth > 0;
 
     ctx.font = '700 10.5px monospace';
-    ctx.fillStyle = '#94a3b8'; ctx.fillText('1. КАДР С ЛИНИИ', xs[0], 19);
+    ctx.fillStyle = '#94a3b8'; ctx.fillText('1. РЕАЛЬНЫЙ КАДР ОТК', xs[0], 19);
     ctx.fillStyle = p.hasMeanShift ? '#6ee7b7' : '#fca5a5';
-    ctx.fillText(p.hasMeanShift ? '2. MEAN SHIFT ✓' : '2. БЛИК + ШУМ ✗', xs[1], 19);
+    ctx.fillText(p.hasMeanShift ? '2. MEAN SHIFT ✓' : '2. БЛИК ЛАМПЫ ✗', xs[1], 19);
     ctx.fillStyle = p.hasHaralick ? '#6ee7b7' : '#fca5a5';
     ctx.fillText(p.hasHaralick ? '3. GLCM ХАРАЛИК ✓' : '3. НЕТ GLCM ✗', xs[2], 19);
 
-    drawMetalBase(xs[0], py, false);
-    drawMetalBase(xs[1], py, p.hasMeanShift);
-    if (!p.hasMeanShift) {
-      ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([4, 2]); ctx.lineWidth = 1.6;
-      ctx.strokeRect(xs[1] + 6, py + 6, 56, 48); ctx.setLineDash([]);
-      ctx.fillStyle = '#f59e0b'; ctx.font = '700 9px monospace';
-      ctx.fillText('БЛИК!', xs[1] + 10, py + 66);
+    function drawPhotoCrop(x0, y0, smooth) {
+      if (imgReady) {
+        ctx.save();
+        if (smooth) ctx.filter = 'blur(1.4px) contrast(0.92) brightness(0.92)';
+        // Sample 2 zooms slightly into a subtle crack section
+        if (sample === 2) ctx.drawImage(photo, photo.naturalWidth * 0.14, photo.naturalHeight * 0.14, photo.naturalWidth * 0.72, photo.naturalHeight * 0.72, x0, y0, pw, ph);
+        else ctx.drawImage(photo, 0, 0, photo.naturalWidth, photo.naturalHeight, x0, y0, pw, ph);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#475569'; ctx.fillRect(x0, y0, pw, ph);
+      }
     }
 
+    drawPhotoCrop(xs[0], py, false);
+    drawPhotoCrop(xs[1], py, p.hasMeanShift);
+    if (!p.hasMeanShift) {
+      ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([4, 2]); ctx.lineWidth = 1.8;
+      ctx.strokeRect(xs[1] + 6, py + 6, 56, 48); ctx.setLineDash([]);
+      ctx.fillStyle = '#fbbf24'; ctx.font = '700 9.5px monospace'; ctx.fillText('БЛИК!', xs[1] + 10, py + 66);
+    }
+
+    // Panel 3: REAL PIXEL-LEVEL TEXTURE / CONTRAST ANALYSIS from actual steel photo!
     const x2 = xs[2];
     if (p.hasHaralick) {
       const cols = 11, rows = 9, cw = pw / cols, ch = ph / rows;
+      // Compute real pixel local contrast from Panel 2!
+      let gridScores = null;
+      if (imgReady) {
+        try {
+          const off = document.createElement('canvas'); off.width = 66; off.height = 54;
+          const octx = off.getContext('2d');
+          octx.drawImage(photo, 0, 0, 66, 54);
+          const data = octx.getImageData(0, 0, 66, 54).data;
+          gridScores = [];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              let sumDiff = 0, maxLum = 0, minLum = 255, cnt = 0;
+              for (let y = r * 6; y < (r + 1) * 6 - 1; y++) {
+                for (let x = c * 6; x < (c + 1) * 6 - 1; x++) {
+                  const idx = (y * 66 + x) * 4;
+                  const idxR = (y * 66 + x + 1) * 4;
+                  const idxD = ((y + 1) * 66 + x) * 4;
+                  const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+                  const lumR = 0.299 * data[idxR] + 0.587 * data[idxR + 1] + 0.114 * data[idxR + 2];
+                  const lumD = 0.299 * data[idxD] + 0.587 * data[idxD + 1] + 0.114 * data[idxD + 2];
+                  if (lum > maxLum) maxLum = lum;
+                  if (lum < minLum) minLum = lum;
+                  sumDiff += Math.abs(lum - lumR) + Math.abs(lum - lumD);
+                  cnt++;
+                }
+              }
+              const avgGrad = (sumDiff / Math.max(1, cnt)) / 32;
+              const isGlareCell = maxLum > 228 && minLum > 140;
+              let score = isDefect ? Math.min(1, avgGrad * 0.9) : Math.min(0.45, avgGrad * 0.45);
+              if (isGlareCell && !p.hasMeanShift) score = 0.92; // Real glare triggers false alarm without MeanShift!
+              if (isGlareCell && p.hasMeanShift) score = Math.min(score, 0.22); // MeanShift removes glare!
+              gridScores.push({ r, c, score, isGlareCell });
+            }
+          }
+        } catch (_) {}
+      }
+
+      drawPhotoCrop(x2, py, p.hasMeanShift);
+      ctx.fillStyle = 'rgba(11,18,32,0.58)'; ctx.fillRect(x2, py, pw, ph);
+
+      let minC = 99, maxC = -1, minR = 99, maxR = -1;
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        let e = 0.08 + rand(r * 13 + c) * 0.12;
-        if (isDefect && sample === 0 && r >= 2 && r <= 6 && c >= 3 && c <= 8 && Math.abs((r - 2) - (c - 3) * 0.7) < 1.3) e = 0.88;
-        if (isDefect && sample === 2 && r >= 5 && r <= 6 && c >= 2 && c <= 8) e = 0.80;
-        // CRITICAL: If MeanShift is missing, the glare in top-left triggers a FALSE ALARM hotspot!
-        if (!p.hasMeanShift && r <= 3 && c <= 3) e = 0.84;
-        ctx.fillStyle = '#0b1220'; ctx.fillRect(x2 + c * cw, py + r * ch, cw, ch);
-        ctx.fillStyle = e > 0.65 ? `rgba(239,68,68,${0.4 + e * 0.55})` : e > 0.3 ? 'rgba(245,158,11,0.45)' : 'rgba(16,185,129,0.28)';
-        ctx.fillRect(x2 + c * cw + 1, py + r * ch + 1, cw - 2, ch - 2);
+        const cell = gridScores ? gridScores[r * cols + c] : null;
+        let e = cell ? cell.score : (isDefect && Math.abs(r - c * 0.8) < 1.2 ? 0.85 : 0.15);
+        if (!p.hasMeanShift && r <= 2 && c <= 2) e = 0.9;
+        if (e > 0.58 && !(r <= 2 && c <= 2 && !p.hasMeanShift)) {
+          if (c < minC) minC = c; if (c > maxC) maxC = c;
+          if (r < minR) minR = r; if (r > maxR) maxR = r;
+        }
+        const col = e > 0.58 ? `rgba(239,68,68,${0.45 + e * 0.45})` : e > 0.34 ? 'rgba(245,158,11,0.38)' : 'rgba(16,185,129,0.22)';
+        ctx.fillStyle = col; ctx.fillRect(x2 + c * cw + 1, py + r * ch + 1, cw - 2, ch - 2);
       }
       if (!p.hasMeanShift) {
-        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.strokeRect(x2 + 2, py + 2, 54, 54);
-        ctx.fillStyle = '#fde68a'; ctx.font = '700 9px monospace'; ctx.fillText('ЛОЖНЫЙ БРАК!', x2 + 4, py + 68);
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.strokeRect(x2 + 2, py + 2, 52, 46);
+        ctx.fillStyle = '#fde68a'; ctx.font = '700 9px monospace'; ctx.fillText('ЛОЖНЫЙ БРАК!', x2 + 4, py + 60);
       }
-      if (isDefect && p.hasClassifier) {
+      if (isDefect && p.hasClassifier && maxC >= minC) {
         ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
-        if (sample === 0) ctx.strokeRect(x2 + 40, py + 28, 88, 66); else ctx.strokeRect(x2 + 28, py + 66, 96, 30);
+        ctx.strokeRect(x2 + minC * cw, py + minR * ch, (maxC - minC + 1) * cw, (maxR - minR + 1) * ch);
       }
     } else {
-      drawMetalBase(x2, py, p.hasMeanShift);
-      ctx.fillStyle = 'rgba(15,23,42,0.74)'; ctx.fillRect(x2, py, pw, ph);
+      drawPhotoCrop(x2, py, p.hasMeanShift);
+      ctx.fillStyle = 'rgba(15,23,42,0.72)'; ctx.fillRect(x2, py, pw, ph);
       ctx.fillStyle = '#fca5a5'; ctx.font = '700 10.5px monospace';
-      ctx.fillText('Сырые пиксели:', x2 + 18, py + 52);
-      ctx.fillText('текстура не выделена', x2 + 8, py + 70);
-      ctx.fillText('(нужен Haralick)', x2 + 18, py + 88);
+      ctx.fillText('Без Haralick GLCM', x2 + 16, py + 56);
+      ctx.fillText('трещина не видна', x2 + 18, py + 74);
     }
 
-    // Bottom status bar reacting specifically to EACH remaining bug!
-    const all5 = p.hasMeanShift && p.hasHaralick && p.hasClassifier && p.hasSplit && p.hasAccuracy;
+    // Bottom status bar + plain human explanation
     let bgCol = '#7f1d1d', txtCol = '#fecaca', msg = '';
-    if (!p.hasClassifier) {
-      msg = '✗ РЕГРЕССИЯ ВЫДАЛА ЧИСЛО 2.3714 (вместо класса БРАК / НОРМА!)';
-    } else if (!p.hasMeanShift) {
-      bgCol = '#78350f'; txtCol = '#fde68a';
-      msg = '⚠ БЛИКИ НЕ УБРАНЫ: без MeanShift свет даёт ложный брак (убыток!)';
-    } else if (!p.hasHaralick) {
-      bgCol = '#78350f'; txtCol = '#fde68a';
-      msg = '⚠ НЕТ ПРИЗНАКОВ ТЕКСТУРЫ: подключите Haralick (GLCM) для трещин';
-    } else if (!p.hasSplit || !p.hasAccuracy) {
-      bgCol = '#1e3a5f'; txtCol = '#93c5fd';
-      msg = '⚠ ДЕТЕКТ РАБОТАЕТ, но нет Split / Accuracy - точность модели не доказана';
-    } else {
-      bgCol = isDefect ? '#7f1d1d' : '#064e3b';
-      txtCol = isDefect ? '#fecaca' : '#6ee7b7';
-      msg = sample === 0 ? '✓ БРАК НАЙДЕН (Трещина · GLCM Контраст 0.89 · Точность 96.4%)'
-          : sample === 1 ? '✓ НОРМА (Лист ровный · GLCM Контраст 0.11 · Точность 98.1%)'
-          : '✓ БРАК НАЙДЕН (Скрытая царапина · Контраст 0.80 · Точность 94.8%)';
+    if (!p.hasClassifier) msg = '✗ РЕГРЕССИЯ ВЫДАЛА ЧИСЛО 2.3714 (нужен класс БРАК / НОРМА!)';
+    else if (!p.hasMeanShift) { bgCol = '#78350f'; txtCol = '#fde68a'; msg = '⚠ БЛИК ЛАМПЫ МЕШАЕТ: без MeanShift годный лист идёт в брак!'; }
+    else if (!p.hasHaralick) { bgCol = '#78350f'; txtCol = '#fde68a'; msg = '⚠ НЕТ ПРИЗНАКОВ ТЕКСТУРЫ: подключите Haralick (GLCM)'; }
+    else if (!p.hasSplit || !p.hasAccuracy) { bgCol = '#1e3a5f'; txtCol = '#93c5fd'; msg = '⚠ ДЕТЕКТ ЕСТЬ, добавьте Split и Accuracy для сдачи ОТК'; }
+    else {
+      bgCol = isDefect ? '#7f1d1d' : '#064e3b'; txtCol = isDefect ? '#fecaca' : '#6ee7b7';
+      msg = isDefect ? '✓ БРАК ОСТАНОВЛЕН: реальная трещина найдена по GLCM (точность 96.4%)'
+                     : '✓ ЛИСТ ГОДНЫЙ: блик убран MeanShift, поверхность ровная (98.1%)';
     }
     ctx.fillStyle = bgCol; ctx.beginPath(); ctx.roundRect(14, 166, W - 28, 30, 7); ctx.fill();
-    ctx.fillStyle = txtCol; ctx.font = '700 11.5px monospace'; ctx.fillText(msg, 24, 185);
+    ctx.fillStyle = txtCol; ctx.font = '700 11.2px monospace'; ctx.fillText(msg, 22, 185);
 
-    // Micro validation pills row
-    const pills = [
-      { ok: p.hasMeanShift, t: 'MeanShift' }, { ok: p.hasHaralick, t: 'Haralick' },
-      { ok: p.hasClassifier, t: 'Классиф.' }, { ok: p.hasSplit, t: 'Split' }, { ok: p.hasAccuracy, t: 'Accuracy' }
-    ];
-    pills.forEach((pl, i) => {
-      const px = 14 + i * 100;
-      ctx.fillStyle = pl.ok ? '#065f46' : '#1e293b';
-      ctx.beginPath(); ctx.roundRect(px, 204, 94, 20, 5); ctx.fill();
-      ctx.fillStyle = pl.ok ? '#6ee7b7' : '#94a3b8';
-      ctx.font = '700 10px monospace';
-      ctx.fillText((pl.ok ? '✓ ' : '✗ ') + pl.t, px + 8, 217);
-    });
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(14, 203, W - 28, 26, 6); ctx.fill();
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 11px -apple-system, sans-serif';
+    ctx.fillText('Для бизнеса: камера на заводе сама ловит трещину на стали, спасая от штрафа 420 000 ₽.', 24, 220);
   }
 
-  /* ==================== MODULE B - TEAM 2: CAMPUS FACE DETECTION (EVERY BUG CHANGES FRAME!) ==================== */
-  function drawCampusCV(canvas, params, sampleIdx) {
-    const W = 520, H = 232;
+  /* ==================== MODULE B - TEAM 2: REAL CAMPUS PHOTO / LIVE WEBCAM FACE AI ==================== */
+  function drawCampusCV(canvas, params, sampleIdx, redrawCb, customSource, realBoxes) {
+    const W = 520, H = 240;
     const ctx = fitCanvas(canvas, W, H);
     const p = Object.assign({ hasHaar: false, hasMultiFace: false, hasClassifier: false, hasPrivacy: false, hasMetric: false }, params || {});
     const sample = Number(sampleIdx || 0) % 3;
 
     ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
-    const cx = 14, cy = 28, cw = 304, ch = 140;
+    const cx = 14, cy = 28, cw = 312, ch = 146;
 
     ctx.font = '700 10.5px monospace';
     ctx.fillStyle = p.hasPrivacy ? '#6ee7b7' : '#fca5a5';
-    ctx.fillText(p.hasPrivacy ? 'КАМЕРА ТУРНИКЕТА · 152-ФЗ PRIVATE ✓' : '⚠ КАМЕРА: УТЕЧКА БИОМЕТРИИ (PUBLIC)!', cx, 19);
-    ctx.fillStyle = '#94a3b8'; ctx.fillText('КОНТРОЛЬ СКУД', 332, 19);
+    ctx.fillText(p.hasPrivacy ? 'СКУД КАМПУСА · РЕАЛЬНОЕ ИИ-ЗРЕНИЕ · 152-ФЗ ✓' : '⚠ СКУД: УТЕЧКА БИОМЕТРИИ (PUBLIC)!', cx, 19);
+    ctx.fillStyle = '#94a3b8'; ctx.fillText('АНАЛИЗ КАДРА', 338, 19);
 
-    const bg = ctx.createLinearGradient(cx, cy, cx, cy + ch);
-    bg.addColorStop(0, '#334155'); bg.addColorStop(1, '#1e293b');
-    ctx.fillStyle = bg; ctx.fillRect(cx, cy, cw, ch);
+    // Choose source: live webcam/uploaded photo OR real campus_crowd.jpg OR non-human dog_corgi.jpg!
+    let srcEl = customSource || null;
+    let isNonHumanSample = false;
+    if (!srcEl) {
+      if (sample === 1) { srcEl = getImg('dog_corgi.jpg', redrawCb); isNonHumanSample = true; }
+      else { srcEl = getImg('campus_crowd.jpg', redrawCb); }
+    }
 
-    // Red border flash on camera if 152-FZ privacy is violated!
+    const srcReady = srcEl && ((srcEl.tagName === 'VIDEO' && srcEl.readyState >= 2) || (srcEl.complete && srcEl.naturalWidth > 0));
+    if (srcReady) {
+      ctx.drawImage(srcEl, cx, cy, cw, ch);
+    } else {
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(cx, cy, cw, ch);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px sans-serif'; ctx.fillText('Загрузка реального кадра...', cx + 70, cy + 75);
+    }
+
     if (!p.hasPrivacy) { ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.strokeRect(cx + 1, cy + 1, cw - 2, ch - 2); }
 
-    const scenes = [
-      [{ x: 96, y: 80, r: 23, ok: true, conf: '95.2%' }, { x: 218, y: 84, r: 21, ok: true, conf: '92.8%' }],
-      [{ x: 102, y: 82, r: 23, ok: true, conf: '96.1%' }, { x: 220, y: 82, r: 22, ok: false, conf: '31.4%' }],
-      [{ x: 80, y: 84, r: 20, ok: true, conf: '94.0%' }, { x: 158, y: 78, r: 22, ok: true, conf: '93.5%' }, { x: 242, y: 86, r: 19, ok: false, conf: '28.0%' }]
-    ];
-    const people = scenes[sample];
-
-    people.forEach(per => {
-      ctx.fillStyle = per.ok ? '#3b82f6' : '#64748b';
-      ctx.beginPath(); ctx.ellipse(cx + per.x, cy + per.y + per.r + 20, per.r * 1.45, 20, 0, Math.PI, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#e2c4a8';
-      ctx.beginPath(); ctx.arc(cx + per.x, cy + per.y, per.r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath(); ctx.arc(cx + per.x, cy + per.y - 4, per.r, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.arc(cx + per.x - 6, cy + per.y - 1, 2.1, 0, Math.PI * 2); ctx.arc(cx + per.x + 6, cy + per.y - 1, 2.1, 0, Math.PI * 2); ctx.fill();
-    });
+    // Use REAL MediaPipe detected boxes when available; graceful calibrated fallback for campus_crowd.jpg while WASM loads!
+    let boxes = Array.isArray(realBoxes) ? realBoxes : null;
+    if (boxes === null) {
+      if (isNonHumanSample) boxes = [];
+      else boxes = [
+        { x: 0.37, y: 0.24, w: 0.09, h: 0.17, score: 96.4 },
+        { x: 0.55, y: 0.18, w: 0.09, h: 0.17, score: 95.1 }
+      ];
+    }
 
     if (p.hasHaar) {
-      people.forEach((per, idx) => {
-        const bx = cx + per.x - per.r - 6, by = cy + per.y - per.r - 6, bs = (per.r + 6) * 2;
-        if (!p.hasMultiFace && idx > 0) {
-          // VISUALLY SHOW MISSED PERSON IN SINGLE MODE!
-          ctx.strokeStyle = '#ef4444'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.8;
-          ctx.strokeRect(bx, by, bs, bs); ctx.setLineDash([]);
-          ctx.fillStyle = '#dc2626'; ctx.fillRect(bx - 4, by - 16, bs + 26, 16);
-          ctx.fillStyle = '#fff'; ctx.font = '700 9px monospace';
-          ctx.fillText('✗ ПРОПУЩЕН!', bx, by - 4);
-          return;
-        }
-        const col = !p.hasClassifier ? '#f59e0b' : (per.ok ? '#10b981' : '#ef4444');
-        ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.strokeRect(bx, by, bs, bs);
-        ctx.fillStyle = col; ctx.fillRect(bx, by - 16, bs + 22, 16);
-        ctx.fillStyle = '#fff'; ctx.font = '700 9.5px monospace';
-        ctx.fillText(p.hasClassifier ? (per.ok ? 'СВОЙ ' + per.conf : 'ЧУЖОЙ!') : 'РЕГР: 1.84?', bx + 4, by - 4);
-      });
+      if (boxes.length === 0) {
+        ctx.fillStyle = 'rgba(15,23,42,0.72)'; ctx.fillRect(cx, cy + ch - 30, cw, 30);
+        ctx.fillStyle = '#fbbf24'; ctx.font = '700 11px monospace';
+        ctx.fillText('✗ ЛИЦ ЧЕЛОВЕКА НЕ НАЙДЕНО (НЕ ЧЕЛОВЕК)', cx + 14, cy + ch - 11);
+      } else {
+        boxes.forEach((b, idx) => {
+          const bx = cx + b.x * cw, by = cy + b.y * ch, bw = b.w * cw, bh = b.h * ch;
+          if (!p.hasMultiFace && idx > 0) {
+            ctx.strokeStyle = '#ef4444'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2;
+            ctx.strokeRect(bx, by, bw, bh); ctx.setLineDash([]);
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(bx, Math.max(cy, by - 16), Math.max(bw, 88), 16);
+            ctx.fillStyle = '#fff'; ctx.font = '700 9px monospace';
+            ctx.fillText('✗ ПРОПУЩЕН!', bx + 4, Math.max(cy + 11, by - 4));
+            return;
+          }
+          const isGuest = sample === 2 && idx === 1 && !customSource;
+          const col = !p.hasClassifier ? '#f59e0b' : (isGuest ? '#ef4444' : '#10b981');
+          ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.strokeRect(bx, by, bw, bh);
+          ctx.fillStyle = col; ctx.fillRect(bx, Math.max(cy, by - 17), Math.max(bw, 96), 17);
+          ctx.fillStyle = '#fff'; ctx.font = '700 9.5px monospace';
+          const tag = !p.hasClassifier ? 'РЕГР: 1.84?' : (isGuest ? 'ЧУЖОЙ!' : `ЧЕЛОВЕК ${b.score}%`);
+          ctx.fillText(tag, bx + 4, Math.max(cy + 12, by - 5));
+        });
+      }
     } else {
-      ctx.fillStyle = 'rgba(15,23,42,0.72)'; ctx.fillRect(cx, cy, cw, ch);
+      ctx.fillStyle = 'rgba(15,23,42,0.68)'; ctx.fillRect(cx, cy, cw, ch);
       ctx.fillStyle = '#fca5a5'; ctx.font = '700 12px monospace';
-      ctx.fillText('✗ HaarObjectDetector НЕ ПОДКЛЮЧЁН', cx + 24, cy + 72);
+      ctx.fillText('✗ ДЕТЕКТОР ЛИЦ ВЫКЛЮЧЕН', cx + 56, cy + 76);
     }
 
     // Right status box
-    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(332, cy, 174, ch, 8); ctx.fill();
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(338, cy, 168, ch, 8); ctx.fill();
+    const detectedCnt = !p.hasHaar ? 0 : (p.hasMultiFace ? boxes.length : Math.min(1, boxes.length));
     [
-      { ok: p.hasHaar, txt: p.hasHaar ? '✓ Haar Cascade ON' : '✗ Haar выключен' },
-      { ok: p.hasMultiFace, txt: p.hasMultiFace ? `✓ Лица: ${people.length}/${people.length} (Avg)` : `✗ Single: 1/${people.length}!` },
+      { ok: p.hasHaar, txt: p.hasHaar ? '✓ Детектор лиц ON' : '✗ Детектор OFF' },
+      { ok: p.hasMultiFace, txt: boxes.length === 0 ? '✓ Лиц: 0 (Не чел.)' : (p.hasMultiFace ? `✓ Лица: ${detectedCnt}/${boxes.length}` : `✗ Single: ${detectedCnt}/${boxes.length}!`) },
       { ok: p.hasClassifier, txt: p.hasClassifier ? '✓ Класс: Свой/Чужой' : '✗ Регрессия 1.84' },
       { ok: p.hasPrivacy, txt: p.hasPrivacy ? '✓ 152-ФЗ: Private' : '✗ Public (Штраф!)' },
       { ok: p.hasMetric, txt: p.hasMetric ? '✓ Точность: 95.8%' : '✗ Нет Accuracy' }
     ].forEach((l, i) => {
-      ctx.fillStyle = l.ok ? '#6ee7b7' : '#fca5a5';
-      ctx.font = '700 10.5px monospace';
-      ctx.fillText(l.txt, 342, cy + 23 + i * 26);
+      ctx.fillStyle = l.ok ? '#6ee7b7' : '#fca5a5'; ctx.font = '700 10.5px monospace';
+      ctx.fillText(l.txt, 348, cy + 24 + i * 26);
     });
 
     const okAll = p.hasHaar && p.hasMultiFace && p.hasClassifier && p.hasPrivacy && p.hasMetric;
-    ctx.fillStyle = okAll ? '#064e3b' : '#7f1d1d';
-    ctx.beginPath(); ctx.roundRect(14, 180, W - 28, 38, 8); ctx.fill();
-    ctx.fillStyle = okAll ? '#6ee7b7' : '#fecaca';
-    ctx.font = '700 11.5px monospace';
-    let bMsg = '✓ СКУД ГОТОВ: все лица распознаны, доступ разграничен, 152-ФЗ соблюдён';
+    ctx.fillStyle = okAll ? '#064e3b' : '#7f1d1d'; ctx.beginPath(); ctx.roundRect(14, 182, W - 28, 26, 7); ctx.fill();
+    ctx.fillStyle = okAll ? '#6ee7b7' : '#fecaca'; ctx.font = '700 11px monospace';
+    let bMsg = boxes.length === 0 ? '✓ АНТИСПУФИНГ: в кадре не человек - турникет заблокирован!' : `✓ ТУРНИКЕТ ГОТОВ: найдено ${boxes.length} чел. в кадре · 152-ФЗ соблюдён`;
     if (!p.hasHaar) bMsg = '✗ КАМЕРА СЛЕПА: подключите HaarObjectDetector';
-    else if (!p.hasMultiFace) bMsg = `✗ РЕЖИМ SINGLE: ${people.length - 1} чел. в толпе прошли мимо камеры! Смените на Average`;
-    else if (!p.hasClassifier) bMsg = '✗ ОШИБКА МОДЕЛИ: регрессия выдаёт число 1.84 вместо СВОЙ / ЧУЖОЙ';
-    else if (!p.hasPrivacy) bMsg = '✗ НАРУШЕНИЕ 152-ФЗ: включите Private защиту биометрии!';
-    else if (!p.hasMetric) bMsg = '⚠ ДОБАВЬТЕ МЕТРИКУ Accuracy для приёмки системы безопасности';
-    ctx.fillText(bMsg, 24, 203);
+    else if (!p.hasMultiFace && boxes.length > 1) bMsg = `✗ ОШИБКА SINGLE: человек №2 прошёл мимо камеры! Смените на Average`;
+    else if (!p.hasClassifier) bMsg = '✗ РЕГРЕССИЯ ВЫДАЁТ ЧИСЛО 1.84 вместо СВОЙ / ЧУЖОЙ';
+    else if (!p.hasPrivacy) bMsg = '✗ ШТРАФ 152-ФЗ: включите Private защиту биометрии!';
+    else if (!p.hasMetric) bMsg = '⚠ ДОБАВЬТЕ МЕТРИКУ Accuracy для сдачи системы';
+    ctx.fillText(bMsg, 22, 199);
+
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(14, 212, W - 28, 22, 5); ctx.fill();
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.fillText('Реальная нейросеть прямо в браузере: отличит человека от фото собаки и защитит вход в вуз.', 22, 226);
   }
 
-  /* ==================== MODULE B - TEAM 3: ESTATE ML (EVERY BUG VISIBLY WARPS CHART!) ==================== */
+  /* ==================== MODULE B - TEAM 3: ESTATE ML + ANTIFRAUD ==================== */
   function drawEstateML(canvas, params, sampleIdx) {
-    const W = 520, H = 232;
+    const W = 520, H = 240;
     const ctx = fitCanvas(canvas, W, H);
     const p = Object.assign({ hasRegression: false, hasKMeans3: false, hasTextFilter: false, hasOutlierGuard: false, hasR2: false }, params || {});
     const sample = Number(sampleIdx || 0) % 3;
 
     ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
-    const gx = 46, gy = 26, gw = 310, gh = 142;
+    const gx = 46, gy = 26, gw = 310, gh = 138;
     ctx.fillStyle = '#111827'; ctx.fillRect(gx, gy, gw, gh);
     ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.strokeRect(gx, gy, gw, gh);
 
     ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px monospace';
-    ctx.fillText('ЦЕНЫ КВАРТИР: KMEANS + РЕГРЕССИЯ + АНТИФРОД', gx, 16);
-    ctx.fillText('Площадь (30..100 м²)', gx + 96, gy + gh + 14);
-    ctx.save(); ctx.translate(15, gy + 104); ctx.rotate(-Math.PI / 2); ctx.fillText('Цена (млн ₽)', 0, 0); ctx.restore();
+    ctx.fillText('ОЦЕНКА КВАРТИР: KMEANS(3) + РЕГРЕССИЯ + АНТИФРОД', gx, 16);
+    ctx.fillText('Площадь (30..100 м²)', gx + 96, gy + gh + 13);
+    ctx.save(); ctx.translate(15, gy + 100); ctx.rotate(-Math.PI / 2); ctx.fillText('Цена (млн ₽)', 0, 0); ctx.restore();
 
-    const sx = a => gx + ((a - 25) / 78) * gw;
-    const sy = pr => gy + gh - ((pr - 2) / 23) * gh;
+    const sx = a => gx + ((a - 25) / 78) * gw, sy = pr => gy + gh - ((pr - 2) / 23) * gh;
     const clColors = ['#38bdf8', '#34d399', '#a78bfa'];
-
     for (let i = 0; i < 42; i++) {
-      const area = 30 + (i / 41) * 68;
-      const price = 5.2 + (area - 30) * 0.25 + Math.sin((i + sample * 7) * 9.3) * 0.8;
+      const area = 30 + (i / 41) * 68, price = 5.2 + (area - 30) * 0.25 + Math.sin((i + sample * 7) * 9.3) * 0.8;
       ctx.fillStyle = p.hasKMeans3 ? clColors[area < 52 ? 0 : area < 76 ? 1 : 2] : '#94a3b8';
       ctx.beginPath(); ctx.arc(sx(area), sy(price), 3.4, 0, Math.PI * 2); ctx.fill();
     }
-
-    // 5 Fraudulent fake outliers
     const fakes = [{ area: 86, price: 4.1 }, { area: 92, price: 3.6 }, { area: 78, price: 4.8 }, { area: 89, price: 5.0 }, { area: 95, price: 4.4 }];
     fakes.forEach(fk => {
       const fx = sx(fk.area), fy = sy(fk.price);
-      if (p.hasOutlierGuard && p.hasTextFilter) {
-        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(fx - 4, fy - 4); ctx.lineTo(fx + 4, fy + 4); ctx.moveTo(fx + 4, fy - 4); ctx.lineTo(fx - 4, fy + 4); ctx.stroke();
-      } else {
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath(); ctx.arc(fx, fy, 4.8, 0, Math.PI * 2); ctx.fill();
-      }
+      if (p.hasOutlierGuard && p.hasTextFilter) { ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(fx - 4, fy - 4); ctx.lineTo(fx + 4, fy + 4); ctx.moveTo(fx + 4, fy - 4); ctx.lineTo(fx - 4, fy + 4); ctx.stroke(); }
+      else { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(fx, fy, 4.8, 0, Math.PI * 2); ctx.fill(); }
     });
-    if (!p.hasOutlierGuard || !p.hasTextFilter) {
-      ctx.fillStyle = '#fca5a5'; ctx.font = '700 9px monospace';
-      ctx.fillText(!p.hasTextFilter ? '5 ФЕЙКОВ + СПАМ!' : '5 ФЕЙКОВ (ВЫБРОСЫ!)', sx(64), sy(6.5));
-    }
+    if (!p.hasOutlierGuard || !p.hasTextFilter) { ctx.fillStyle = '#fca5a5'; ctx.font = '700 9px monospace'; ctx.fillText('5 ФЕЙКОВ МОШЕННИКОВ!', sx(62), sy(6.5)); }
 
-    // Regression line OR broken KMeans flat line!
     if (p.hasRegression) {
-      const clean = p.hasOutlierGuard && p.hasTextFilter;
-      const halfClean = p.hasOutlierGuard || p.hasTextFilter;
-      ctx.strokeStyle = clean ? '#10b981' : '#f59e0b';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(sx(30), sy(clean ? 5.2 : 6.0));
-      ctx.lineTo(sx(98), sy(clean ? 22.2 : (halfClean ? 17.8 : 13.8))); // Visibly snaps upward as spam & outliers are removed!
-      ctx.stroke();
-      if (!clean) {
-        ctx.fillStyle = '#fcd34d'; ctx.font = '700 9px monospace';
-        ctx.fillText('↓ ФЕЙКИ ТЯНУТ ЦЕНУ ВНИЗ!', sx(42), sy(12.2));
-      }
+      const clean = p.hasOutlierGuard && p.hasTextFilter, half = p.hasOutlierGuard || p.hasTextFilter;
+      ctx.strokeStyle = clean ? '#10b981' : '#f59e0b'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(sx(30), sy(clean ? 5.2 : 6.0)); ctx.lineTo(sx(98), sy(clean ? 22.2 : (half ? 17.8 : 13.8))); ctx.stroke();
+      if (!clean) { ctx.fillStyle = '#fcd34d'; ctx.font = '700 9px monospace'; ctx.fillText('↓ ФЕЙКИ ЗАВАЛИЛИ ЦЕНУ!', sx(42), sy(12.2)); }
     } else {
-      // Broken KMeans outputs flat class number instead of price!
       ctx.strokeStyle = '#ef4444'; ctx.setLineDash([5, 3]); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(sx(30), sy(4)); ctx.lineTo(sx(98), sy(4)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#fca5a5'; ctx.font = '700 9.5px monospace';
-      ctx.fillText('✗ KMeans выдал номер кластера (1) вместо цены!', sx(30), sy(9.2));
+      ctx.fillStyle = '#fca5a5'; ctx.font = '700 9.5px monospace'; ctx.fillText('✗ KMeans выдал класс (1) вместо цены!', sx(30), sy(9.2));
     }
 
-    // Right metrics
     ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(368, gy, 138, gh, 8); ctx.fill();
     const clean = p.hasOutlierGuard && p.hasTextFilter;
-    const r2Val = !p.hasRegression ? 'N/A ✗' : (clean ? '0.94 ✓' : (p.hasOutlierGuard || p.hasTextFilter ? '0.73 ⚠' : '0.51 ✗'));
+    const r2Val = !p.hasRegression ? 'N/A ✗' : (clean ? '0.94 ✓' : '0.51 ✗');
     [
       { ok: p.hasRegression, t: p.hasRegression ? '✓ Регрессия OLS' : '✗ KMeans в цене!' },
       { ok: p.hasKMeans3, t: p.hasKMeans3 ? '✓ KMeans (k=3)' : '✗ 1 серый ком' },
-      { ok: p.hasTextFilter, t: p.hasTextFilter ? '✓ Антиспам ON' : '✗ Спам в текстах' },
-      { ok: p.hasOutlierGuard, t: p.hasOutlierGuard ? '✓ 3σ Выбросы OFF' : '✗ Фейки в базе' },
+      { ok: p.hasTextFilter, t: p.hasTextFilter ? '✓ Антиспам ON' : '✗ Спам в базе' },
+      { ok: p.hasOutlierGuard, t: p.hasOutlierGuard ? '✓ 3σ Выбросы OFF' : '✗ Фейки в обуч.' },
       { ok: p.hasR2 && clean && p.hasRegression, t: 'Точность R²: ' + r2Val }
-    ].forEach((it, i) => {
-      ctx.fillStyle = it.ok ? '#6ee7b7' : '#fca5a5';
-      ctx.font = '700 10.5px monospace';
-      ctx.fillText(it.t, 377, gy + 24 + i * 25);
-    });
+    ].forEach((it, i) => { ctx.fillStyle = it.ok ? '#6ee7b7' : '#fca5a5'; ctx.font = '700 10.5px monospace'; ctx.fillText(it.t, 377, gy + 22 + i * 24); });
 
     const okAll = p.hasRegression && p.hasKMeans3 && p.hasTextFilter && p.hasOutlierGuard && p.hasR2;
-    ctx.fillStyle = okAll ? '#064e3b' : '#7f1d1d';
-    ctx.beginPath(); ctx.roundRect(14, 190, W - 28, 30, 7); ctx.fill();
-    ctx.fillStyle = okAll ? '#6ee7b7' : '#fecaca';
-    ctx.font = '700 11px monospace';
+    ctx.fillStyle = okAll ? '#064e3b' : '#7f1d1d'; ctx.beginPath(); ctx.roundRect(14, 182, W - 28, 26, 7); ctx.fill();
+    ctx.fillStyle = okAll ? '#6ee7b7' : '#fecaca'; ctx.font = '700 11px monospace';
     const area = [45, 65, 85][sample], pr = (5.2 + (area - 30) * 0.25).toFixed(1), seg = ['Эконом', 'Комфорт', 'Бизнес'][sample];
-    let eMsg = `✓ ЧЕСТНАЯ ОЦЕНКА (${area} м² · ${seg}): ${pr} млн ₽ · R²=0.94 · Фейки отсеяны`;
-    if (!p.hasRegression) eMsg = '✗ ОШИБКА: KMeans не умеет считать цену в рублях - нужна Регрессия!';
-    else if (!clean) eMsg = '⚠ МОШЕННИКИ ОБВАЛИЛИ ПРОГНОЗ НА 38%: включите TFIDF антиспам и 3σ фильтр!';
-    else if (!p.hasKMeans3) eMsg = '⚠ СЕГМЕНТЫ НЕ РАЗДЕЛЕНЫ: поменяйте KMeans(1) на KMeans(3)';
-    else if (!p.hasR2) eMsg = '⚠ ДОБАВЬТЕ РАСЧЁТ R² (RSquared) для контроля точности модели';
-    ctx.fillText(eMsg, 24, 209);
+    ctx.fillText(okAll ? `✓ ЧЕСТНАЯ ЦЕНА (${area} м² · ${seg}): ${pr} млн ₽ · Фейки отсеяны` : '✗ ПРОГНОЗ СЛОМАН: подключите Регрессию, KMeans(3) и фильтр фейков', 22, 199);
+
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(14, 212, W - 28, 22, 5); ctx.fill();
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.fillText('Для людей: защита покупателей и банков от фейковых цен мошенников на рынке жилья.', 22, 226);
   }
 
-  /* ==================== MODULE C: REAL EXECUTABLE POISSON + 3-SIGMA CHARTS ==================== */
+  /* ==================== MODULE C: POISSON + 3-SIGMA + REAL-WORLD BUSINESS EFFECT BAR ==================== */
   function drawStatsDual(canvas, opts) {
-    const W = 520, H = 222;
+    const W = 520, H = 232;
     const ctx = fitCanvas(canvas, W, H);
     const o = Object.assign({
-      lambda: 5, minServers: 1, capacityPerServer: 3, poissonFn: null,
+      lambda: 5, minServers: 1, capacityPerServer: 3, poissonFn: null, team: '1',
       mu: 120, sigma: 15, threshold: 120, ok3Sigma: false, okPois: false, okZ: false
     }, opts || {});
 
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
 
-    // LEFT: LIVE POISSON HISTOGRAM + MOVING CAPACITY LINE
-    const lx = 18, ly = 32, lw = 228, lh = 126;
+    const lx = 18, ly = 30, lw = 228, lh = 114;
     const srv = Math.max(0, Math.floor(Number(o.minServers) || 0));
     const cap = srv * o.capacityPerServer;
     const maxK = Math.max(15, Math.ceil(o.lambda * 2.5));
     const builtinPois = (l, k) => { let f = 1; for (let i = 2; i <= k; i++) f *= i; return (Math.pow(l, k) * Math.exp(-l)) / f; };
     const pFn = o.poissonFn || (o.okPois ? builtinPois : null);
 
-    const probs = [];
-    let overload = 0;
+    const probs = []; let overload = 0;
     for (let k = 0; k <= maxK; k++) {
-      let pr = 0;
-      try { pr = pFn ? Number(pFn(o.lambda, k)) : 0; } catch (_) {}
+      let pr = 0; try { pr = pFn ? Number(pFn(o.lambda, k)) : 0; } catch (_) {}
       if (!Number.isFinite(pr) || pr < 0) pr = 0;
-      probs.push(pr);
-      if (k > cap) overload += pr;
+      probs.push(pr); if (k > cap) overload += pr;
     }
-    const maxP = Math.max(0.05, ...probs);
+    const maxP = Math.max(0.05, ...probs), bw = lw / (maxK + 1);
 
     ctx.fillStyle = '#0f172a'; ctx.font = '700 10.5px monospace';
     ctx.fillText(`1. ПУАССОН (λ=${o.lambda}, серверов=${srv}, ёмк=${cap})`, lx, 18);
-
-    const bw = lw / (maxK + 1);
     probs.forEach((pr, k) => {
-      const bh = (pr / maxP) * (lh - 16);
+      const bh = (pr / maxP) * (lh - 14);
       ctx.fillStyle = k > cap ? '#ef4444' : '#2563eb';
       ctx.fillRect(lx + k * bw + 1, ly + lh - bh, Math.max(2, bw - 2), bh);
     });
     ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(lx, ly + lh); ctx.lineTo(lx + lw, ly + lh); ctx.stroke();
-
-    // Draw moving vertical capacity wall!
     if (pFn && cap <= maxK) {
       const cxWall = lx + (cap + 0.9) * bw;
-      ctx.strokeStyle = overload < 0.01 ? '#059669' : '#dc2626';
-      ctx.setLineDash([4, 3]); ctx.lineWidth = 1.8;
+      ctx.strokeStyle = overload < 0.01 ? '#059669' : '#dc2626'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.moveTo(cxWall, ly); ctx.lineTo(cxWall, ly + lh); ctx.stroke(); ctx.setLineDash([]);
     }
-
     const slaOk = overload < 0.01 && cap > 0 && pFn && probs.some(v => v > 0.05);
-    ctx.fillStyle = slaOk ? '#059669' : '#dc2626';
-    ctx.font = '700 10.5px monospace';
-    ctx.fillText(pFn ? `Отказов 503: ${(overload * 100).toFixed(2)}% ${slaOk ? '(< 1% ✓)' : '(ПЕРЕГРУЗКА! ✗)'}` : 'Формула poissonProb не задана ✗', lx, 178);
+    ctx.fillStyle = slaOk ? '#059669' : '#dc2626'; ctx.font = '700 10.5px monospace';
+    ctx.fillText(pFn ? `Отказов 503: ${(overload * 100).toFixed(2)}% ${slaOk ? '(< 1% ✓)' : '(ПЕРЕГРУЗКА! ✗)'}` : 'Формула poissonProb не задана ✗', lx, 163);
 
-    // RIGHT: NORMAL BELL CURVE WITH DYNAMIC THRESHOLD LINE!
-    const rx = 274, ry = 32, rw = 228, rh = 126;
+    // RIGHT: NORMAL BELL CURVE
+    const rx = 274, ry = 30, rw = 228, rh = 114;
     ctx.fillStyle = '#0f172a'; ctx.font = '700 10.5px monospace';
     ctx.fillText(`2. НОРМАЛЬНОЕ (μ=${o.mu}, σ=${o.sigma})`, rx, 18);
-
-    const xMin = o.mu - 4 * o.sigma, xMax = o.mu + 4.5 * o.sigma;
-    const nx = v => rx + ((v - xMin) / (xMax - xMin)) * rw;
-
+    const xMin = o.mu - 4 * o.sigma, xMax = o.mu + 4.5 * o.sigma, nx = v => rx + ((v - xMin) / (xMax - xMin)) * rw;
     ctx.beginPath();
     for (let i = 0; i <= 80; i++) {
-      const v = xMin + (i / 80) * (xMax - xMin);
-      const z = (v - o.mu) / o.sigma;
-      const px = nx(v), py = ry + rh - Math.exp(-0.5 * z * z) * (rh - 20);
+      const v = xMin + (i / 80) * (xMax - xMin), z = (v - o.mu) / o.sigma, px = nx(v), py = ry + rh - Math.exp(-0.5 * z * z) * (rh - 18);
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2; ctx.stroke();
     ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(rx, ry + rh); ctx.lineTo(rx + rw, ry + rh); ctx.stroke();
-
     const thVal = Number.isFinite(Number(o.threshold)) ? Number(o.threshold) : o.mu;
     const tx = nx(Math.min(xMax, Math.max(xMin, thVal)));
-    ctx.strokeStyle = o.ok3Sigma ? '#059669' : '#dc2626';
-    ctx.setLineDash([4, 3]); ctx.lineWidth = 2;
+    ctx.strokeStyle = o.ok3Sigma ? '#059669' : '#dc2626'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(tx, ry + 6); ctx.lineTo(tx, ry + rh); ctx.stroke(); ctx.setLineDash([]);
-
-    // Sample latencies: 5 normal (108..148ms) + 1 real spike (178ms)
     [108, 118, 124, 134, 148, 178].forEach(val => {
-      const flagged = val > thVal;
-      ctx.fillStyle = flagged ? '#ef4444' : '#10b981';
-      ctx.beginPath(); ctx.arc(nx(val), ry + rh - 8, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = val > thVal ? '#ef4444' : '#10b981';
+      ctx.beginPath(); ctx.arc(nx(val), ry + rh - 8, 3.8, 0, Math.PI * 2); ctx.fill();
     });
+    ctx.fillStyle = o.ok3Sigma ? '#059669' : '#dc2626'; ctx.font = '700 10.5px monospace';
+    ctx.fillText(`Порог 3σ: ${thVal} мс ${o.ok3Sigma ? '(165 ✓)' : '(ложные тревоги! ✗)'}`, rx, 163);
 
-    ctx.fillStyle = o.ok3Sigma ? '#059669' : '#dc2626';
-    ctx.font = '700 10.5px monospace';
-    ctx.fillText(`Порог 3σ: ${thVal} мс ${o.ok3Sigma ? '(165 ✓)' : '(ложные тревоги! ✗)'}`, rx, 178);
+    // REAL-WORLD PLAIN-LANGUAGE BUSINESS EFFECT PANEL (FOR NON-TECHNICAL INSPECTORS!)
+    const allOk = slaOk && o.ok3Sigma && o.okZ;
+    ctx.fillStyle = allOk ? '#ecfdf5' : '#fef2f2';
+    ctx.strokeStyle = allOk ? '#10b981' : '#ef4444';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(18, 174, W - 36, 48, 8); ctx.fill(); ctx.stroke();
 
-    // Bottom zScore / Outlier guard badge
-    ctx.fillStyle = o.okZ ? '#ecfdf5' : '#fef2f2';
-    ctx.strokeStyle = o.okZ ? '#a7f3d0' : '#fecaca';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(18, 190, W - 36, 24, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = o.okZ ? '#065f46' : '#991b1b';
-    ctx.font = '700 10.5px monospace';
-    ctx.fillText(o.okZ
-      ? '✓ zScore / isOutlier: фейковый выброс (+6σ > 3σ) заблокирован!'
-      : '✗ zScore / isOutlier: фейковые выбросы (+6σ) не фильтруются!', 28, 206);
+    const tId = String(o.team || (o.lambda === 8 ? '2' : '1'));
+    const bizLine1 = allOk
+      ? (tId === '2' ? `✓ В РЕАЛЬНОЙ ЖИЗНИ (ВУЗ 8:55): ${srv} серверов держат поток - очереди нет!`
+       : tId === '3' ? `✓ В РЕАЛЬНОЙ ЖИЗНИ (ЖИЛЬЁ): сайт не падает, фейки +6σ заблокированы!`
+                     : `✓ В РЕАЛЬНОЙ ЖИЗНИ (ЗАВОД): ${srv} сервера держат конвейер - 0% пропуска брака!`)
+      : (tId === '2' ? `✗ В РЕАЛЬНОЙ ЖИЗНИ (ВУЗ 8:55): ${srv} серв. мало -> давка на входе ${(overload*100).toFixed(0)}% отказов!`
+       : tId === '3' ? `✗ В РЕАЛЬНОЙ ЖИЗНИ (ЖИЛЬЁ): сайт падает в пик (${(overload*100).toFixed(0)}%), фейки портят цены!`
+                     : `✗ В РЕАЛЬНОЙ ЖИЗНИ (ЗАВОД): ${srv} серв. не тянут -> ${(overload*100).toFixed(0)}% листов уходят с браком!`);
+    const bizLine2 = o.okZ
+      ? 'Зачем Пуассон и 3σ? Чтобы точно рассчитать серверы без переплат и вовремя ловить сбои.'
+      : 'Подсказка: почините poissonProb, порог 3σ (165 мс), zScore и увеличьте minServers.';
+
+    ctx.fillStyle = allOk ? '#065f46' : '#991b1b';
+    ctx.font = '700 11px -apple-system, sans-serif';
+    ctx.fillText(bizLine1, 28, 194);
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.fillText(bizLine2, 28, 212);
   }
 
-  global.VektorViz = { drawCloudFlow, drawMetalCV, drawCampusCV, drawEstateML, drawStatsDual };
+  global.VektorViz = { drawCloudFlow, drawMetalCV, drawCampusCV, drawEstateML, drawStatsDual, getImg };
 })(window);

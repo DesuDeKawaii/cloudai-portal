@@ -243,7 +243,15 @@
               <strong style="font-size:12.5px; color:var(--ink)" id="vizTitle">Живая визуализация</strong>
               <div class="sample-btns" id="sampleBtns" style="display:none"></div>
             </div>
-            <canvas id="liveCanvas" class="viz-canvas" width="520" height="232"></canvas>
+            <div id="faceToolsBar" style="display:none; background:#111827; padding:7px 11px; border-bottom:1px solid #1e293b; gap:7px; flex-wrap:wrap; align-items:center; justify-content:space-between">
+              <span style="font-family:var(--mono); font-size:11px; color:#94a3b8" id="faceAiStatus">Нейросеть MediaPipe: готова к проверке лиц</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap">
+                <button type="button" class="s-btn" id="camToggleBtn" onclick="toggleLiveCam()">📷 Живая камера</button>
+                <label class="s-btn" style="display:inline-flex; align-items:center">📁 Своё фото<input type="file" accept="image/*" style="display:none" onchange="onUploadFacePhoto(event)" /></label>
+              </div>
+            </div>
+            <video id="camVideo" playsinline autoplay muted style="display:none"></video>
+            <canvas id="liveCanvas" class="viz-canvas" width="520" height="240"></canvas>
           </div>
 
           <div class="term">
@@ -273,6 +281,7 @@
 </main>
 
 <script src="./mqtt-sync.js"></script>
+<script src="./face-ai.js"></script>
 <script src="./viz.js"></script>
 <script src="./engine.js"></script>
 <script>
@@ -390,18 +399,23 @@
     document.getElementById('statusBox').className = 'status-box';
 
     const sBtns = document.getElementById('sampleBtns');
+    const faceBar = document.getElementById('faceToolsBar');
+    stopLiveCam();
+    customFaceImg = null; cachedFaceBoxes = null;
     if (curMod === 'A') {
       document.getElementById('vizTitle').textContent = 'Живой аудит облака и бакета S3';
-      sBtns.style.display = 'none';
+      sBtns.style.display = 'none'; faceBar.style.display = 'none';
     } else if (curMod === 'B') {
-      document.getElementById('vizTitle').textContent = 'Живой анализ по вашему коду';
+      document.getElementById('vizTitle').textContent = curTeam === '2' ? 'Реальное распознавание лиц (MediaPipe + Accord)' : 'Живой анализ по вашему коду';
       sBtns.style.display = 'flex';
+      faceBar.style.display = curTeam === '2' ? 'flex' : 'none';
       sBtns.innerHTML = (t.modB.samples || []).map((lbl, idx) =>
         `<button type="button" class="s-btn ${idx === sampleIdx ? 'active' : ''}" onclick="switchSample(${idx})">${lbl}</button>`
       ).join('');
+      if (curTeam === '2') runFaceDetectionOnCurrentSample();
     } else {
-      document.getElementById('vizTitle').textContent = 'Живые графики Пуассона и 3σ';
-      sBtns.style.display = 'none';
+      document.getElementById('vizTitle').textContent = 'Живые графики Пуассона, 3σ и эффект для бизнеса';
+      sBtns.style.display = 'none'; faceBar.style.display = 'none';
     }
 
     ['A', 'B', 'C'].forEach(k => document.getElementById('ts' + k).classList.toggle('mine', k === curMod));
@@ -421,10 +435,78 @@
     drawCurrentViz();
   }
 
+  let camStream = null, camRaf = null, customFaceImg = null, cachedFaceBoxes = null;
+
+  function stopLiveCam() {
+    if (camRaf) { cancelAnimationFrame(camRaf); camRaf = null; }
+    if (camStream) { camStream.getTracks().forEach(tr => tr.stop()); camStream = null; }
+    const btn = document.getElementById('camToggleBtn');
+    if (btn) { btn.textContent = '📷 Живая камера'; btn.classList.remove('active'); }
+  }
+
+  async function runFaceDetectionOnCurrentSample() {
+    if (curTeam !== '2' || curMod !== 'B' || camStream) return;
+    const st = document.getElementById('faceAiStatus');
+    try {
+      const img = customFaceImg || VektorViz.getImg(sampleIdx === 1 ? 'dog_corgi.jpg' : 'campus_crowd.jpg', () => runFaceDetectionOnCurrentSample());
+      if (!img.complete || img.naturalWidth === 0) return;
+      if (st) st.textContent = 'Нейросеть MediaPipe анализирует реальное фото...';
+      const boxes = await VektorFaceAI.detectImage(img);
+      cachedFaceBoxes = boxes;
+      if (st) st.textContent = boxes.length ? `MediaPipe: найдено реальных лиц - ${boxes.length} ✓` : 'MediaPipe: лиц человека не найдено (НЕ человек!) ✓';
+      drawCurrentViz();
+    } catch (_) {
+      if (st) st.textContent = 'Локальный режим анализа кадра';
+    }
+  }
+
+  async function toggleLiveCam() {
+    if (camStream) { stopLiveCam(); cachedFaceBoxes = null; runFaceDetectionOnCurrentSample(); return; }
+    const st = document.getElementById('faceAiStatus'), btn = document.getElementById('camToggleBtn'), vid = document.getElementById('camVideo');
+    try {
+      if (st) st.textContent = 'Запуск камеры и нейросети MediaPipe...';
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 360 }, audio: false });
+      vid.srcObject = camStream; await vid.play();
+      await VektorFaceAI.ensureDetectors();
+      btn.textContent = '⏹ Выкл. камеру'; btn.classList.add('active');
+      if (st) st.textContent = 'LIVE КАМЕРА АКТИВНА · реальная детекция лиц (MediaPipe)';
+      let lastTs = -1;
+      async function tick() {
+        if (!camStream) return;
+        const now = performance.now();
+        if (vid.readyState >= 2 && now - lastTs > 90) {
+          lastTs = now;
+          try { cachedFaceBoxes = await VektorFaceAI.detectVideoFrame(vid, now); } catch (_) {}
+          drawCurrentViz();
+        }
+        camRaf = requestAnimationFrame(tick);
+      }
+      camRaf = requestAnimationFrame(tick);
+    } catch (e) {
+      stopLiveCam();
+      if (st) st.textContent = 'Камера недоступна - используйте тестовые фото или "Своё фото"';
+    }
+  }
+
+  function onUploadFacePhoto(ev) {
+    const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    stopLiveCam();
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => { customFaceImg = im; cachedFaceBoxes = null; drawCurrentViz(); runFaceDetectionOnCurrentSample(); };
+      im.src = r.result;
+    };
+    r.readAsDataURL(f);
+  }
+
   function switchSample(idx) {
+    stopLiveCam();
+    customFaceImg = null; cachedFaceBoxes = null;
     sampleIdx = idx;
     document.querySelectorAll('#sampleBtns .s-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
     drawCurrentViz();
+    if (curTeam === '2' && curMod === 'B') runFaceDetectionOnCurrentSample();
   }
 
   function evaluateCurrent() {
@@ -438,9 +520,11 @@
     const cv = document.getElementById('liveCanvas');
     if (curMod === 'A') VektorViz.drawCloudFlow(cv, res.viz);
     else if (curMod === 'B') {
-      if (curTeam === '1') VektorViz.drawMetalCV(cv, res.viz, sampleIdx);
-      else if (curTeam === '2') VektorViz.drawCampusCV(cv, res.viz, sampleIdx);
-      else VektorViz.drawEstateML(cv, res.viz, sampleIdx);
+      if (curTeam === '1') VektorViz.drawMetalCV(cv, res.viz, sampleIdx, () => drawCurrentViz());
+      else if (curTeam === '2') {
+        const src = camStream ? document.getElementById('camVideo') : customFaceImg;
+        VektorViz.drawCampusCV(cv, res.viz, sampleIdx, () => drawCurrentViz(), src, cachedFaceBoxes);
+      } else VektorViz.drawEstateML(cv, res.viz, sampleIdx);
     } else {
       VektorViz.drawStatsDual(cv, res.viz);
     }

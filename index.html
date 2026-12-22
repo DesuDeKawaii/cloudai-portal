@@ -68,14 +68,14 @@
   }
   .pet-tile:hover { border-color: #a5b4fc; transform: translateY(-1px); }
   .pet-tile.sel { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,0.14); }
-  .pet-tile canvas { width: 100%; height: 82px; display: block; object-fit: cover; }
+  .pet-tile img { width: 100%; height: 78px; display: block; object-fit: cover; }
   .pet-tile span { display: block; font-size: 12px; font-weight: 700; padding: 6px 4px; color: var(--ink); }
 
   .preview-box {
     position: relative; border-radius: 12px; overflow: hidden; background: #0f172a; margin-bottom: 14px;
-    border: 1px solid var(--line); height: 196px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--line); height: 224px; display: flex; align-items: center; justify-content: center;
   }
-  .preview-box canvas, .preview-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .preview-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .scan-line {
     display: none; position: absolute; left: 0; right: 0; height: 3px;
     background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
@@ -175,13 +175,12 @@
         <h2><span>1. Фотография питомца</span><span style="font-size:12px; color:var(--muted); font-weight:600" id="fileTag">corgi_042.jpg</span></h2>
 
         <div class="preview-box" id="previewBox">
-          <canvas id="mainPreviewCanvas" width="440" height="220"></canvas>
-          <img id="customImg" style="display:none" alt="Загруженное фото" />
+          <img id="mainPreviewImg" src="./assets/dog_corgi.jpg" alt="Фото питомца" />
           <div class="scan-line"></div>
           <div class="preview-tag" id="previewBadge">Вельш-корги · 2.4 МБ (RAW)</div>
         </div>
 
-        <div class="pet-grid" id="petGrid"></div>
+        <div class="pet-grid" id="petGrid" style="grid-template-columns:repeat(3, 1fr)"></div>
 
         <div class="btn-row">
           <button class="btn-main" id="runBtn" onclick="analyzePhoto()">Запустить ИИ-анализ породы</button>
@@ -266,83 +265,28 @@
 <script src="./engine.js"></script>
 <script>
   const PETS = [
-    { id: 'corgi', file: 'corgi_042.jpg', title: 'Корги', badge: 'Вельш-корги · 2.4 МБ (RAW)', bg1: '#fef3c7', bg2: '#fde68a', fur: '#d97706', fur2: '#fffbeb', ear: '#b45309', eye: '#1e293b' },
-    { id: 'husky', file: 'husky_108.jpg', title: 'Хаски', badge: 'Сибирский хаски · 3.1 МБ (RAW)', bg1: '#e0f2fe', bg2: '#bae6fd', fur: '#475569', fur2: '#f8fafc', ear: '#334155', eye: '#0284c7' },
-    { id: 'shepherd', file: 'shepherd_019.jpg', title: 'Овчарка', badge: 'Немецкая овчарка · 2.8 МБ (RAW)', bg1: '#dcfce7', bg2: '#bbf7d0', fur: '#78350f', fur2: '#d97706', ear: '#451a03', eye: '#1c1917' },
-    { id: 'bulldog', file: 'bulldog_311.jpg', title: 'Бульдог', badge: 'Французский бульдог · 1.9 МБ (RAW)', bg1: '#f3e8ff', bg2: '#e9d5ff', fur: '#64748b', fur2: '#e2e8f0', ear: '#334155', eye: '#0f172a' }
+    { id: 'corgi', file: 'corgi_042.jpg', src: './assets/dog_corgi.jpg', title: 'Вельш-корги', badge: 'Вельш-корги · 2.4 МБ (RAW)' },
+    { id: 'husky', file: 'husky_108.jpg', src: './assets/dog_husky.jpg', title: 'Сибирский хаски', badge: 'Сибирский хаски · 3.1 МБ (RAW)' },
+    { id: 'shepherd', file: 'shepherd_019.jpg', src: './assets/dog_shepherd.jpg', title: 'Немецкая овчарка', badge: 'Немецкая овчарка · 2.8 МБ (RAW)' }
   ];
 
   let curPet = PETS[0];
   let customFile = null;
 
-  function drawDogPortrait(canvas, pet) {
-    const w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, pet.bg1); g.addColorStop(1, pet.bg2);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-
-    // Soft studio vignette bokeh circles
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.beginPath(); ctx.arc(w * 0.18, h * 0.22, h * 0.18, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(w * 0.84, h * 0.72, h * 0.22, 0, Math.PI * 2); ctx.fill();
-
-    const cx = w / 2, cy = h * 0.56, r = Math.min(w, h) * 0.31;
-    // Neck / shoulders
-    ctx.fillStyle = pet.fur;
-    ctx.beginPath(); ctx.ellipse(cx, cy + r * 1.15, r * 1.1, r * 0.72, 0, Math.PI, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = pet.fur2;
-    ctx.beginPath(); ctx.ellipse(cx, cy + r * 1.18, r * 0.52, r * 0.62, 0, Math.PI, Math.PI * 2); ctx.fill();
-
-    // Ears
-    ctx.fillStyle = pet.ear;
-    ctx.beginPath(); ctx.moveTo(cx - r * 0.85, cy - r * 0.25); ctx.lineTo(cx - r * 1.12, cy - r * 1.32); ctx.lineTo(cx - r * 0.18, cy - r * 0.78); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx + r * 0.85, cy - r * 0.25); ctx.lineTo(cx + r * 1.12, cy - r * 1.32); ctx.lineTo(cx + r * 0.18, cy - r * 0.78); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#fecdd3';
-    ctx.beginPath(); ctx.moveTo(cx - r * 0.74, cy - r * 0.36); ctx.lineTo(cx - r * 0.96, cy - r * 1.06); ctx.lineTo(cx - r * 0.32, cy - r * 0.72); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx + r * 0.74, cy - r * 0.36); ctx.lineTo(cx + r * 0.96, cy - r * 1.06); ctx.lineTo(cx + r * 0.32, cy - r * 0.72); ctx.closePath(); ctx.fill();
-
-    // Head
-    ctx.fillStyle = pet.fur;
-    ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.96, r * 0.88, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Muzzle / cheeks
-    ctx.fillStyle = pet.fur2;
-    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.26, r * 0.68, r * 0.52, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Eyes with shine
-    [-0.36, 0.36].forEach(dx => {
-      ctx.fillStyle = pet.eye; ctx.beginPath(); ctx.arc(cx + r * dx, cy - r * 0.12, r * 0.13, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + r * dx - r * 0.04, cy - r * 0.16, r * 0.045, 0, Math.PI * 2); ctx.fill();
-    });
-
-    // Nose & smile
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.14, r * 0.19, r * 0.13, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(1.6, r * 0.05);
-    ctx.beginPath(); ctx.moveTo(cx, cy + r * 0.27); ctx.lineTo(cx, cy + r * 0.42); ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx - r * 0.12, cy + r * 0.39, r * 0.12, 0.1 * Math.PI, 0.95 * Math.PI); ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx + r * 0.12, cy + r * 0.39, r * 0.12, 0.05 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-  }
-
-  // Render thumbnails
   const grid = document.getElementById('petGrid');
   PETS.forEach((p, idx) => {
     const d = document.createElement('div');
     d.className = 'pet-tile' + (idx === 0 ? ' sel' : '');
-    d.innerHTML = `<canvas width="140" height="90"></canvas><span>${p.title}</span>`;
+    d.innerHTML = `<img src="${p.src}" alt="${p.title}" /><span>${p.title}</span>`;
     d.onclick = () => selectPet(p, d);
     grid.appendChild(d);
-    drawDogPortrait(d.querySelector('canvas'), p);
   });
 
   function selectPet(pet, el) {
     curPet = pet; customFile = null;
     document.querySelectorAll('.pet-tile').forEach(x => x.classList.remove('sel'));
     if (el) el.classList.add('sel');
-    document.getElementById('customImg').style.display = 'none';
-    const cv = document.getElementById('mainPreviewCanvas');
-    cv.style.display = 'block';
-    drawDogPortrait(cv, pet);
+    document.getElementById('mainPreviewImg').src = pet.src;
     document.getElementById('fileTag').textContent = pet.file;
     document.getElementById('previewBadge').textContent = pet.badge;
   }
@@ -355,9 +299,7 @@
     document.querySelectorAll('.pet-tile').forEach(x => x.classList.remove('sel'));
     const reader = new FileReader();
     reader.onload = () => {
-      document.getElementById('mainPreviewCanvas').style.display = 'none';
-      const img = document.getElementById('customImg');
-      img.src = reader.result; img.style.display = 'block';
+      document.getElementById('mainPreviewImg').src = reader.result;
       document.getElementById('fileTag').textContent = file.name;
       document.getElementById('previewBadge').textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} МБ`;
     };
